@@ -7,9 +7,175 @@ datasource db {
     provider = "postgresql"
 }
 
+enum OAuthProvider {
+    GITHUB
+}
+
+enum SessionStatus {
+    ACTIVE
+    REVOKED
+    EXPIRED
+}
+
 model User {
-    id        String   @id @default(uuid())
-    email     String   @unique
-    name      String?
+    id String @id @default(uuid())
+
+    email       String? @unique
+    username    String? @unique
+    displayName String?
+    avatarUrl   String?
+
+    isActive Boolean @default(true)
+
     createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    accounts     Account[]
+    sessions     Session[]
+    repositories Repository[]
+
+    @@index([email])
+    @@index([username])
+    @@map("users")
+}
+
+model Account {
+    id String @id @default(uuid())
+
+    userId String
+
+    provider          OAuthProvider
+    providerAccountId String
+
+    username String?
+
+    accessToken    String?
+    refreshToken   String?
+    tokenExpiresAt DateTime?
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@unique([provider, providerAccountId])
+    @@index([userId])
+    @@map("accounts")
+}
+
+model Session {
+    id String @id @default(uuid())
+
+    userId String
+
+    tokenHash String @unique
+
+    userAgent String?
+    ipAddress String?
+
+    expiresAt      DateTime
+    lastAccessedAt DateTime?
+
+    status SessionStatus @default(ACTIVE)
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@index([userId])
+    @@index([expiresAt])
+    @@index([status])
+    @@map("sessions")
+}
+
+model Repository {
+    id String @id @default(uuid())
+
+    userId String
+
+    githubRepoId String @unique
+
+    name     String
+    fullName String
+
+    description String?
+
+    isPrivate Boolean
+
+    defaultBranch String?
+    language      String?
+
+    githubUrl String
+
+    lastIndexedAt DateTime?
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    files RepositoryFile[]
+
+    @@index([userId])
+    @@index([fullName])
+    @@map("repositories")
+}
+
+model RepositoryFile {
+    id String @id @default(uuid())
+
+    repositoryId String
+
+    path      String
+    extension String?
+
+    contentHash String
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    repository Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+
+    chunks CodeChunk[]
+
+    @@index([repositoryId])
+    @@index([path])
+    @@map("repository_files")
+}
+
+model CodeChunk {
+    id String @id @default(uuid())
+
+    repositoryFileId String
+
+    content String
+
+    startLine Int?
+    endLine   Int?
+
+    embeddingId String? @unique
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    repositoryFile RepositoryFile @relation(fields: [repositoryFileId], references: [id], onDelete: Cascade)
+
+    embedding Embedding? @relation(fields: [embeddingId], references: [id], onDelete: SetNull)
+
+    @@index([repositoryFileId])
+    @@map("code_chunks")
+}
+
+model Embedding {
+    id String @id @default(uuid())
+
+    // Gemini embedding dimension
+    vector Unsupported("vector(768)")
+
+    createdAt DateTime @default(now())
+
+    chunk CodeChunk?
+
+    @@map("embeddings")
 }
