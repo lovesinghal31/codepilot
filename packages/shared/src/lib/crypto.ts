@@ -1,4 +1,4 @@
-import crypto from "crypto"
+import * as crypto from "node:crypto"
 import { logger } from "../logger/index.js"
 import { env } from "../config/env.js"
 import { ApiError } from "../types/ApiError.js"

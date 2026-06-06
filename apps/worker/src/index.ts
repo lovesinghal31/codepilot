@@ -1,0 +1,49 @@
+import { logger } from "@repo/shared/logger/index"
+import { redis } from "@repo/shared/config/redis"
+import { queueModule } from "./infrastructure/queue/queue.module.js"
+
+logger.info("Starting worker queue service...")
+
+/**
+ * Boot workers
+ */
+void queueModule
+
+logger.info("Worker queue service started successfully")
+
+/**
+ * Graceful shutdown
+ */
+async function gracefulShutdown(signal: string): Promise<void> {
+  try {
+    logger.warn(`${signal} received. Shutting down worker queue service...`)
+    await queueModule.close()
+    await redis.quit()
+    logger.info("Worker queue service shut down successfully")
+    process.exit(0)
+  } catch (error) {
+    logger.error(`Failed to shutdown worker queue service: ${error}`)
+    process.exit(1)
+  }
+}
+
+/**
+ * Process events
+ */
+process.on("SIGINT", () => {
+  void gracefulShutdown("SIGINT")
+})
+
+process.on("SIGTERM", () => {
+  void gracefulShutdown("SIGTERM")
+})
+
+process.on("uncaughtException", (error) => {
+  logger.error(`Uncaught Exception: ${error.stack}`)
+
+  process.exit(1)
+})
+
+process.on("unhandledRejection", (reason) => {
+  logger.error(`Unhandled Rejection: ${reason}`)
+})
