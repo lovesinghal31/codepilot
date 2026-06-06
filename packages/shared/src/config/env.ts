@@ -19,6 +19,7 @@ class Env {
   public readonly DATABASE_URL: string
   public readonly RESEND_API_KEY: string
   public readonly FRONTEND_URL: string
+  public readonly ENCRYPTION_SECRET: string
 
   private constructor() {
     this.NODE_ENV = (this.getEnv("NODE_ENV") as Environment) || "development"
@@ -35,6 +36,7 @@ class Env {
     this.DATABASE_URL = this.getEnv("DATABASE_URL")
     this.RESEND_API_KEY = this.getEnv("RESEND_API_KEY")
     this.FRONTEND_URL = this.getEnv("FRONTEND_URL")
+    this.ENCRYPTION_SECRET = this.getEnv("ENCRYPTION_SECRET")
 
     this.validate()
   }
