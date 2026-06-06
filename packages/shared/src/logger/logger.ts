@@ -73,4 +73,8 @@ export class Logger {
   public debug(message: string): void {
     this.logger.debug(message)
   }
+
+  public fatal(message: string): void {
+    this.logger.log("fatal", message)
+  }
 }

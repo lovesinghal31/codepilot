@@ -1,6 +1,12 @@
+import dotenv from "dotenv"
 import { logger } from "@repo/shared/logger/index"
 import { redis } from "@repo/shared/config/redis"
 import { queueModule } from "./infrastructure/queue/queue.module.js"
+
+
+dotenv.config({
+  path: './.env'
+})
 
 logger.info("Starting worker queue service...")
 

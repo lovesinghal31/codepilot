@@ -16,8 +16,8 @@ class RedisClient {
     this.client = new Redis({
       host: env.REDIS_HOST,
       port: env.REDIS_PORT,
-      username: env.REDIS_USERNAME || undefined,
-      password: env.REDIS_PASSWORD || undefined,
+      // username: env.REDIS_USERNAME || undefined,
+      // password: env.REDIS_PASSWORD || undefined,
       // tls: {},
       maxRetriesPerRequest: null,
       enableReadyCheck: true,

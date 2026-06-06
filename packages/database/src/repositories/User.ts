@@ -1,11 +1,11 @@
 import { prisma } from "../client.js"
 
 export class UserRepository {
-  async createUser(name: string, email: string) {
+  async createUser(username: string, email: string) {
     return prisma.user.create({
       data: {
-        name,
         email,
+        username,
       },
     })
   }

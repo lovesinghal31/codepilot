@@ -1,3 +1,4 @@
+import 'dotenv/config'
 import { ApiError } from "../types/ApiError.js"
 
 type Environment = "development" | "production"

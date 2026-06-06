@@ -1,6 +1,6 @@
 generator client {
     provider = "prisma-client"
-    output   = "../generated/prisma"
+    output   = "../src/generated/prisma"
 }
 
 datasource db {
@@ -138,45 +138,45 @@ model RepositoryFile {
 
     repository Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
 
-    chunks CodeChunk[]
+    // chunks CodeChunk[]
 
     @@index([repositoryId])
     @@index([path])
     @@map("repository_files")
 }
 
-model CodeChunk {
-    id String @id @default(uuid())
+// model CodeChunk {
+//     id String @id @default(uuid())
 
-    repositoryFileId String
+//     repositoryFileId String
 
-    content String
+//     content String
 
-    startLine Int?
-    endLine   Int?
+//     startLine Int?
+//     endLine   Int?
 
-    embeddingId String? @unique
+//     embeddingId String? @unique
 
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
+//     createdAt DateTime @default(now())
+//     updatedAt DateTime @updatedAt
 
-    repositoryFile RepositoryFile @relation(fields: [repositoryFileId], references: [id], onDelete: Cascade)
+//     repositoryFile RepositoryFile @relation(fields: [repositoryFileId], references: [id], onDelete: Cascade)
 
-    embedding Embedding? @relation(fields: [embeddingId], references: [id], onDelete: SetNull)
+//     embedding Embedding? @relation(fields: [embeddingId], references: [id], onDelete: SetNull)
 
-    @@index([repositoryFileId])
-    @@map("code_chunks")
-}
+//     @@index([repositoryFileId])
+//     @@map("code_chunks")
+// }
 
-model Embedding {
-    id String @id @default(uuid())
+// model Embedding {
+//     id String @id @default(uuid())
 
-    // Gemini embedding dimension
-    vector Unsupported("vector(768)")
+//     // Gemini embedding dimension
+//     vector Unsupported("vector(768)")
 
-    createdAt DateTime @default(now())
+//     createdAt DateTime @default(now())
 
-    chunk CodeChunk?
+//     chunk CodeChunk?
 
-    @@map("embeddings")
-}
+//     @@map("embeddings")
+// }

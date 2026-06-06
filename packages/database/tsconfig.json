@@ -7,11 +7,9 @@
     "types": ["node"],
     "declaration": true,
     "declarationMap": true,
-    "outDir": "dist",
+    "rootDir": "./src",
+    "outDir": "./dist",
     "strict": true
   },
-  "include": [
-    "src",
-    "generated"
-  ]
+  "include": ["src", "generated"]
 }

@@ -3,8 +3,8 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "build": "pnpm run db:generate && tsup",
-    "dev": "tsup --watch",
+    "build": "pnpm run db:generate && tsc",
+    "dev": "tsc --watch",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
@@ -12,10 +12,9 @@
     "postinstall": "prisma generate"
   },
   "devDependencies": {
+    "@repo/typescript-config": "workspace:*",
     "@types/node": "^22.15.3",
-    "prisma": "^7.8.0",
-    "tsup": "^8.5.1",
-    "@repo/typescript-config": "workspace:*"
+    "prisma": "^7.8.0"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.8.0",
@@ -23,10 +22,9 @@
     "dotenv": "^17.4.2",
     "pg": "^8.21.0"
   },
+  "types": "./dist/index.d.ts",
+  "main": "./dist/index.js",
   "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
-    }
+    ".": "./dist/index.js"
   }
 }
