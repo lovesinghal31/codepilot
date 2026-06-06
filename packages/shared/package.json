@@ -40,6 +40,10 @@
       "types": "./dist/schemas/*.d.ts",
       "import": "./dist/schemas/*.js"
     },
+    "./registry/*": {
+      "types": "./dist/registry/*.d.ts",
+      "import": "./dist/registry/*.js"
+    },
     "./types/*": {
       "types": "./dist/types/*.d.ts",
       "import": "./dist/types/*.js"
