@@ -123,5 +123,3 @@ export class Cache {
     }
   }
 }
-
-export const cache = Cache.getInstance()

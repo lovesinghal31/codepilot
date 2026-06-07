@@ -1,4 +1,4 @@
-import 'dotenv/config'
+import "dotenv/config"
 import { ApiError } from "../types/ApiError.js"
 
 type Environment = "development" | "production"
@@ -21,6 +21,12 @@ class Env {
   public readonly RESEND_API_KEY: string
   public readonly FRONTEND_URL: string
   public readonly ENCRYPTION_SECRET: string
+  public readonly GITHUB_CLIENT_ID: string
+  public readonly GITHUB_CLIENT_SECRET: string
+  public readonly GITHUB_CALLBACK_URL: string
+  public readonly SESSION_SECRET: string
+  public readonly SESSION_EXPIRES_IN: string
+  public readonly COOKIE_DOMAIN: string
 
   private constructor() {
     this.NODE_ENV = (this.getEnv("NODE_ENV") as Environment) || "development"
@@ -38,6 +44,12 @@ class Env {
     this.RESEND_API_KEY = this.getEnv("RESEND_API_KEY")
     this.FRONTEND_URL = this.getEnv("FRONTEND_URL")
     this.ENCRYPTION_SECRET = this.getEnv("ENCRYPTION_SECRET")
+    this.GITHUB_CLIENT_ID = this.getEnv("GITHUB_CLIENT_ID")
+    this.GITHUB_CLIENT_SECRET = this.getEnv("GITHUB_CLIENT_SECRET")
+    this.GITHUB_CALLBACK_URL = this.getEnv("GITHUB_CALLBACK_URL")
+    this.SESSION_SECRET = this.getEnv("SESSION_SECRET")
+    this.SESSION_EXPIRES_IN = this.getEnv("SESSION_EXPIRES_IN")
+    this.COOKIE_DOMAIN = this.getEnv("COOKIE_DOMAIN")
 
     this.validate()
   }

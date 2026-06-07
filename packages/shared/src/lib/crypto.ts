@@ -127,6 +127,13 @@ export class CryptoService {
       throw error
     }
   }
-}
 
-export const cryptoService = CryptoService.getInstance()
+  public generateRandomInt(min: number, max: number): number {
+    try {
+      return crypto.randomInt(min, max)
+    } catch (error) {
+      logger.error(`Random integer generation failed: ${error}`)
+      throw error
+    }
+  }
+}
