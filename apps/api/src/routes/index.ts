@@ -1,9 +1,6 @@
-import { ApiError } from "@repo/shared/types/ApiError"
-import { ApiResponse } from "@repo/shared/types/ApiResponse"
 import type { Express } from "express"
+import { systemRouter } from "@/routes/system.routes.js"
 
 export const registerRoutes = (app: Express): void => {
-  app.get("/health", (_, res) => {
-    res.status(200).send("OK")
-  })
+  app.use("/", systemRouter)
 }
