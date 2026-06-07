@@ -4,6 +4,7 @@ import { GithubProvider } from "@/modules/auth/providers/github.provider.js"
 import { UserRepository } from "@/modules/user/user.repository.js"
 import { AuthRepository } from "@/modules/auth/auth.repository.js"
 import { CryptoService } from "@repo/shared/lib/crypto"
+import { queueModule } from "@/queue/queue.module.js"
 
 export class OAuthService {
   private readonly githubProvider: GithubProvider
@@ -95,6 +96,12 @@ export class OAuthService {
     logger.info(
       `New user created and Github account linked: userId=${createdUser.id}`
     )
+    if (createdUser.email && createdUser.displayName) {
+      await queueModule.emailProducer.sendWelcomeEmail({
+        to: createdUser.email,
+        name: createdUser.displayName,
+      })
+    }
     return createdUser
   }
 
