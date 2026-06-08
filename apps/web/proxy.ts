@@ -23,7 +23,7 @@ export function proxy(request: NextRequest): NextResponse {
   )
 
   // Logged in user visiting login/register
-  if (isAuthenticated && isAuthRoute) {
+  if (isAuthenticated && (isAuthRoute || pathname === ROUTES.HOME)) {
     return NextResponse.redirect(new URL(ROUTES.DASHBOARD.ME, request.url))
   }
 
