@@ -6,7 +6,7 @@ import { CookieService } from "@/modules/auth/services/cookie.service.js"
 import { env } from "@repo/shared/config/env"
 import { AUTH_COOKIE_NAME } from "@/modules/auth/auth.constants.js"
 import { ApiResponse } from "@repo/shared/types/ApiResponse"
-import { IUser } from "@/modules/user/user.types.js"
+import { IUser } from "@repo/shared/types/User"
 
 export class AuthController {
   private readonly oauthService: OAuthService
