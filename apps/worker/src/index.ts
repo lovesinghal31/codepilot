@@ -22,13 +22,13 @@ logger.info("Worker queue service started successfully")
  */
 async function gracefulShutdown(signal: string): Promise<void> {
   try {
-    logger.warn(`${signal} received. Shutting down worker queue service...`)
+    logger.warn({ signal }, "Received shutdown signal")
     await queueModule.close()
     await redis.quit()
     logger.info("Worker queue service shut down successfully")
     process.exit(0)
   } catch (error) {
-    logger.error(`Failed to shutdown worker queue service: ${error}`)
+    logger.error({ error }, "Failed to shutdown worker queue service")
     process.exit(1)
   }
 }
@@ -45,11 +45,11 @@ process.on("SIGTERM", () => {
 })
 
 process.on("uncaughtException", (error) => {
-  logger.error(`Uncaught Exception: ${error.stack}`)
+  logger.error({ error }, "Uncaught Exception")
 
   process.exit(1)
 })
 
 process.on("unhandledRejection", (reason) => {
-  logger.error(`Unhandled Rejection: ${reason}`)
+  logger.error({ reason }, "Unhandled Rejection")
 })

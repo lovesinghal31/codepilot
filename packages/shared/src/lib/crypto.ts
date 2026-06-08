@@ -22,7 +22,7 @@ export class CryptoService {
     try {
       return crypto.randomBytes(length).toString("hex")
     } catch (error) {
-      logger.error(`Token generation failed: ${length} bytes - ${error}`)
+      logger.error({ error, length }, "Token generation failed")
       throw error
     }
   }
@@ -33,7 +33,7 @@ export class CryptoService {
       const max = Math.pow(10, length) - 1
       return crypto.randomInt(min, max + 1).toString()
     } catch (error) {
-      logger.error(`Numeric OTP generation failed: ${length} digits - ${error}`)
+      logger.error({ error, length }, "Numeric OTP generation failed")
       throw error
     }
   }
@@ -42,7 +42,7 @@ export class CryptoService {
     try {
       return crypto.createHash("sha256").update(value).digest("hex")
     } catch (error) {
-      logger.error(`Hash generation failed: ${error}`)
+      logger.error({ error, value }, "Hash generation failed")
       throw error
     }
   }
@@ -52,7 +52,7 @@ export class CryptoService {
       const hashedInput = this.hash(plainValue)
       return this.secureCompare(hashedInput, hashedValue)
     } catch (error) {
-      logger.error(`Hash verification failed: ${error}`)
+      logger.error({ error, plainValue, hashedValue }, "Hash verification failed")
       return false
     }
   }
@@ -61,7 +61,7 @@ export class CryptoService {
     try {
       return crypto.randomUUID()
     } catch (error) {
-      logger.error(`UUID generation failed: ${error}`)
+      logger.error({ error }, "UUID generation failed")
       throw error
     }
   }
@@ -75,7 +75,7 @@ export class CryptoService {
       }
       return crypto.timingSafeEqual(bufferA, bufferB)
     } catch (error) {
-      logger.error(`Secure comparison failed: ${error}`)
+      logger.error({ error, valueA, valueB }, "Secure comparison failed")
       return false
     }
   }
@@ -95,7 +95,7 @@ export class CryptoService {
         encrypted.toString("hex"),
       ].join(":")
     } catch (error) {
-      logger.error(`Encryption failed: ${error}`)
+      logger.error({ error, value }, "Encryption failed")
       throw error
     }
   }
@@ -123,7 +123,7 @@ export class CryptoService {
       ])
       return decrypted.toString("utf8")
     } catch (error) {
-      logger.error(`Decryption failed: ${error}`)
+      logger.error({ error, encryptedValue }, "Decryption failed")
       throw error
     }
   }
@@ -132,7 +132,7 @@ export class CryptoService {
     try {
       return crypto.randomInt(min, max)
     } catch (error) {
-      logger.error(`Random integer generation failed: ${error}`)
+      logger.error({ error, min, max }, "Random integer generation failed")
       throw error
     }
   }

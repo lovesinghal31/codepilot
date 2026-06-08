@@ -22,9 +22,7 @@ export class PasswordService {
       }
       return await bcrypt.hash(value, env.SALT_ROUNDS)
     } catch (error) {
-      logger.error(
-        `Error hashing value: ${error instanceof Error ? error.message : String(error)}`
-      )
+      logger.error({ error, value }, "Error hashing value")
       throw error
     }
   }
@@ -39,9 +37,7 @@ export class PasswordService {
       }
       return await bcrypt.compare(plainValue, hashedValue)
     } catch (error) {
-      logger.error(
-        `Error comparing values: ${error instanceof Error ? error.message : String(error)}`
-      )
+      logger.error({ error, plainValue, hashedValue }, "Error comparing values")
       return false
     }
   }
@@ -52,7 +48,8 @@ export class PasswordService {
       return rounds < env.SALT_ROUNDS
     } catch (error) {
       logger.error(
-        `Error checking if password needs rehash: ${error instanceof Error ? error.message : String(error)}`
+        { error, hashedPassword },
+        "Error checking if password needs rehash"
       )
       return false
     }

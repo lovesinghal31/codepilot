@@ -11,9 +11,9 @@ let isShuttingDown = false
 const bootstrap = (): void => {
   const cleanupJob = new SessionCleanupJob()
   cleanupJob.start()
-  
+
   const listener = app.listen(env.PORT, () => {
-    logger.info(`Server is running on http://localhost:${env.PORT}`)
+    logger.info({ port: env.PORT }, "API server is running on port %d")
   })
 
   const gracefulShutdown = async (
@@ -24,11 +24,11 @@ const bootstrap = (): void => {
 
     isShuttingDown = true
 
-    logger.warn(`${signal} received. Starting graceful shutdown...`)
+    logger.warn({ signal }, "Received shutdown signal: %s")
 
     try {
       const forceShutdown = setTimeout(() => {
-        logger.fatal("Forced shutdown after timeout")
+        logger.fatal("Forcefully shutting down after timeout")
         process.exit(1)
       }, 10_000)
 
@@ -56,18 +56,14 @@ const bootstrap = (): void => {
       logger.info("Database disconnected")
 
       if (error) {
-        logger.fatal(
-          `Error during shutdown: ${error instanceof Error ? error.stack : String(error)}`
-        )
+        logger.fatal(error, "Error during shutdown: %s")
       }
 
       logger.info("Graceful shutdown completed")
 
       process.exit(error ? 1 : 0)
     } catch (shutdownError) {
-      logger.fatal(
-        `Error during shutdown: ${shutdownError instanceof Error ? shutdownError.stack : String(shutdownError)}`
-      )
+      logger.fatal({ shutdownError }, "Error during graceful shutdown: %s")
 
       process.exit(1)
     }

@@ -15,27 +15,27 @@ export class QueueEventsManager {
 
   private initializeEvents(): void {
     this.emailQueueEvents.on("waiting", ({ jobId }) => {
-      logger.info(`Job waiting: ${jobId}`)
+      logger.info({ jobId }, "Job waiting")
     })
 
     this.emailQueueEvents.on("active", ({ jobId }) => {
-      logger.info(`Job active: ${jobId}`)
+      logger.info({ jobId }, "Job active")
     })
 
     this.emailQueueEvents.on("completed", ({ jobId }) => {
-      logger.info(`Job completed: ${jobId}`)
+      logger.info({ jobId }, "Job completed")
     })
 
     this.emailQueueEvents.on("failed", ({ jobId, failedReason }) => {
-      logger.error(`Job ${jobId} failed: ${failedReason}`)
+      logger.error({ jobId, failedReason }, "Job failed")
     })
 
     this.emailQueueEvents.on("stalled", ({ jobId }) => {
-      logger.warn(`Job stalled: ${jobId}`)
+      logger.warn({ jobId }, "Job stalled")
     })
 
     this.emailQueueEvents.on("error", (error) => {
-      logger.error(`Queue events error: ${error.message}`)
+      logger.error({ error }, "Queue events error")
     })
   }
 

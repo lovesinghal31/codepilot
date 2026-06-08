@@ -10,12 +10,13 @@ export class VerificationEmailProcessor {
   async execute(data: VerificationEmailDto): Promise<void> {
     try {
       const validatedData = verificationEmailSchema.parse(data)
-      logger.info(`Processing verification email for ${validatedData.to}`)
+      logger.info({ to: validatedData.to }, "Sending verification email")
       await emailService.sendVerificationEmail(validatedData)
-      logger.info(`Verification email sent to ${validatedData.to}`)
+      logger.info({ to: validatedData.to }, "Verification email sent")
     } catch (error) {
       logger.error(
-        `Verification email processing failed for ${data.to}: ${error}`
+        { to: data.to, error },
+        "Verification email processing failed"
       )
       /**
        * Invalid data

@@ -27,7 +27,7 @@ export class Cache {
       }
       return JSON.parse(value) as T
     } catch (error) {
-      logger.error(`Cache GET failed for key: ${key} error: ${error}`)
+      logger.error({ error, key }, "Cache GET failed")
       return null
     }
   }
@@ -46,7 +46,7 @@ export class Cache {
         await this.redis.set(cacheKey, serializedData)
       }
     } catch (error) {
-      logger.error(`Cache SET failed for key: ${key} error: ${error}`)
+      logger.error({ error, key }, "Cache SET failed")
     }
   }
 
@@ -58,9 +58,7 @@ export class Cache {
       const prefixedKeys = keys.map((key) => this.buildKey(key))
       await this.redis.del(...prefixedKeys)
     } catch (error) {
-      logger.error(
-        `Cache DELETE failed for keys: ${keys.join(", ")} error: ${error}`
-      )
+      logger.error({ error, keys }, "Cache DELETE failed")
     }
   }
 
@@ -69,7 +67,7 @@ export class Cache {
       const exists = await this.redis.exists(this.buildKey(key))
       return exists === 1
     } catch (error) {
-      logger.error(`Cache EXISTS failed for key: ${key} error: ${error}`)
+      logger.error({ error, key }, "Cache EXISTS failed")
       return false
     }
   }
@@ -78,7 +76,7 @@ export class Cache {
     try {
       return await this.redis.ttl(this.buildKey(key))
     } catch (error) {
-      logger.error(`Cache TTL failed for key: ${key} error: ${error}`)
+      logger.error({ error, key }, "Cache TTL failed")
       return -2 // -2 indicates the key does not exist
     }
   }
@@ -88,7 +86,7 @@ export class Cache {
       const result = await this.redis.expire(this.buildKey(key), ttlSeconds)
       return result === 1
     } catch (error) {
-      logger.error(`Cache EXPIRE failed for key: ${key} error: ${error}`)
+      logger.error({ error, key }, "Cache EXPIRE failed")
       return false
     }
   }
@@ -107,7 +105,7 @@ export class Cache {
       await this.set(key, freshData, ttlSeconds)
       return freshData
     } catch (error) {
-      logger.error(`Cache REMEMBER failed for key: ${key} error: ${error}`)
+      logger.error({ error, key }, "Cache REMEMBER failed")
       throw error
     }
   }
@@ -119,7 +117,7 @@ export class Cache {
         logger.info("Cache disconnected successfully")
       }
     } catch (error) {
-      logger.error(`Cache DISCONNECT failed error: ${error}`)
+      logger.error({ error }, "Cache DISCONNECT failed")
     }
   }
 }

@@ -23,7 +23,7 @@ export class EmailConsumer {
   }
 
   private async processJob(job: Job): Promise<void> {
-    logger.info(`Processing job ${job.id} of type ${job.name}`)
+    logger.info({ jobId: job.id, jobName: job.name }, "Processing job")
     switch (job.name) {
       case EMAIL_JOB_NAMES.SEND_WELCOME_EMAIL:
         await this.welcomeEmailProcessor.execute(
@@ -55,19 +55,19 @@ export class EmailConsumer {
     })
 
     this.worker.on("completed", (job) => {
-      logger.info(`Job ${job.id} completed successfully.`)
+      logger.info({ jobId: job?.id }, "Job completed")
     })
 
     this.worker.on("failed", (job, error) => {
-      logger.error(`Job ${job?.id} failed with error: ${error.message}`)
+      logger.error({ jobId: job?.id, error }, "Job failed")
     })
 
     this.worker.on("error", (error) => {
-      logger.error(`Worker error: ${error.message}`)
+      logger.error({ error }, "Worker error")
     })
 
     this.worker.on("stalled", (jobId) => {
-      logger.info(`Job waiting: ${jobId}`)
+      logger.info({ jobId }, "Job stalled")
     })
   }
 

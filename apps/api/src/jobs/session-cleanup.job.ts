@@ -16,13 +16,9 @@ export class SessionCleanupJob {
         try {
           logger.info("Starting session cleanup job")
           const deleted = await this.sessionService.cleanupExpiredSessions()
-          logger.info(
-            `Session cleanup job completed, deleted ${deleted} expired sessions`
-          )
+          logger.info("Session cleanup job completed, deleted %d expired sessions", deleted)
         } catch (error) {
-          logger.error(
-            `Error during session cleanup job: ${error instanceof Error ? error.message : String(error)}`
-          )
+          logger.error(error, "Error during session cleanup job")
         }
       },
       {

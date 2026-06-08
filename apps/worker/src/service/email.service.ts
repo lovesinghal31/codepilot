@@ -37,9 +37,9 @@ class EmailService {
           },
         },
       })
-      logger.info(`Verification email sent to ${to}`)
+      logger.info({ to }, "Verification email sent")
     } catch (error) {
-      logger.error(`Failed to send verification email to ${to}: ${error}`)
+      logger.error({ to, error }, "Failed to send verification email")
       throw error
     }
   }
@@ -58,9 +58,9 @@ class EmailService {
           },
         },
       })
-      logger.info(`Welcome email sent to ${to}`)
+      logger.info({ to }, "Welcome email sent")
     } catch (error) {
-      logger.error(`Failed to send welcome email to ${to}: ${error}`)
+      logger.error({ to, error }, "Failed to send welcome email")
       throw error
     }
   }
@@ -84,9 +84,9 @@ class EmailService {
           },
         },
       })
-      logger.info(`Login alert email sent to ${to}`)
+      logger.info({ to }, "Login alert email sent")
     } catch (error) {
-      logger.error(`Failed to send login alert email to ${to}: ${error}`)
+      logger.error({ to, error }, "Failed to send login alert email")
       throw error
     }
   }

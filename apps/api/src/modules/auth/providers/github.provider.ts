@@ -49,7 +49,8 @@ export class GithubProvider {
       )
       if (!response.ok) {
         logger.error(
-          `GitHub token exchange failed: ${response.status} ${response.statusText}`
+          { status: response.status, statusText: response.statusText },
+          "GitHub token exchange failed: %d %s"
         )
         throw new ApiError(
           401,
@@ -60,7 +61,8 @@ export class GithubProvider {
       const parsed = githubTokenSchema.safeParse(data)
       if (!parsed.success) {
         logger.error(
-          `GitHub token response validation failed: ${JSON.stringify(parsed.error.issues)}`
+          parsed.error.issues,
+          "GitHub token response validation failed: %s"
         )
         throw new ApiError(
           500,
@@ -69,9 +71,7 @@ export class GithubProvider {
       }
       return parsed.data.access_token
     } catch (error) {
-      logger.error(
-        `GitHub token exchange error: ${error instanceof Error ? error.message : String(error)}`
-      )
+      logger.error(error, "GitHub token exchange error: %s")
       throw error
     }
   }
@@ -95,7 +95,8 @@ export class GithubProvider {
       const parsedUser = githubUserSchema.safeParse(userData)
       if (!parsedUser.success) {
         logger.error(
-          `GitHub user response validation failed: ${JSON.stringify(parsedUser.error.issues)}`
+          parsedUser.error.issues,
+          "GitHub user response validation failed"
         )
         throw new ApiError(
           500,
@@ -111,9 +112,7 @@ export class GithubProvider {
         email,
       }
     } catch (error) {
-      logger.error(
-        `GitHub user fetch error: ${error instanceof Error ? error.message : String(error)}`
-      )
+      logger.error(error, "GitHub user fetch error: %s")
       throw error
     }
   }
@@ -129,7 +128,8 @@ export class GithubProvider {
       })
       if (!response.ok) {
         logger.error(
-          `GitHub email fetch failed: ${response.status} ${response.statusText}`
+          { status: response.status, statusText: response.statusText },
+          "GitHub email fetch failed"
         )
         return null
       }
@@ -145,9 +145,7 @@ export class GithubProvider {
 
       return primaryEmail?.email ?? null
     } catch (error) {
-      logger.warn(
-        `GitHub email fetch error: ${error instanceof Error ? error.message : String(error)}`
-      )
+      logger.warn(error, "GitHub email fetch error: %s")
       return null
     }
   }

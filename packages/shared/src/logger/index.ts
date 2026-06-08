@@ -1,7 +1,4 @@
-import { env } from "../config/env.js"
-import { Logger } from "./logger.js"
-import type { Environment } from "./types.js"
+import pino from "pino"
+import { pinoConfig } from "./config.js"
 
-const loggerEnv = (env.NODE_ENV ?? "development") as Environment
-
-export const logger = new Logger(loggerEnv)
+export const logger = pino(pinoConfig)

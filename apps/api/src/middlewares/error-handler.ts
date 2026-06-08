@@ -27,9 +27,9 @@ class ErrorMiddleware {
     ].join(" ")
 
     if (err instanceof Error) {
-      logger.error(`${requestInfo}\n${err.stack}`)
+      logger.error(err, requestInfo)
     } else {
-      logger.error(`${requestInfo}\n${String(err)}`)
+      logger.error({ error: String(err), request: requestInfo })
     }
   }
 

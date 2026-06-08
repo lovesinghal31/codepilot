@@ -3,7 +3,6 @@ import { env } from "@repo/shared/config/env"
 import { Cache } from "@repo/shared/lib/cache"
 import { SessionStatus, type User } from "@repo/db"
 import { ApiError } from "@repo/shared/types/ApiError"
-import { logger } from "@repo/shared/logger/index"
 import { SessionRepository } from "@/modules/auth/session/session.repository.js"
 import type {
   CreateSessionInput,

@@ -10,12 +10,13 @@ export class LoginAlertEmailProcessor {
   async execute(data: LoginAlertEmailDto): Promise<void> {
     try {
       const validatedData = loginAlertEmailSchema.parse(data)
-      logger.info(`Processing login alert email for ${validatedData.to}`)
+      logger.info({ to: validatedData.to }, "Sending login alert email")
       await emailService.sendLoginAlertEmail(validatedData)
-      logger.info(`Login alert email sent to ${validatedData.to}`)
+      logger.info({ to: validatedData.to }, "Login alert email sent")
     } catch (error) {
       logger.error(
-        `Login alert email processing failed for ${data.to}: ${error}`
+        { to: data.to, error },
+        "Login alert email processing failed"
       )
       /**
        * Invalid data

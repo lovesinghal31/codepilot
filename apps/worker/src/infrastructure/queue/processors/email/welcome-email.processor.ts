@@ -10,13 +10,11 @@ export class WelcomeEmailProcessor {
   async execute(data: WelcomeEmailDto): Promise<void> {
     try {
       const validatedData = welcomeEmailSchema.parse(data)
-      logger.info(`Processing welcome email for ${validatedData.to}`)
+      logger.info({ to: validatedData.to }, "Sending welcome email")
       await emailService.sendWelcomeEmail(validatedData)
-      logger.info(`Welcome email sent to ${validatedData.to}`)
+      logger.info({ to: validatedData.to }, "Welcome email sent")
     } catch (error) {
-      logger.error(
-        `Welcome email processing failed for ${data.to}: ${error}`
-      )
+      logger.error({ to: data.to, error }, "Welcome email processing failed")
       /**
        * Invalid data
        * should never retry

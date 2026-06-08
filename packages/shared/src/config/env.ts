@@ -184,10 +184,24 @@ class Env {
     return this.getEnv("COOKIE_DOMAIN")
   }
 
+  get LOG_LEVEL(): string {
+    return this.getEnv("LOG_LEVEL", {
+      defaultValue: this.isProduction() ? "info" : "debug",
+    })
+  }
+
+  get SERVICE_NAME(): string {
+    return this.getEnv("SERVICE_NAME", {
+      defaultValue: "codepilot",
+    })
+  }
+
   public validateRequired(): void {
     void this.NODE_ENV
     void this.PORT
     void this.DATABASE_URL
+    void this.LOG_LEVEL
+    void this.SERVICE_NAME
   }
 
   public isProduction(): boolean {

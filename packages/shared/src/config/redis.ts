@@ -1,6 +1,6 @@
 import { env } from "./env.js"
 import { logger } from "../logger/index.js"
-import {Redis} from "ioredis"
+import { Redis } from "ioredis"
 
 class RedisClient {
   private static instance: RedisClient
@@ -9,9 +9,8 @@ class RedisClient {
   private constructor() {
     logger.info("Initializing Redis configuration")
 
-    logger.info(`REDIS_HOST: ${env.REDIS_HOST}`)
-    logger.info(`REDIS_PORT: ${env.REDIS_PORT}`)
-    logger.info(`REDIS_USERNAME: ${env.REDIS_USERNAME}`)
+    logger.info({ REDIS_HOST: env.REDIS_HOST }, "REDIS_HOST")
+    logger.info({ REDIS_PORT: env.REDIS_PORT }, "REDIS_PORT")
 
     this.client = new Redis({
       host: env.REDIS_HOST,
@@ -48,7 +47,7 @@ class RedisClient {
     })
 
     this.client.on("error", (error: Error) => {
-      logger.error(`Redis error: ${error.message}`)
+      logger.error({ error }, "Redis error")
     })
 
     this.client.on("reconnecting", () => {

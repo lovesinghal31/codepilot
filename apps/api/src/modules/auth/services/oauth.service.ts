@@ -44,9 +44,7 @@ export class OAuthService {
       })
       return user
     } catch (error) {
-      logger.error(
-        `Error handling Github callback: ${error instanceof Error ? error.message : String(error)}`
-      )
+      logger.error(error, "Error handling GitHub OAuth callback")
       throw error
     }
   }
@@ -66,7 +64,8 @@ export class OAuthService {
     // Existing OAuth account
     if (existingAccount) {
       logger.info(
-        `Github account already linked: userId=${existingAccount.userId}`
+        { userId: existingAccount.userId },
+        "Existing GitHub account found, logging in userId=%s"
       )
       return existingAccount.user
     }
@@ -83,7 +82,7 @@ export class OAuthService {
         username: data.username,
         accessToken: data.accessToken,
       })
-      logger.info(`Github account linked: userId=${existingUser.id}`)
+      logger.info({ userId: existingUser.id }, "GitHub account linked: userId")
       return existingUser
     }
     // Create new user
@@ -102,7 +101,8 @@ export class OAuthService {
       accessToken: data.accessToken,
     })
     logger.info(
-      `New user created and Github account linked: userId=${createdUser.id}`
+      { userId: createdUser.id },
+      "New user created and GitHub account linked: userId"
     )
     if (createdUser.email && createdUser.displayName) {
       await queueModule.emailProducer.sendWelcomeEmail({
