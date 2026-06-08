@@ -68,18 +68,6 @@ export class AuthRepository {
         ...(data.accessToken !== undefined && {
           accessTokenEncrypted: this.encryptIfExists(data.accessToken),
         }),
-
-        ...(data.refreshToken !== undefined && {
-          refreshTokenEncrypted: this.encryptIfExists(data.refreshToken),
-        }),
-
-        ...(data.tokenExpiresAt !== undefined && {
-          tokenExpiresAt: data.tokenExpiresAt,
-        }),
-
-        ...(data.refreshTokenExpiresAt !== undefined && {
-          refreshTokenExpiresAt: data.refreshTokenExpiresAt,
-        }),
       },
     })
   }

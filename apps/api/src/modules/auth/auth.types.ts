@@ -21,7 +21,4 @@ export interface CreateAccountInput {
 
 export interface UpdateAccountTokensInput {
   accessToken?: string | null
-  refreshToken?: string | null
-  tokenExpiresAt?: Date | null
-  refreshTokenExpiresAt?: Date | null
 }
