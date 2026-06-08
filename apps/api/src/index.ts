@@ -2,12 +2,16 @@ import { env } from "@repo/shared/config/env"
 import { prisma } from "@repo/db"
 import { logger } from "@repo/shared/logger/index"
 import { redis } from "@repo/shared/config/redis"
+import { SessionCleanupJob } from "@/jobs/session-cleanup.job.js"
 
 import { app } from "@/app.js"
 
 let isShuttingDown = false
 
 const bootstrap = (): void => {
+  const cleanupJob = new SessionCleanupJob()
+  cleanupJob.start()
+  
   const listener = app.listen(env.PORT, () => {
     logger.info(`Server is running on http://localhost:${env.PORT}`)
   })

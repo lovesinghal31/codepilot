@@ -53,4 +53,22 @@ export class SessionRepository {
       },
     })
   }
+
+  public async deleteExpiredSessions(): Promise<number> {
+    const result = await prisma.session.deleteMany({
+      where: {
+        OR: [
+          {
+            expiresAt: {
+              lt: new Date(),
+            },
+          },
+          {
+            status: SessionStatus.REVOKED,
+          },
+        ],
+      },
+    })
+    return result.count
+  }
 }

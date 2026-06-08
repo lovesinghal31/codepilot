@@ -103,4 +103,8 @@ export class SessionService {
   public async refreshActivity(sessionId: string): Promise<void> {
     await this.sessionRepository.touch(sessionId)
   }
+
+  public async cleanupExpiredSessions(): Promise<number> {
+    return this.sessionRepository.deleteExpiredSessions()
+  }
 }
