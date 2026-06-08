@@ -6,4 +6,6 @@ export interface IUser {
   username: User["username"]
   displayName: User["displayName"]
   avatarUrl: User["avatarUrl"]
+  verified: User["verified"]
+  createdAt: User["createdAt"]
 }

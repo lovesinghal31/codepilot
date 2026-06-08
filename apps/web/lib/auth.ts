@@ -27,4 +27,6 @@ interface IUser {
   username: string | null
   displayName: string | null
   avatarUrl: string | null
+  verified: boolean
+  createdAt: string
 }

@@ -21,6 +21,13 @@ export default async function Dashboard() {
           Username: {user?.username || "N/A"}
         </p>
         <p className="text-sm text-gray-500">Email: {user?.email || "N/A"}</p>
+        <p className="text-sm text-gray-500">
+          Verified: {user?.verified ? "Yes" : "No"}
+        </p>
+        <p className="text-sm text-gray-500">
+          Created At:{" "}
+          {user?.createdAt ? new Date(user.createdAt).toLocaleString() : "N/A"}
+        </p>
         {user?.avatarUrl && (
           <img
             src={user.avatarUrl}

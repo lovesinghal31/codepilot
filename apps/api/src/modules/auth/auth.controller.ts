@@ -106,6 +106,8 @@ export class AuthController {
           username: request.user.username,
           displayName: request.user.displayName,
           avatarUrl: request.user.avatarUrl,
+          verified: request.user.verified,
+          createdAt: request.user.createdAt,
         })
       )
     } catch (error) {
