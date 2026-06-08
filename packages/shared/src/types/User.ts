@@ -1,4 +1,4 @@
-import { User } from "@repo/db"
+import type { User } from "@repo/db"
 
 export interface IUser {
   id: User["id"]

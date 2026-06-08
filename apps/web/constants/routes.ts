@@ -1,0 +1,20 @@
+export const ROUTES = {
+  HOME: "/",
+  LOGIN: "/login",
+  REGISTER: "/register",
+  DASHBOARD: {
+    ROOT: "/dashboard",
+    ME: "/dashboard/me",
+    SETTINGS: "/dashboard/settings",
+  },
+} as const
+
+export const PUBLIC_ROUTES = [ROUTES.HOME] as const
+
+export const AUTH_ROUTES = [ROUTES.LOGIN, ROUTES.REGISTER] as const
+
+export const PROTECTED_ROUTE_PREFIXES = [
+  "/dashboard",
+  "/settings",
+  "/profile",
+] as const
