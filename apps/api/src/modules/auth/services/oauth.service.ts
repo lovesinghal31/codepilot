@@ -5,25 +5,33 @@ import { UserRepository } from "@/modules/user/user.repository.js"
 import { AuthRepository } from "@/modules/auth/auth.repository.js"
 import { CryptoService } from "@repo/shared/lib/crypto"
 import { queueModule } from "@/queue/queue.module.js"
+import { OauthStateService } from "@/modules/auth/services/oauth-state.service.js"
 
 export class OAuthService {
   private readonly githubProvider: GithubProvider
   private readonly userRepository: UserRepository
   private readonly authRepository: AuthRepository
   private readonly cryptoService = CryptoService.getInstance()
+  private readonly oauthStateService: OauthStateService
 
   constructor() {
     this.githubProvider = new GithubProvider()
     this.userRepository = new UserRepository()
     this.authRepository = new AuthRepository()
+    this.oauthStateService = new OauthStateService()
   }
 
-  public async loginWithGithub(state: string): Promise<string> {
+  public async loginWithGithub(): Promise<string> {
+    const state = await this.oauthStateService.createState()
     return this.githubProvider.getAuthorizationUrl(state)
   }
 
-  public async handleGithubCallback(code: string): Promise<User> {
+  public async handleGithubCallback(
+    code: string,
+    state: string
+  ): Promise<User> {
     try {
+      await this.oauthStateService.validateState(state)
       const accessToken = await this.githubProvider.exchangeCodeForToken(code)
       const githubUser = await this.githubProvider.getGithubUser(accessToken)
       const user = await this.findOrCreateUser({

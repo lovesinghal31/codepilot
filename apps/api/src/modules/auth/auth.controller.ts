@@ -3,7 +3,6 @@ import { ApiError } from "@repo/shared/types/ApiError"
 import { OAuthService } from "@/modules/auth/services/oauth.service.js"
 import { SessionService } from "@/modules/auth/session/session.service.js"
 import { CookieService } from "@/modules/auth/services/cookie.service.js"
-import { CryptoService } from "@repo/shared/lib/crypto"
 import { env } from "@repo/shared/config/env"
 import { AUTH_COOKIE_NAME } from "@/modules/auth/auth.constants.js"
 import { ApiResponse } from "@repo/shared/types/ApiResponse"
@@ -13,13 +12,11 @@ export class AuthController {
   private readonly oauthService: OAuthService
   private readonly sessionService: SessionService
   private readonly cookieService: CookieService
-  private readonly cryptoService: CryptoService
 
   constructor() {
     this.oauthService = new OAuthService()
     this.sessionService = new SessionService()
     this.cookieService = new CookieService()
-    this.cryptoService = CryptoService.getInstance()
   }
 
   /**
@@ -31,8 +28,7 @@ export class AuthController {
     next: NextFunction
   ): Promise<void> => {
     try {
-      const state = this.cryptoService.generateToken(32)
-      const url = await this.oauthService.loginWithGithub(state)
+      const url = await this.oauthService.loginWithGithub()
       response.redirect(url)
     } catch (error) {
       next(error)
@@ -49,10 +45,14 @@ export class AuthController {
   ): Promise<void> => {
     try {
       const code = request.query.code
+      const state = request.query.state
       if (!code || typeof code !== "string") {
         throw new ApiError(400, "Missing OAuth code")
       }
-      const user = await this.oauthService.handleGithubCallback(code)
+      if (!state || typeof state !== "string") {
+        throw new ApiError(400, "Missing OAuth state")
+      }
+      const user = await this.oauthService.handleGithubCallback(code, state)
       const token = await this.sessionService.createSession({
         userId: user.id,
         userAgent: request.headers["user-agent"],
