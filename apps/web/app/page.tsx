@@ -70,10 +70,11 @@ export default function HomePage() {
                 <RiArrowRightLine className="size-4" />
               </Button>
             </Link>
-
-            <Button size="lg" variant="outline">
-              Explore Features
-            </Button>
+            <Link href="/features">
+              <Button size="lg" variant="outline">
+                Explore Features
+              </Button>
+            </Link>
           </div>
         </div>
       </section>
