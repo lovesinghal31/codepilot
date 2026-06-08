@@ -3,56 +3,21 @@ import { ApiError } from "../types/ApiError.js"
 
 type Environment = "development" | "production"
 
+type EnvOptions = {
+  defaultValue?: string
+  validate?: (value: string) => boolean
+  errorMessage?: string
+}
+
+type NumberOptions = {
+  defaultValue?: number
+  min?: number
+  max?: number
+}
+
 class Env {
   private static instance: Env
-
-  public readonly NODE_ENV: Environment
-  public readonly PORT: number
-  public readonly CORS_ORIGIN: string
-  public readonly SALT_ROUNDS: number
-  public readonly REDIS_HOST: string
-  public readonly REDIS_PORT: number
-  public readonly REDIS_USERNAME: string
-  public readonly REDIS_PASSWORD: string
-  public readonly REDIS_PREFIX: string
-  public readonly ACCESS_TOKEN_SECRET: string
-  public readonly REFRESH_TOKEN_SECRET: string
-  public readonly DATABASE_URL: string
-  public readonly RESEND_API_KEY: string
-  public readonly FRONTEND_URL: string
-  public readonly ENCRYPTION_SECRET: string
-  public readonly GITHUB_CLIENT_ID: string
-  public readonly GITHUB_CLIENT_SECRET: string
-  public readonly GITHUB_CALLBACK_URL: string
-  public readonly SESSION_SECRET: string
-  public readonly SESSION_EXPIRES_IN: string
-  public readonly COOKIE_DOMAIN: string
-
-  private constructor() {
-    this.NODE_ENV = (this.getEnv("NODE_ENV") as Environment) || "development"
-    this.PORT = Number(this.getEnv("PORT"))
-    this.CORS_ORIGIN = this.getEnv("CORS_ORIGIN")
-    this.SALT_ROUNDS = Number(this.getEnv("SALT_ROUNDS"))
-    this.REDIS_HOST = this.getEnv("REDIS_HOST")
-    this.REDIS_PORT = Number(this.getEnv("REDIS_PORT"))
-    this.REDIS_USERNAME = this.getEnv("REDIS_USERNAME", "")
-    this.REDIS_PASSWORD = this.getEnv("REDIS_PASSWORD", "")
-    this.REDIS_PREFIX = this.getEnv("REDIS_PREFIX")
-    this.ACCESS_TOKEN_SECRET = this.getEnv("ACCESS_TOKEN_SECRET")
-    this.REFRESH_TOKEN_SECRET = this.getEnv("REFRESH_TOKEN_SECRET")
-    this.DATABASE_URL = this.getEnv("DATABASE_URL")
-    this.RESEND_API_KEY = this.getEnv("RESEND_API_KEY")
-    this.FRONTEND_URL = this.getEnv("FRONTEND_URL")
-    this.ENCRYPTION_SECRET = this.getEnv("ENCRYPTION_SECRET")
-    this.GITHUB_CLIENT_ID = this.getEnv("GITHUB_CLIENT_ID")
-    this.GITHUB_CLIENT_SECRET = this.getEnv("GITHUB_CLIENT_SECRET")
-    this.GITHUB_CALLBACK_URL = this.getEnv("GITHUB_CALLBACK_URL")
-    this.SESSION_SECRET = this.getEnv("SESSION_SECRET")
-    this.SESSION_EXPIRES_IN = this.getEnv("SESSION_EXPIRES_IN")
-    this.COOKIE_DOMAIN = this.getEnv("COOKIE_DOMAIN")
-
-    this.validate()
-  }
+  private constructor() {}
 
   public static getInstance(): Env {
     if (!Env.instance) {
@@ -61,71 +26,176 @@ class Env {
     return Env.instance
   }
 
-  private getEnv(key: string, defaultValue?: string): string {
-    const value = process.env[key] || defaultValue
-
-    if (!value) {
+  private getEnv(key: string, options?: EnvOptions): string {
+    const value = process.env[key] ?? options?.defaultValue
+    if (value === undefined) {
       throw new ApiError(
         500,
-        `Environment variable ${key} is required but not defined.`
+        `Environment variable "${key}" is required but not defined.`
       )
     }
-
+    if (options?.validate && !options.validate(value)) {
+      throw new ApiError(
+        500,
+        options.errorMessage ?? `Invalid environment variable "${key}".`
+      )
+    }
     return value
   }
 
-  private validate() {
-    if (!["development", "production"].includes(this.NODE_ENV)) {
+  private getNumber(key: string, options?: NumberOptions): number {
+    const envOptions: EnvOptions | undefined =
+      options?.defaultValue !== undefined
+        ? {
+            defaultValue: options.defaultValue.toString(),
+          }
+        : undefined
+    const value = Number(this.getEnv(key, envOptions))
+    if (Number.isNaN(value)) {
+      throw new ApiError(500, `"${key}" must be a valid number.`)
+    }
+    if (options?.min !== undefined && value < options.min) {
       throw new ApiError(
         500,
-        `Invalid NODE_ENV value: ${this.NODE_ENV}. Must be 'development' or 'production'.`
+        `"${key}" must be greater than or equal to ${options.min}.`
       )
     }
+    if (options?.max !== undefined && value > options.max) {
+      throw new ApiError(
+        500,
+        `"${key}" must be less than or equal to ${options.max}.`
+      )
+    }
+    return value
+  }
 
-    if (isNaN(this.PORT) || this.PORT <= 0 || this.PORT > 65535) {
-      throw new ApiError(
-        500,
-        `Invalid PORT value: ${this.PORT}. Must be a number between 1 and 65535.`
-      )
-    }
+  private getUrl(key: string): string {
+    return this.getEnv(key, {
+      validate: (value) => {
+        try {
+          new URL(value)
+          return true
+        } catch {
+          return false
+        }
+      },
+      errorMessage: `"${key}" must be a valid URL.`,
+    })
+  }
 
-    if (
-      isNaN(this.REDIS_PORT) ||
-      this.REDIS_PORT <= 0 ||
-      this.REDIS_PORT > 65535
-    ) {
-      throw new ApiError(
-        500,
-        `Invalid REDIS_PORT value: ${this.REDIS_PORT}. Must be a number between 1 and 65535.`
-      )
-    }
+  get NODE_ENV(): Environment {
+    return this.getEnv("NODE_ENV", {
+      defaultValue: "development",
+      validate: (value) => value === "development" || value === "production",
+      errorMessage: 'NODE_ENV must be "development" or "production".',
+    }) as Environment
+  }
 
-    try {
-      new URL(this.FRONTEND_URL)
-    } catch (error) {
-      throw new ApiError(
-        500,
-        `Invalid FRONTEND_URL value: ${this.FRONTEND_URL}. Must be a valid URL.`
-      )
-    }
+  get PORT(): number {
+    return this.getNumber("PORT", {
+      min: 1,
+      max: 65535,
+    })
+  }
 
-    try {
-      new URL(this.CORS_ORIGIN)
-    } catch (error) {
-      throw new ApiError(
-        500,
-        `Invalid CORS_ORIGIN value: ${this.CORS_ORIGIN}. Must be a valid URL.`
-      )
-    }
+  get FRONTEND_URL(): string {
+    return this.getUrl("FRONTEND_URL")
+  }
 
-    try {
-      new URL(this.DATABASE_URL)
-    } catch (error) {
-      throw new ApiError(
-        500,
-        `Invalid DATABASE_URL value: ${this.DATABASE_URL}. Must be a valid URL.`
-      )
-    }
+  get CORS_ORIGIN(): string {
+    return this.getUrl("CORS_ORIGIN")
+  }
+
+  get DATABASE_URL(): string {
+    return this.getEnv("DATABASE_URL")
+  }
+
+  get GITHUB_CALLBACK_URL(): string {
+    return this.getUrl("GITHUB_CALLBACK_URL")
+  }
+
+  get ACCESS_TOKEN_SECRET(): string {
+    return this.getEnv("ACCESS_TOKEN_SECRET")
+  }
+
+  get REFRESH_TOKEN_SECRET(): string {
+    return this.getEnv("REFRESH_TOKEN_SECRET")
+  }
+
+  get ENCRYPTION_SECRET(): string {
+    return this.getEnv("ENCRYPTION_SECRET")
+  }
+
+  get SESSION_SECRET(): string {
+    return this.getEnv("SESSION_SECRET")
+  }
+
+  get SESSION_EXPIRES_IN(): string {
+    return this.getEnv("SESSION_EXPIRES_IN")
+  }
+
+  get SALT_ROUNDS(): number {
+    return this.getNumber("SALT_ROUNDS", {
+      min: 10,
+      max: 15,
+    })
+  }
+
+  get REDIS_HOST(): string {
+    return this.getEnv("REDIS_HOST")
+  }
+
+  get REDIS_PORT(): number {
+    return this.getNumber("REDIS_PORT", {
+      min: 1,
+      max: 65535,
+    })
+  }
+
+  get REDIS_USERNAME(): string {
+    return this.getEnv("REDIS_USERNAME", {
+      defaultValue: "",
+    })
+  }
+
+  get REDIS_PASSWORD(): string {
+    return this.getEnv("REDIS_PASSWORD", {
+      defaultValue: "",
+    })
+  }
+
+  get REDIS_PREFIX(): string {
+    return this.getEnv("REDIS_PREFIX")
+  }
+
+  get GITHUB_CLIENT_ID(): string {
+    return this.getEnv("GITHUB_CLIENT_ID")
+  }
+
+  get GITHUB_CLIENT_SECRET(): string {
+    return this.getEnv("GITHUB_CLIENT_SECRET")
+  }
+
+  get RESEND_API_KEY(): string {
+    return this.getEnv("RESEND_API_KEY")
+  }
+
+  get COOKIE_DOMAIN(): string {
+    return this.getEnv("COOKIE_DOMAIN")
+  }
+
+  public validateRequired(): void {
+    void this.NODE_ENV
+    void this.PORT
+    void this.DATABASE_URL
+  }
+
+  public isProduction(): boolean {
+    return this.NODE_ENV === "production"
+  }
+
+  public isDevelopment(): boolean {
+    return this.NODE_ENV === "development"
   }
 }
 
