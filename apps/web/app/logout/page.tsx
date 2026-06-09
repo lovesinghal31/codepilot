@@ -1,7 +1,6 @@
 "use client"
 
 import { useState } from "react"
-import Link from "next/link"
 
 import { Button } from "@repo/ui/components/button"
 import { Badge } from "@repo/ui/components/badge"
@@ -22,20 +21,19 @@ import {
 } from "@remixicon/react"
 
 import { UserService } from "@/hooks/services/user"
-import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import { getErrorMessage } from "@/lib/error-handler"
 
 export default function LogoutPage() {
-  const router = useRouter()
   const [isLoading, setIsLoading] = useState(false)
 
   const handleLogout = async () => {
     try {
       setIsLoading(true)
       await UserService.logout()
+      // router.push(ROUTES.LOGIN)
+      window.location.reload() // Force reload to clear any client-side state
       toast.success("Logged out successfully")
-      router.replace("/login")
     } catch (error) {
       toast.error(getErrorMessage(error))
     } finally {
