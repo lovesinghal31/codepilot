@@ -2,17 +2,20 @@ import type { NextFunction, Request, Response } from "express"
 import { ApiError } from "@repo/shared/types/ApiError"
 import { AUTH_COOKIE_NAME } from "@/modules/auth/auth.constants.js"
 import { SessionService } from "@/modules/auth/session/session.service.js"
+import { CookieService } from "@/modules/auth/services/cookie.service.js"
 
 export class AuthMiddleware {
   private readonly sessionService: SessionService
+  private readonly cookieService: CookieService
 
   constructor() {
     this.sessionService = new SessionService()
+    this.cookieService = new CookieService()
   }
 
   public authenticate = async (
     request: Request,
-    _response: Response,
+    response: Response,
     next: NextFunction
   ): Promise<void> => {
     try {
@@ -24,6 +27,9 @@ export class AuthMiddleware {
       request.user = user
       next()
     } catch (error) {
+      if (error instanceof ApiError && error.statusCode === 401) {
+        this.cookieService.clearSessionCookie(response)
+      }
       next(error)
     }
   }

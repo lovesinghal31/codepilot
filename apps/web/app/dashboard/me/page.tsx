@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import {
   Card,
@@ -18,6 +18,8 @@ import {
   RiShieldCheckFill,
   RiShieldCrossFill,
   RiAtLine,
+  RiFileCopyLine,
+  RiCheckLine,
 } from "@remixicon/react"
 import type { IUser } from "@repo/shared/types/User"
 import { UserService } from "@/hooks/services/user"
@@ -130,6 +132,7 @@ export default function DashboardPage() {
           value={user?.email ?? undefined}
           icon={<RiMailFill className="size-5" />}
           loading={isFetching}
+          copyValue={user?.email ?? undefined}
         />
 
         <InfoCard
@@ -137,13 +140,15 @@ export default function DashboardPage() {
           value={user?.username ? `@${user.username}` : undefined}
           icon={<RiAtLine className="size-5" />}
           loading={isFetching}
+          copyValue={user?.username ?? undefined}
         />
 
         <InfoCard
           title="User ID"
-          value={user?.id}
+          value={user?.id ? `${user.id.slice(0, 8)}…` : undefined}
           icon={<RiUser3Fill className="size-5" />}
           loading={isFetching}
+          copyValue={user?.id}
         />
 
         <InfoCard
@@ -197,9 +202,23 @@ type InfoCardProps = {
   value?: string
   icon: React.ReactNode
   loading: boolean
+  copyValue?: string
 }
 
-function InfoCard({ title, value, icon, loading }: InfoCardProps) {
+function InfoCard({ title, value, icon, loading, copyValue }: InfoCardProps) {
+  const [copied, setCopied] = useState(false)
+
+  const handleCopy = useCallback(async () => {
+    if (!copyValue) return
+    try {
+      await navigator.clipboard.writeText(copyValue)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      // clipboard access denied – silently ignore
+    }
+  }, [copyValue])
+
   return (
     <Card>
       <CardContent className="flex items-center gap-4 p-5">
@@ -213,7 +232,24 @@ function InfoCard({ title, value, icon, loading }: InfoCardProps) {
           {loading ? (
             <Skeleton className="mt-2 h-5 w-28" />
           ) : (
-            <p className="truncate font-semibold">{value ?? "-"}</p>
+            <div className="flex items-center gap-2">
+              <p className="truncate font-semibold">{value ?? "-"}</p>
+
+              {copyValue && (
+                <button
+                  type="button"
+                  onClick={handleCopy}
+                  className="shrink-0 rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                  aria-label={`Copy ${title}`}
+                >
+                  {copied ? (
+                    <RiCheckLine className="size-4 text-green-500" />
+                  ) : (
+                    <RiFileCopyLine className="size-4" />
+                  )}
+                </button>
+              )}
+            </div>
           )}
         </div>
       </CardContent>

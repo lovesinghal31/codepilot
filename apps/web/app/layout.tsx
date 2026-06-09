@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, JetBrains_Mono } from "next/font/google"
 import "@repo/ui/globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@repo/ui/lib/utils"
+import { Toaster } from "@repo/ui/components/sonner"
 
 const fontSans = Geist({
   subsets: ["latin"],
@@ -31,7 +32,10 @@ export default function RootLayout({
       )}
     >
       <body>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          {children}
+          <Toaster position="top-right" />
+        </ThemeProvider>
       </body>
     </html>
   )
