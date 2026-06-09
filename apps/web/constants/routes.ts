@@ -1,6 +1,7 @@
 export const ROUTES = {
   HOME: "/",
   LOGIN: "/login",
+  LOGOUT: "/logout",
   REGISTER: "/register",
   DASHBOARD: {
     ROOT: "/dashboard",

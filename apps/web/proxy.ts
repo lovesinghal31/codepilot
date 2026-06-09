@@ -27,8 +27,8 @@ export function proxy(request: NextRequest): NextResponse {
     return NextResponse.redirect(new URL(ROUTES.DASHBOARD.ME, request.url))
   }
 
-  // Guest visiting protected route
-  if (!isAuthenticated && isProtectedRoute) {
+  // Guest visiting protected route or logout
+  if (!isAuthenticated && (isProtectedRoute || pathname === ROUTES.LOGOUT)) {
     const loginUrl = new URL(ROUTES.LOGIN, request.url)
 
     loginUrl.searchParams.set("redirect", pathname)
