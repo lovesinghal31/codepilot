@@ -4,6 +4,8 @@ import "@repo/ui/globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@repo/ui/lib/utils"
 import { Toaster } from "@repo/ui/components/sonner"
+import { TooltipProvider } from "@repo/ui/components/tooltip"
+import { Navbar } from "@/components/layout/navbar/navbar"
 
 const fontSans = Geist({
   subsets: ["latin"],
@@ -33,7 +35,10 @@ export default function RootLayout({
     >
       <body>
         <ThemeProvider>
-          {children}
+          <TooltipProvider>
+            <Navbar />
+            {children}
+          </TooltipProvider>
           <Toaster position="top-right" />
         </ThemeProvider>
       </body>
