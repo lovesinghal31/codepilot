@@ -29,7 +29,6 @@ import {
   RiSearchEyeLine,
   RiRobot2Line,
   RiFlashlightLine,
-  RiTerminalBoxLine,
   RiDatabase2Line,
   RiShieldCheckLine,
   RiMapPinLine,
@@ -42,10 +41,7 @@ import {
   RiTimeLine,
   RiCheckLine,
   RiCloseLine,
-  RiQuestionLine,
-  RiLink,
-  RiEyeLine,
-  RiFileSearchLine,
+  RiArrowLeftLine,
 } from "@remixicon/react"
 
 import type { ComponentType } from "react"
@@ -343,9 +339,10 @@ function HeroSection() {
             </Button>
           </Link>
 
-          <Link href="#features">
+          <Link href="/">
             <Button size="lg" variant="outline">
-              Explore Features
+              Back to Home
+              <RiArrowLeftLine className="size-4" />
             </Button>
           </Link>
         </div>

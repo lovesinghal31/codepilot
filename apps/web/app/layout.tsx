@@ -1,12 +1,10 @@
-import { Geist, Geist_Mono, JetBrains_Mono } from "next/font/google"
+import { Geist, JetBrains_Mono } from "next/font/google"
 
 import "@repo/ui/globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@repo/ui/lib/utils"
 import { Toaster } from "@repo/ui/components/sonner"
 import { TooltipProvider } from "@repo/ui/components/tooltip"
-import { Navbar } from "@/components/layout/navbar/navbar"
-import { AuthProvider } from "@/providers/auth-provider"
 
 const fontSans = Geist({
   subsets: ["latin"],
@@ -36,13 +34,10 @@ export default function RootLayout({
     >
       <body>
         <ThemeProvider>
-          <AuthProvider>
             <TooltipProvider>
-              <Navbar />
               {children}
             </TooltipProvider>
             <Toaster position="top-right" />
-          </AuthProvider>
         </ThemeProvider>
       </body>
     </html>
