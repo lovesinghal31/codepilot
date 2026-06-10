@@ -31,6 +31,14 @@ export class EmailProducer {
     })
   }
 
+  async sendLoginAlertEmail(
+    payload: QueueJobDto<typeof EMAIL_JOB_NAMES.SEND_LOGIN_ALERT_EMAIL>
+  ) {
+    return this.queue.add(EMAIL_JOB_NAMES.SEND_LOGIN_ALERT_EMAIL, payload, {
+      jobId: `${EMAIL_JOB_NAMES.SEND_LOGIN_ALERT_EMAIL}_${payload.sessionId}`,
+    })
+  }
+
   async close(): Promise<void> {
     await this.queue.close()
   }

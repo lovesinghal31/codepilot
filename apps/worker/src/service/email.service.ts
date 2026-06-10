@@ -66,21 +66,23 @@ class EmailService {
   }
 
   public async sendLoginAlertEmail(data: LoginAlertEmailDto) {
-    const { to, name, ipAddress, loginTime } = data
+    const { to, sessionId, username, useragent, ipAddress, loginAt } = data
     try {
       await this.resend.emails.send({
         from: "Admin <admin@lovesinghal.me>",
         to,
-        subject: "New login alert",
+        subject: "New login detected on your CodePilot account",
         template: {
           id: "login-alert",
           variables: {
-            name,
+            session_id: sessionId,
+            username,
+            useragent_browser: useragent.browser,
+            useragent_os: useragent.os,
+            useragent_device: useragent.device,
+            useragent_summary: useragent.summary,
             ip_address: ipAddress,
-            login_time: new Date(loginTime).toLocaleString("en-US", {
-              timeZone: "UTC",
-              hour12: true,
-            }),
+            login_at: loginAt,
           },
         },
       })

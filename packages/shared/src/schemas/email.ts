@@ -7,9 +7,16 @@ export const welcomeEmailSchema = z.object({
 
 export const loginAlertEmailSchema = z.object({
   to: z.string().email(),
-  name: z.string().trim().min(1),
+  sessionId: z.string().uuid(),
+  username: z.string().trim().min(1),
+  useragent: z.object({
+    browser: z.string().trim().min(1),
+    os: z.string().trim().min(1),
+    device: z.string().trim().min(1),
+    summary: z.string().trim().min(1),
+  }),
   ipAddress: z.string().trim().min(1),
-  loginTime: z.string().trim().min(1),
+  loginAt: z.string().trim().min(1),
 })
 
 export const verificationEmailSchema = z.object({
