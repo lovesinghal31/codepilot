@@ -23,16 +23,21 @@ import {
 import { UserService } from "@/hooks/services/user"
 import { toast } from "sonner"
 import { getErrorMessage } from "@/lib/error-handler"
+import { useAuthStore } from "@/store/auth.store"
+import { ROUTES } from "@/constants/routes"
+import { useRouter } from "next/navigation"
 
 export default function LogoutPage() {
+  const router = useRouter()
   const [isLoading, setIsLoading] = useState(false)
 
   const handleLogout = async () => {
     try {
       setIsLoading(true)
       await UserService.logout()
-      // router.push(ROUTES.LOGIN)
-      window.location.reload() // Force reload to clear any client-side state
+      useAuthStore.getState().clearUser() // Clear user from Zustand store
+      router.push(ROUTES.LOGIN)
+      // window.location.reload() // Force reload to clear any client-side state
       toast.success("Logged out successfully")
     } catch (error) {
       toast.error(getErrorMessage(error))

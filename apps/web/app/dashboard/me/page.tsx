@@ -1,7 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useState } from "react"
-import { useRouter } from "next/navigation"
+import { useCallback, useState } from "react"
 import {
   Card,
   CardContent,
@@ -15,44 +14,14 @@ import {
   RiUser3Fill,
   RiMailFill,
   RiCalendar2Fill,
-  RiShieldCheckFill,
-  RiShieldCrossFill,
   RiAtLine,
   RiFileCopyLine,
   RiCheckLine,
 } from "@remixicon/react"
-import type { IUser } from "@repo/shared/types/User"
-import { UserService } from "@/hooks/services/user"
+import { useAuth } from "@/hooks/use-auth"
 
 export default function DashboardPage() {
-  const router = useRouter()
-  const [isFetching, setIsFetching] = useState(true)
-  const [user, setUser] = useState<IUser | null>(null)
-
-  useEffect(() => {
-    let isMounted = true
-    const fetchUser = async () => {
-      try {
-        const currentUser = await UserService.getCurrentUser()
-        if (!isMounted) {
-          return
-        }
-        if (!currentUser) {
-          router.replace("/login")
-          return
-        }
-        setUser(currentUser)
-      } finally {
-        if (isMounted) {
-          setIsFetching(false)
-        }
-      }
-    }
-    void fetchUser()
-    return () => {
-      isMounted = false
-    }
-  }, [router])
+  const { user, isLoading } = useAuth()
 
   const initials =
     user?.displayName?.[0]?.toUpperCase() ??
@@ -72,7 +41,7 @@ export default function DashboardPage() {
       {/* Header */}
       <section className="flex flex-col gap-6 xl:flex-row xl:items-start xl:justify-between">
         <div className="min-w-0 flex-1">
-          {isFetching ? (
+          {isLoading ? (
             <Skeleton className="h-10 w-72" />
           ) : (
             <h1 className="text-3xl font-bold tracking-tight lg:text-4xl">
@@ -83,7 +52,7 @@ export default function DashboardPage() {
             </h1>
           )}
 
-          {isFetching ? (
+          {isLoading ? (
             <Skeleton className="mt-3 h-5 w-52" />
           ) : (
             <p className="mt-2 text-muted-foreground">
@@ -95,7 +64,7 @@ export default function DashboardPage() {
         {/* Profile Summary */}
         <Card className="w-full shrink-0 xl:w-90">
           <CardContent className="flex items-center gap-4 p-5">
-            {isFetching ? (
+            {isLoading ? (
               <Skeleton className="h-16 w-16 rounded-full" />
             ) : (
               <Avatar className="h-16 w-16 border">
@@ -131,7 +100,7 @@ export default function DashboardPage() {
           title="Email"
           value={user?.email ?? undefined}
           icon={<RiMailFill className="size-5" />}
-          loading={isFetching}
+          loading={isLoading}
           copyValue={user?.email ?? undefined}
         />
 
@@ -139,7 +108,7 @@ export default function DashboardPage() {
           title="Username"
           value={user?.username ? `@${user.username}` : undefined}
           icon={<RiAtLine className="size-5" />}
-          loading={isFetching}
+          loading={isLoading}
           copyValue={user?.username ?? undefined}
         />
 
@@ -147,7 +116,7 @@ export default function DashboardPage() {
           title="User ID"
           value={user?.id ? `${user.id.slice(0, 8)}…` : undefined}
           icon={<RiUser3Fill className="size-5" />}
-          loading={isFetching}
+          loading={isLoading}
           copyValue={user?.id}
         />
 
@@ -155,7 +124,7 @@ export default function DashboardPage() {
           title="Joined"
           value={joinedDate}
           icon={<RiCalendar2Fill className="size-5" />}
-          loading={isFetching}
+          loading={isLoading}
         />
       </section>
 
@@ -170,25 +139,25 @@ export default function DashboardPage() {
             <ProfileField
               label="Display Name"
               value={user?.displayName ?? undefined}
-              loading={isFetching}
+              loading={isLoading}
             />
 
             <ProfileField
               label="Username"
               value={user?.username ? `@${user.username}` : undefined}
-              loading={isFetching}
+              loading={isLoading}
             />
 
             <ProfileField
               label="Email Address"
               value={user?.email ?? undefined}
-              loading={isFetching}
+              loading={isLoading}
             />
 
             <ProfileField
               label="Account Status"
               value={user?.verified ? "Verified" : "Unverified"}
-              loading={isFetching}
+              loading={isLoading}
             />
           </CardContent>
         </Card>

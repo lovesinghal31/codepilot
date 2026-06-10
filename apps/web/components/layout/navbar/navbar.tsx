@@ -5,7 +5,6 @@ import Link from "next/link"
 import { Button } from "@repo/ui/components/button"
 import { Skeleton } from "@repo/ui/components/skeleton"
 
-import { useCurrentUser } from "@/hooks/use-current-user"
 import { ROUTES } from "@/constants/routes"
 
 import { Logo } from "./logo"
@@ -14,9 +13,10 @@ import { MobileNav } from "./mobile-nav"
 import { SearchTrigger, SearchTriggerMobile } from "./search-trigger"
 import { ThemeToggle } from "./theme-toggle"
 import { ProfileDropdown, ProfileDropdownSkeleton } from "./profile-dropdown"
+import { useAuth } from "@/hooks/use-auth"
 
 export function Navbar() {
-  const { user, isLoading, isAuthenticated } = useCurrentUser()
+  const { user, isLoading, isAuthenticated } = useAuth()
 
   return (
     <header

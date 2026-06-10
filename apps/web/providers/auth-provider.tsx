@@ -1,0 +1,53 @@
+"use client"
+
+import { useEffect, useRef } from "react"
+import { api } from "@/lib/api"
+import { useAuthStore } from "@/store/auth.store"
+import { ROUTES } from "@/constants/routes"
+import { ApiResponse } from "@repo/shared/types/ApiResponse"
+import { IUser } from "@repo/shared/types/User"
+import { useRouter } from "next/navigation"
+
+type Props = {
+  children: React.ReactNode
+}
+
+export function AuthProvider({ children }: Props) {
+  const router = useRouter()
+  const initialzed = useRef(false)
+  const setUser = useAuthStore((state) => state.setUser)
+  const setLoading = useAuthStore((state) => state.setLoading)
+
+  useEffect(() => {
+    if (initialzed.current) {
+      return
+    }
+
+    initialzed.current = true
+
+    const bootstrap = async () => {
+      setLoading(true)
+      try {
+        const response = await api.get<ApiResponse<IUser>>("/auth/me")
+        if (!response.data.success) {
+          setUser(null)
+          router.push(ROUTES.LOGIN)
+          return
+        }
+        if (!response.data.data) {
+          setUser(null)
+          router.push(ROUTES.LOGIN)
+          return
+        }
+        setUser(response.data.data)
+      } catch (error) {
+        setUser(null)
+        router.push(ROUTES.LOGIN)
+      } finally {
+        setLoading(false)
+      }
+    }
+    void bootstrap()
+  }, [setUser, setLoading])
+  return children
+}
