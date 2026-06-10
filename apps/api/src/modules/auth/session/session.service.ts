@@ -24,7 +24,9 @@ export class SessionService {
     this.cache = Cache.getInstance()
   }
 
-  public async createSession(data: CreateSessionInput): Promise<string> {
+  public async createSession(
+    data: CreateSessionInput
+  ): Promise<{ rawToken: string; sessionId: string; createdAt: Date }> {
     const rawToken = this.cryptoService.generateToken()
     const tokenHash = this.cryptoService.hash(rawToken)
     const expiresAt = new Date(Date.now() + SESSION_TTL * 1000)
@@ -44,7 +46,7 @@ export class SessionService {
       },
       SESSION_TTL
     )
-    return rawToken
+    return { rawToken, sessionId: session.id, createdAt: session.createdAt }
   }
 
   public async validateSession(token: string): Promise<User> {

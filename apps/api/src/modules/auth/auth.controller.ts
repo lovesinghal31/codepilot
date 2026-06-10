@@ -7,6 +7,8 @@ import { env } from "@repo/shared/config/env"
 import { AUTH_COOKIE_NAME } from "@/modules/auth/auth.constants.js"
 import { ApiResponse } from "@repo/shared/types/ApiResponse"
 import { IUser } from "@repo/shared/types/User"
+import { parseUserAgent } from "@repo/shared/utils/parse-user-agent"
+import { queueModule } from "@/queue/queue.module.js"
 
 export class AuthController {
   private readonly oauthService: OAuthService
@@ -53,12 +55,25 @@ export class AuthController {
         throw new ApiError(400, "Missing OAuth state")
       }
       const user = await this.oauthService.handleGithubCallback(code, state)
-      const token = await this.sessionService.createSession({
-        userId: user.id,
-        userAgent: request.headers["user-agent"],
-        ipAddress: request.ip,
-      })
-      this.cookieService.setSessionCookie(response, token)
+      const { rawToken, sessionId, createdAt } =
+        await this.sessionService.createSession({
+          userId: user.id,
+          userAgent: request.headers["user-agent"],
+          ipAddress: request.ip,
+        })
+      this.cookieService.setSessionCookie(response, rawToken)
+      if (user.email && user.username && request.ip) {
+        const loginAlertData = {
+          to: user.email,
+          sessionId,
+          username: user.username,
+          useragent: parseUserAgent(request.headers["user-agent"]),
+          ipAddress: request.ip,
+          loginAt: createdAt.toISOString(),
+        } as const
+
+        await queueModule.emailProducer.sendLoginAlertEmail(loginAlertData)
+      }
       response.redirect(env.FRONTEND_URL)
     } catch (error) {
       next(error)
