@@ -2,10 +2,12 @@ import { logger } from "@repo/shared/logger/index"
 import type { IngestRepositoryDto } from "@repo/shared/schemas/repository"
 import { prisma } from "@repo/db"
 import { githubCloneService } from "./github-clone.service.js"
+import { repositoryParserService } from "./repository-parser.service.js"
 
 class RepositoryIngestionService {
   public static instance: RepositoryIngestionService
   private readonly githubCloneService = githubCloneService
+  private readonly repositoryParserService = repositoryParserService
 
   private constructor() {}
 
@@ -31,8 +33,15 @@ class RepositoryIngestionService {
         "Repository cloned successfully"
       )
 
+      const parsedFiles =
+        await this.repositoryParserService.parse(repositoryPath)
+
+      logger.info(
+        { repositoryId: data.repositoryId, fileCount: parsedFiles.length },
+        "Repository parsed successfully"
+      )
+
       /**
-       * parse repo
        * chunk repo
        * save chunks
        */
