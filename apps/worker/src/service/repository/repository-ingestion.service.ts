@@ -1,9 +1,11 @@
 import { logger } from "@repo/shared/logger/index"
 import type { IngestRepositoryDto } from "@repo/shared/schemas/repository"
 import { prisma } from "@repo/db"
+import { githubCloneService } from "./github-clone.service.js"
 
 class RepositoryIngestionService {
   public static instance: RepositoryIngestionService
+  private readonly githubCloneService = githubCloneService
 
   private constructor() {}
 
@@ -15,11 +17,21 @@ class RepositoryIngestionService {
   }
 
   public async ingest(data: IngestRepositoryDto) {
+    let repositoryPath: string | null = null
     logger.info({ repository: data }, "Starting repository ingestion")
     try {
       await this.markRunning(data.ingestionId)
+
+      repositoryPath = await this.githubCloneService.clone(data.repositoryId)
+      logger.info(
+        {
+          repositoryId: data.repositoryId,
+          repositoryPath,
+        },
+        "Repository cloned successfully"
+      )
+
       /**
-       * clone repo
        * parse repo
        * chunk repo
        * save chunks
@@ -31,6 +43,17 @@ class RepositoryIngestionService {
       await this.markFailed(data.ingestionId, error)
       logger.error({ repository: data, error }, "Repository ingestion failed")
       throw error
+    } finally {
+      if (repositoryPath) {
+        logger.debug(
+          {
+            repositoryId: data.repositoryId,
+            repositoryPath,
+          },
+          "Cleaning up repository"
+        )
+        await this.githubCloneService.cleanup(repositoryPath)
+      }
     }
   }
 
