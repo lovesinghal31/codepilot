@@ -17,6 +17,48 @@ enum SessionStatus {
     EXPIRED
 }
 
+enum RepositoryProvider {
+    GITHUB
+}
+
+enum RepositoryStatus {
+    PENDING
+    INGESTING
+    READY
+    FAILED
+}
+
+enum IngestionStatus {
+    QUEUED
+    RUNNING
+    SUCCESS
+    FAILED
+}
+
+enum RepositoryVisibility {
+    PUBLIC
+    PRIVATE
+}
+
+enum FileLanguage {
+    TYPESCRIPT
+    JAVASCRIPT
+    MARKDOWN
+    JSON
+    UNKNOWN
+}
+
+enum ChunkType {
+    FILE
+    CLASS
+    FUNCTION
+    COMPONENT
+    HOOK
+    OBJECT
+    MARKDOWN_SECTION
+    JSON_OBJECT
+}
+
 model User {
     id String @id @default(uuid())
 
@@ -50,7 +92,7 @@ model Account {
 
     username String?
 
-    accessTokenEncrypted    String?
+    accessTokenEncrypted String?
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
@@ -75,7 +117,7 @@ model Session {
     expiresAt      DateTime
     lastAccessedAt DateTime?
 
-    revokedAt DateTime?
+    revokedAt     DateTime?
     revokedReason String?
 
     status SessionStatus @default(ACTIVE)
@@ -95,89 +137,152 @@ model Repository {
     id String @id @default(uuid())
 
     userId String
+    user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    provider RepositoryProvider @default(GITHUB)
 
     githubRepoId String @unique
 
-    name     String
-    fullName String
-
+    name        String
+    fullName    String
+    owner       String
     description String?
 
-    isPrivate Boolean
+    url      String
+    cloneUrl String
 
-    defaultBranch String?
-    language      String?
+    defaultBranch String
 
-    githubUrl String
+    visibility RepositoryVisibility
+    isPrivate  Boolean              @default(false)
 
-    lastIndexedAt DateTime?
+    status RepositoryStatus @default(PENDING)
+
+    lastIngestedAt DateTime?
+    lastSyncedAT   DateTime?
+
+    totalFiles  Int @default(0)
+    totalChunks Int @default(0)
+
+    lastError String?
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
 
-    user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-    files RepositoryFile[]
+    ingestion RepositoryIngestion[]
+    files     RepositoryFile[]
+    chunks    CodeChunk[]
 
     @@index([userId])
+    @@index([status])
+    @@index([githubRepoId])
     @@index([fullName])
     @@map("repositories")
+}
+
+model RepositoryIngestion {
+    id String @id @default(uuid())
+
+    repositoryId String
+    repository   Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+
+    status IngestionStatus @default(QUEUED)
+
+    branch String
+
+    filesScanned  Int @default(0)
+    filesParsed   Int @default(0)
+    chunksCreated Int @default(0)
+
+    startedAt   DateTime?
+    completedAt DateTime?
+
+    durationMs Int?
+
+    queueJobId String?
+
+    error      String?
+    errorStack String?
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([repositoryId])
+    @@index([status])
+    @@index([createdAt])
+    @@map("repository_ingestions")
 }
 
 model RepositoryFile {
     id String @id @default(uuid())
 
     repositoryId String
+    repository   Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
 
-    path      String
-    extension String?
+    path     String
+    fileName String
 
-    contentHash String
+    extension String
+    language  FileLanguage @default(UNKNOWN)
+
+    size Int
+
+    hash String
+
+    lineCount  Int?
+    tokenCount Int?
+
+    isParsed Boolean @default(false)
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
 
-    repository Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+    chunks CodeChunk[]
 
-    // chunks CodeChunk[]
-
+    @@unique([repositoryId, path])
     @@index([repositoryId])
     @@index([path])
+    @@index([language])
+    @@index([hash])
     @@map("repository_files")
 }
 
-// model CodeChunk {
-//     id String @id @default(uuid())
+model CodeChunk {
+    id String @id @default(uuid())
 
-//     repositoryFileId String
+    repositoryId String
+    repository   Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
 
-//     content String
+    fileId String
+    file   RepositoryFile @relation(fields: [fileId], references: [id], onDelete: Cascade)
 
-//     startLine Int?
-//     endLine   Int?
+    path String
 
-//     embeddingId String? @unique
+    chunkIndex Int
 
-//     createdAt DateTime @default(now())
-//     updatedAt DateTime @updatedAt
+    type ChunkType @default(FILE)
 
-//     repositoryFile RepositoryFile @relation(fields: [repositoryFileId], references: [id], onDelete: Cascade)
+    symbolName String?
 
-//     embedding Embedding? @relation(fields: [embeddingId], references: [id], onDelete: SetNull)
+    content String @db.Text
 
-//     @@index([repositoryFileId])
-//     @@map("code_chunks")
-// }
+    summary String?
 
-// model Embedding {
-//     id String @id @default(uuid())
+    startLine Int
+    endLine   Int
 
-//     // Gemini embedding dimension
-//     vector Unsupported("vector(768)")
+    tokenCount Int?
 
-//     createdAt DateTime @default(now())
+    metadata Json?
 
-//     chunk CodeChunk?
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
 
-//     @@map("embeddings")
-// }
+    @@unique([fileId, chunkIndex])
+    @@index([repositoryId])
+    @@index([fileId])
+    @@index([path])
+    @@index([type])
+    @@index([symbolName])
+    @@map("code_chunks")
+}
