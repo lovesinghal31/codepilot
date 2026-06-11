@@ -1,15 +1,18 @@
 import type { z } from "zod"
 import { EMAIL_JOB_NAMES } from "../contracts/email.js"
+import { REPOSITORY_JOB_NAMES } from "../contracts/repository.js"
 import {
   welcomeEmailSchema,
   loginAlertEmailSchema,
   verificationEmailSchema,
 } from "../schemas/email.js"
+import { ingestRepositorySchema } from "../schemas/repository.js"
 
 export const QUEUE_REGISTRY = {
   [EMAIL_JOB_NAMES.SEND_WELCOME_EMAIL]: welcomeEmailSchema,
   [EMAIL_JOB_NAMES.SEND_LOGIN_ALERT_EMAIL]: loginAlertEmailSchema,
   [EMAIL_JOB_NAMES.SEND_VERIFICATION_EMAIL]: verificationEmailSchema,
+  [REPOSITORY_JOB_NAMES.INGEST_REPOSITORY]: ingestRepositorySchema,
 } as const
 
 export type QueueRegistry = typeof QUEUE_REGISTRY

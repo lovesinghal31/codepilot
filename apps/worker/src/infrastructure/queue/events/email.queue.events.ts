@@ -3,7 +3,7 @@ import { redis } from "@repo/shared/config/redis"
 import { logger } from "@repo/shared/logger/index"
 import { QUEUE_NAMES } from "@repo/shared/constants/queue"
 
-export class QueueEventsManager {
+export class EmailQueueEventsManager {
   private readonly emailQueueEvents: QueueEvents
 
   constructor() {
@@ -15,34 +15,34 @@ export class QueueEventsManager {
 
   private initializeEvents(): void {
     this.emailQueueEvents.on("waiting", ({ jobId }) => {
-      logger.info({ jobId }, "Job waiting")
+      logger.info({ jobId }, "Email job waiting")
     })
 
     this.emailQueueEvents.on("active", ({ jobId }) => {
-      logger.info({ jobId }, "Job active")
+      logger.info({ jobId }, "Email job active")
     })
 
     this.emailQueueEvents.on("completed", ({ jobId }) => {
-      logger.info({ jobId }, "Job completed")
+      logger.info({ jobId }, "Email job completed")
     })
 
     this.emailQueueEvents.on("failed", ({ jobId, failedReason }) => {
-      logger.error({ jobId, failedReason }, "Job failed")
+      logger.error({ jobId, failedReason }, "Email job failed")
     })
 
     this.emailQueueEvents.on("stalled", ({ jobId }) => {
-      logger.warn({ jobId }, "Job stalled")
+      logger.warn({ jobId }, "Email job stalled")
     })
 
     this.emailQueueEvents.on("error", (error) => {
-      logger.error({ error }, "Queue events error")
+      logger.error({ error }, "Email queue events error")
     })
   }
 
   public async close(): Promise<void> {
     await this.emailQueueEvents.close()
-    logger.info("Queue events closed")
+    logger.info("Email queue events closed")
   }
 }
 
-export const queueEventsManager = new QueueEventsManager()
+export const emailQueueEventsManager = new EmailQueueEventsManager()
