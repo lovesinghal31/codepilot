@@ -3,11 +3,13 @@ import type { IngestRepositoryDto } from "@repo/shared/schemas/repository"
 import { prisma } from "@repo/db"
 import { githubCloneService } from "./github-clone.service.js"
 import { repositoryParserService } from "./repository-parser.service.js"
+import { chunkingService } from "./chunking/chunking.service.js"
 
 class RepositoryIngestionService {
   public static instance: RepositoryIngestionService
   private readonly githubCloneService = githubCloneService
   private readonly repositoryParserService = repositoryParserService
+  private readonly chunkingService = chunkingService
 
   private constructor() {}
 
@@ -41,8 +43,17 @@ class RepositoryIngestionService {
         "Repository parsed successfully"
       )
 
+      const chunks = this.chunkingService.chunk(parsedFiles)
+
+      logger.info(
+        {
+          repositoryId: data.repositoryId,
+          chunks: chunks.length,
+        },
+        "Repository chunked successfully"
+      )
+
       /**
-       * chunk repo
        * save chunks
        */
 
