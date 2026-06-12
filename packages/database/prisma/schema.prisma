@@ -50,13 +50,22 @@ enum FileLanguage {
 
 enum ChunkType {
     FILE
+
     CLASS
     FUNCTION
+
     COMPONENT
     HOOK
-    OBJECT
+
+    INTERFACE
+    TYPE
+
+    EXPORT
+
     MARKDOWN_SECTION
     JSON_OBJECT
+    
+    FALLBACK
 }
 
 model User {
@@ -267,6 +276,8 @@ model CodeChunk {
     content String @db.Text
 
     summary String?
+
+    hash String
 
     startLine Int
     endLine   Int
