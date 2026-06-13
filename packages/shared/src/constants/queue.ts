@@ -1,5 +1,6 @@
 export const QUEUE_NAMES = {
-    EMAIL: 'email',
-} as const;
+  EMAIL: "email",
+  REPOSITORY: "repository",
+} as const
 
-export type QueueName = (typeof QUEUE_NAMES)[keyof typeof QUEUE_NAMES];
+export type QueueName = (typeof QUEUE_NAMES)[keyof typeof QUEUE_NAMES]
