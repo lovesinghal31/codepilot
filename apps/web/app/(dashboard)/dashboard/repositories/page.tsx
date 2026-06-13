@@ -29,7 +29,11 @@ import { getErrorMessage } from "@/lib/error-handler"
 export default function RepositoriesPage() {
   const router = useRouter()
   const [isLoading, setIsLoading] = useState(true)
+  const [connectingRepoId, setConnectingRepoId] = useState<number | null>(null)
   const [repositories, setRepositories] = useState<GithubRepository[]>([])
+  const [connectedRepos, setConnectedRepos] = useState<Map<number, string>>(
+    new Map()
+  )
   useEffect(() => {
     let isMounted = true
     async function fetchRepositories() {
@@ -57,6 +61,22 @@ export default function RepositoriesPage() {
       isMounted = false
     }
   }, [router])
+  const handleConnectRepository = async (githubRepoId: number) => {
+    try {
+      setConnectingRepoId(githubRepoId)
+      const result = await RepoService.connectRepository({ githubRepoId })
+      setConnectedRepos((prev) => new Map(prev).set(githubRepoId, result.repositoryId))
+      toast.success(
+        result.alreadyExists
+          ? "Repository already connected"
+          : "Connected to repository successfully!"
+      )
+    } catch (error) {
+      toast.error(getErrorMessage(error))
+    } finally {
+      setConnectingRepoId(null)
+    }
+  }
   return (
     <div className="space-y-6">
       <div>
@@ -115,7 +135,14 @@ export default function RepositoriesPage() {
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {repositories.map((repo) => (
-            <Card key={repo.id} className="flex flex-col">
+            <Card
+              key={repo.id}
+              className={`flex flex-col${connectedRepos.has(repo.id) ? " cursor-pointer transition-shadow hover:ring-2 hover:ring-primary/40" : ""}`}
+              onClick={() => {
+                const repoId = connectedRepos.get(repo.id)
+                if (repoId) router.push(`/dashboard/repository/${repoId}`)
+              }}
+            >
               <CardHeader>
                 <div className="flex items-start justify-between gap-4">
                   <div className="space-y-1">
@@ -174,13 +201,15 @@ export default function RepositoriesPage() {
                     <RiArrowRightUpLine className="size-3" />
                   </a>
                   <Button
-                    variant="secondary"
+                    variant={connectedRepos.has(repo.id) ? "ghost" : "secondary"}
                     size="xs"
-                    onClick={() =>
-                      toast.success(`Connected to ${repo.name} successfully!`)
-                    }
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      handleConnectRepository(repo.id)
+                    }}
+                    disabled={connectingRepoId === repo.id || connectedRepos.has(repo.id)}
                   >
-                    Connect
+                    {connectedRepos.has(repo.id) ? "Connected" : connectingRepoId === repo.id ? "Connecting…" : "Connect"}
                   </Button>
                 </div>
               </CardFooter>
