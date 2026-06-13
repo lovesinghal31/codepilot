@@ -10,6 +10,7 @@ import { ApiResponse } from "@repo/shared/types/ApiResponse"
 import { GithubRepository } from "@repo/shared/schemas/github"
 import { IngestionStatus, RepositoryStatus } from "@repo/db"
 import { safeJson } from "@repo/shared/utils/serialize"
+import type { DbRepositoryWithIngestion } from "@repo/shared/types/Repository"
 
 export class RepositoryController {
   private readonly repositoryService = repositoryService
@@ -149,7 +150,7 @@ export class RepositoryController {
       response
         .status(200)
         .json(
-          new ApiResponse<typeof repositories>(
+          new ApiResponse<DbRepositoryWithIngestion[]>(
             true,
             "Fetched repositories successfully",
             safeJson(repositories)
@@ -178,7 +179,7 @@ export class RepositoryController {
       response
         .status(200)
         .json(
-          new ApiResponse<typeof repository>(
+          new ApiResponse<DbRepositoryWithIngestion>(
             true,
             "Fetched repository successfully",
             safeJson(repository)

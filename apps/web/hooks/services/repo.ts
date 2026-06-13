@@ -4,11 +4,15 @@ import { getErrorMessage } from "@/lib/error-handler"
 import type { GithubRepository } from "@repo/shared/schemas/github"
 import type { ConnectRepositoryDto } from "@repo/shared/schemas/dto/connect-repository.dto"
 import type { ConnectRepositoryResponse } from "./repo.types"
+import type { DbRepositoryWithIngestion } from "@repo/shared/types/Repository"
 
 export class RepoService {
   private static readonly ENDPOINTS = {
     DISCOVER_REPOSITORIES: "/repository/github",
     CONNECT_REPOSITORY: "/repository/connect",
+    GET_REPOSITORIES: "/repository",
+    GET_REPOSITORY_BY_ID: (repositoryId: string) =>
+      `/repository/${repositoryId}`,
   } as const
 
   public static async discoverRepositories() {
@@ -37,6 +41,36 @@ export class RepoService {
         throw new Error("Failed to connect repository")
       }
       return result
+    } catch (error) {
+      throw new Error(getErrorMessage(error))
+    }
+  }
+
+  public static async getRepositories() {
+    try {
+      const response = await api.get<ApiResponse<DbRepositoryWithIngestion[]>>(
+        this.ENDPOINTS.GET_REPOSITORIES
+      )
+      const repositories = response.data.data
+      if (!repositories) {
+        throw new Error("Failed to fetch repositories")
+      }
+      return repositories
+    } catch (error) {
+      throw new Error(getErrorMessage(error))
+    }
+  }
+
+  public static async getRepositoryById(repositoryId: string) {
+    try {
+      const response = await api.get<ApiResponse<DbRepositoryWithIngestion>>(
+        this.ENDPOINTS.GET_REPOSITORY_BY_ID(repositoryId)
+      )
+      const repository = response.data.data
+      if (!repository) {
+        throw new Error("Failed to fetch repository")
+      }
+      return repository
     } catch (error) {
       throw new Error(getErrorMessage(error))
     }

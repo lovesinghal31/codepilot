@@ -1,28 +1,453 @@
-import { Card, CardContent } from "@repo/ui/components/card"
+"use client"
 
-type RepositoryDetailPageProps = {
-  params: Promise<{ id: string }>
+import {
+  RiGitRepositoryLine,
+  RiGitBranchLine,
+  RiLockLine,
+  RiGlobalLine,
+  RiArrowRightUpLine,
+  RiArrowLeftLine,
+  RiFileTextLine,
+  RiPuzzleLine,
+  RiTimeLine,
+  RiLoader4Line,
+  RiCheckLine,
+  RiCloseLine,
+  RiErrorWarningLine,
+} from "@remixicon/react"
+import type { DbRepositoryWithIngestion } from "@repo/shared/types/Repository"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@repo/ui/components/card"
+import { Badge } from "@repo/ui/components/badge"
+import { Button } from "@repo/ui/components/button"
+import { Skeleton } from "@repo/ui/components/skeleton"
+import { Separator } from "@repo/ui/components/separator"
+import { useParams, useRouter } from "next/navigation"
+import { useEffect, useState } from "react"
+import { RepoService } from "@/hooks/services/repo"
+import { toast } from "sonner"
+import { getErrorMessage } from "@/lib/error-handler"
+
+function formatDate(date: string | Date | null | undefined) {
+  if (!date) return "—"
+  return new Date(date).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  })
 }
 
-export default async function RepositoryDetailPage({
-  params,
-}: RepositoryDetailPageProps) {
-  const { id } = await params
+function formatDuration(ms: number | null | undefined) {
+  if (!ms) return "—"
+  if (ms < 1000) return `${ms}ms`
+  return `${(ms / 1000).toFixed(1)}s`
+}
+
+const STATUS_CONFIG = {
+  PENDING: { icon: RiTimeLine, label: "Pending", variant: "outline" as const },
+  INGESTING: {
+    icon: RiLoader4Line,
+    label: "Ingesting",
+    variant: "secondary" as const,
+  },
+  READY: { icon: RiCheckLine, label: "Ready", variant: "default" as const },
+  FAILED: {
+    icon: RiCloseLine,
+    label: "Failed",
+    variant: "destructive" as const,
+  },
+} as const
+
+const INGESTION_STATUS_CONFIG = {
+  QUEUED: { icon: RiTimeLine, label: "Queued", variant: "outline" as const },
+  RUNNING: {
+    icon: RiLoader4Line,
+    label: "Running",
+    variant: "secondary" as const,
+  },
+  SUCCESS: { icon: RiCheckLine, label: "Success", variant: "default" as const },
+  FAILED: {
+    icon: RiCloseLine,
+    label: "Failed",
+    variant: "destructive" as const,
+  },
+} as const
+
+function RepositoryDetailSkeleton() {
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center gap-3">
+        <Skeleton className="h-8 w-8" />
+        <div className="space-y-2">
+          <Skeleton className="h-7 w-48" />
+          <Skeleton className="h-4 w-72" />
+        </div>
+      </div>
+
+      {/* Overview card skeleton */}
+      <Card>
+        <CardHeader>
+          <Skeleton className="h-5 w-32" />
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="space-y-2">
+                <Skeleton className="h-3 w-20" />
+                <Skeleton className="h-5 w-28" />
+              </div>
+            ))}
+          </div>
+          <Separator />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="space-y-2">
+                <Skeleton className="h-3 w-20" />
+                <Skeleton className="h-5 w-28" />
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Ingestion history skeleton */}
+      <Card>
+        <CardHeader>
+          <Skeleton className="h-5 w-40" />
+          <Skeleton className="h-4 w-56" />
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div
+              key={i}
+              className="flex items-center justify-between rounded-none border p-4"
+            >
+              <div className="flex items-center gap-3">
+                <Skeleton className="h-5 w-16" />
+                <Skeleton className="h-4 w-24" />
+              </div>
+              <div className="flex items-center gap-4">
+                <Skeleton className="h-4 w-16" />
+                <Skeleton className="h-4 w-20" />
+              </div>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+    </div>
+  )
+}
+
+export default function RepositoryDetailPage() {
+  const router = useRouter()
+  const params = useParams<{ id: string }>()
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [repository, setRepository] =
+    useState<DbRepositoryWithIngestion | null>(null)
+
+  useEffect(() => {
+    let isMounted = true
+    async function fetchRepository() {
+      try {
+        setIsLoading(true)
+        setError(null)
+        const repo = await RepoService.getRepositoryById(params.id)
+        if (isMounted) {
+          setRepository(repo)
+        }
+      } catch (err) {
+        const message = getErrorMessage(err)
+        if (isMounted) {
+          setError(message)
+        }
+        toast.error(message)
+      } finally {
+        if (isMounted) {
+          setIsLoading(false)
+        }
+      }
+    }
+    fetchRepository()
+
+    return () => {
+      isMounted = false
+    }
+  }, [params.id])
+
+  if (isLoading) {
+    return <RepositoryDetailSkeleton />
+  }
+
+  if (error || !repository) {
+    return (
+      <div className="space-y-6">
+        <Card>
+          <CardContent className="flex flex-col items-center justify-center py-16 text-center">
+            <div className="flex size-12 items-center justify-center border bg-destructive/10">
+              <RiErrorWarningLine className="size-6 text-destructive" />
+            </div>
+            <h3 className="mt-4 text-sm font-semibold">
+              Failed to load repository
+            </h3>
+            <p className="mt-1 max-w-sm text-xs text-muted-foreground">
+              {error || "The repository could not be found."}
+            </p>
+            <div className="mt-4 flex gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => router.push("/dashboard/repositories")}
+              >
+                <RiArrowLeftLine className="size-3.5" />
+                Back to Repositories
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => window.location.reload()}
+              >
+                Try Again
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
+
+  const statusConfig = STATUS_CONFIG[repository.status]
+  const StatusIcon = statusConfig.icon
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Repository</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Repository details for <code className="text-xs">{id}</code>
-        </p>
+      {/* Header */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex items-start gap-3">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            onClick={() => router.push("/dashboard/repositories")}
+            className="mt-0.5 shrink-0"
+          >
+            <RiArrowLeftLine className="size-4" />
+          </Button>
+          <div>
+            <div className="flex items-center gap-2">
+              <h1 className="text-2xl font-bold tracking-tight">
+                {repository.name}
+              </h1>
+              <Badge variant={repository.isPrivate ? "secondary" : "outline"}>
+                {repository.isPrivate ? (
+                  <RiLockLine className="size-3" />
+                ) : (
+                  <RiGlobalLine className="size-3" />
+                )}
+                {repository.isPrivate ? "Private" : "Public"}
+              </Badge>
+              <Badge variant={statusConfig.variant}>
+                <StatusIcon
+                  className={`size-3${repository.status === "INGESTING" ? "animate-spin" : ""}`}
+                />
+                {statusConfig.label}
+              </Badge>
+            </div>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {repository.fullName}
+              {repository.description && ` — ${repository.description}`}
+            </p>
+          </div>
+        </div>
+        <Button
+          variant="outline"
+          size="sm"
+          className="shrink-0"
+          onClick={() => window.open(repository.url, "_blank", "noreferrer")}
+        >
+          <RiArrowRightUpLine className="size-3.5" />
+          View on GitHub
+        </Button>
       </div>
 
+      {/* Overview Card */}
       <Card>
-        <CardContent className="flex flex-col items-center justify-center py-16 text-center">
-          <p className="text-sm text-muted-foreground">
-            Repository detail view will be built here.
-          </p>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <RiGitRepositoryLine className="size-4 text-muted-foreground" />
+            Overview
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <p className="text-xs text-muted-foreground">Owner</p>
+              <p className="mt-1 text-sm font-medium">{repository.owner}</p>
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">Provider</p>
+              <p className="mt-1 text-sm font-medium">{repository.provider}</p>
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">Default Branch</p>
+              <p className="mt-1 flex items-center gap-1 text-sm font-medium">
+                <RiGitBranchLine className="size-3.5 text-muted-foreground" />
+                {repository.defaultBranch}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">Visibility</p>
+              <p className="mt-1 text-sm font-medium">
+                {repository.visibility}
+              </p>
+            </div>
+          </div>
+
+          <Separator />
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <p className="text-xs text-muted-foreground">Total Files</p>
+              <p className="mt-1 flex items-center gap-1 text-sm font-medium">
+                <RiFileTextLine className="size-3.5 text-muted-foreground" />
+                {repository.totalFiles.toLocaleString()}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">Total Chunks</p>
+              <p className="mt-1 flex items-center gap-1 text-sm font-medium">
+                <RiPuzzleLine className="size-3.5 text-muted-foreground" />
+                {repository.totalChunks.toLocaleString()}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">Last Ingested</p>
+              <p className="mt-1 text-sm font-medium">
+                {formatDate(repository.lastIngestedAt)}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">Last Synced</p>
+              <p className="mt-1 text-sm font-medium">
+                {formatDate(repository.lastSyncedAT)}
+              </p>
+            </div>
+          </div>
+        </CardContent>
+        <CardFooter className="text-xs text-muted-foreground">
+          Created {formatDate(repository.createdAt)} · Updated{" "}
+          {formatDate(repository.updatedAt)}
+        </CardFooter>
+      </Card>
+
+      {/* Error card (if any) */}
+      {repository.lastError && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-destructive">
+              <RiErrorWarningLine className="size-4" />
+              Last Error
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <pre className="overflow-x-auto rounded-none bg-destructive/5 p-3 text-xs text-destructive">
+              {repository.lastError}
+            </pre>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Ingestion History */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <RiTimeLine className="size-4 text-muted-foreground" />
+            Ingestion History
+          </CardTitle>
+          <CardDescription>
+            Recent ingestion runs for this repository
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {repository.ingestion.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-8 text-center">
+              <div className="flex size-10 items-center justify-center border bg-muted/50">
+                <RiTimeLine className="size-5 text-muted-foreground" />
+              </div>
+              <p className="mt-3 text-sm text-muted-foreground">
+                No ingestion runs yet
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {repository.ingestion.map((ingestion) => {
+                const ingestionConfig =
+                  INGESTION_STATUS_CONFIG[ingestion.status]
+                const IngestionIcon = ingestionConfig.icon
+
+                return (
+                  <div
+                    key={ingestion.id}
+                    className="flex flex-col gap-3 border p-4 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div className="flex items-center gap-3">
+                      <Badge variant={ingestionConfig.variant}>
+                        <IngestionIcon
+                          className={`size-3${ingestion.status === "RUNNING" ? "animate-spin" : ""}`}
+                        />
+                        {ingestionConfig.label}
+                      </Badge>
+                      <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                        <RiGitBranchLine className="size-3" />
+                        {ingestion.branch}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                      <span title="Files scanned">
+                        {ingestion.filesScanned} scanned
+                      </span>
+                      <span title="Files parsed">
+                        {ingestion.filesParsed} parsed
+                      </span>
+                      <span title="Chunks created">
+                        {ingestion.chunksCreated} chunks
+                      </span>
+                      <span title="Duration">
+                        {formatDuration(ingestion.durationMs)}
+                      </span>
+                      <span>{formatDate(ingestion.createdAt)}</span>
+                    </div>
+                  </div>
+                )
+              })}
+              {repository.ingestion.some((i) => i.error) && (
+                <>
+                  <Separator className="my-2" />
+                  {repository.ingestion
+                    .filter((i) => i.error)
+                    .map((i) => (
+                      <div key={`err-${i.id}`} className="space-y-1">
+                        <p className="text-xs font-medium text-destructive">
+                          Error in run {formatDate(i.createdAt)}
+                        </p>
+                        <pre className="overflow-x-auto rounded-none bg-destructive/5 p-2 text-xs text-destructive">
+                          {i.error}
+                          {i.errorStack && `\n\n${i.errorStack}`}
+                        </pre>
+                      </div>
+                    ))}
+                </>
+              )}
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>

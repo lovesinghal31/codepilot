@@ -140,7 +140,7 @@ export default function RepositoriesPage() {
               className={`flex flex-col${connectedRepos.has(repo.id) ? " cursor-pointer transition-shadow hover:ring-2 hover:ring-primary/40" : ""}`}
               onClick={() => {
                 const repoId = connectedRepos.get(repo.id)
-                if (repoId) router.push(`/dashboard/repository/${repoId}`)
+                if (repoId) router.push(`/dashboard/repositories/${repoId}`)
               }}
             >
               <CardHeader>

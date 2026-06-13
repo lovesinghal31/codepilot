@@ -7,6 +7,7 @@ export const ROUTES = {
     ROOT: "/dashboard",
     ME: "/dashboard/me",
     REPOSITORIES: "/dashboard/repositories",
+    CONNECTED_REPOSITORIES: "/dashboard/connected-repositories",
     SETTINGS: "/dashboard/settings",
   },
 } as const
