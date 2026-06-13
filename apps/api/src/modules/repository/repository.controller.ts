@@ -1,0 +1,193 @@
+import type { NextFunction, Request, Response } from "express"
+import { repositoryService } from "./repository.service.js"
+import {
+  repositoryParamsSchema,
+  type ConnectRepositoryDto,
+  type RepositoryParamsDto,
+} from "@repo/shared/schemas/dto/repository.validation"
+import { ApiError } from "@repo/shared/types/ApiError"
+import { ApiResponse } from "@repo/shared/types/ApiResponse"
+import { GithubRepository } from "@repo/shared/schemas/github"
+import { IngestionStatus, RepositoryStatus } from "@repo/db"
+import { safeJson } from "@repo/shared/utils/serialize"
+
+export class RepositoryController {
+  private readonly repositoryService = repositoryService
+
+  public getGithubRepositories = async (
+    request: Request,
+    response: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const userId = request.user?.id
+      if (!userId) {
+        throw new ApiError(401, "Unauthorized")
+      }
+      const repositories =
+        await this.repositoryService.getGithubRepositories(userId)
+      response
+        .status(200)
+        .json(
+          new ApiResponse<GithubRepository[]>(
+            true,
+            "Fetched GitHub repositories successfully",
+            repositories
+          )
+        )
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  public connectRepository = async (
+    request: Request<{}, {}, ConnectRepositoryDto>,
+    response: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const userId = request.user?.id
+      if (!userId) {
+        throw new ApiError(401, "Unauthorized")
+      }
+      const result = await this.repositoryService.connectRepository(
+        userId,
+        request.body.githubRepoId
+      )
+      response.status(201).json(
+        new ApiResponse<{
+          repositoryId: string
+          connected: boolean
+          alreadyExists: boolean
+        }>(
+          true,
+          result.alreadyExists
+            ? "Repository already connected"
+            : "Repository connected successfully",
+          result
+        )
+      )
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  public ingestRepository = async (
+    request: Request<RepositoryParamsDto>,
+    response: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const userId = request.user?.id
+      if (!userId) {
+        throw new ApiError(401, "Unauthorized")
+      }
+      const { repositoryId } = repositoryParamsSchema.parse(request.params)
+      const result = await this.repositoryService.ingestRepository(
+        userId,
+        repositoryId
+      )
+      response.status(202).json(
+        new ApiResponse<{
+          repositoryId: string
+          ingestionId: string
+          status: string
+        }>(true, "Repository ingestion started successfully", result)
+      )
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  public getRepositoryStatus = async (
+    request: Request<RepositoryParamsDto>,
+    response: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const userId = request.user?.id
+      if (!userId) {
+        throw new ApiError(401, "Unauthorized")
+      }
+      const { repositoryId } = repositoryParamsSchema.parse(request.params)
+      const result = await this.repositoryService.getRepositoryStatus(
+        userId,
+        repositoryId
+      )
+      response.status(200).json(
+        new ApiResponse<{
+          repositoryId: string
+          repositoryStatus: RepositoryStatus
+          ingestion: {
+            id: string
+            status: IngestionStatus
+            filesScanned: number
+            chunksCreated: number
+            durationMs: number | null
+            startedAt: Date | null
+            completedAt: Date | null
+            error: string | null
+          } | null
+        }>(true, "Repository status fetched successfully", result)
+      )
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  public getRepositories = async (
+    request: Request,
+    response: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const userId = request.user?.id
+      if (!userId) {
+        throw new ApiError(401, "Unauthorized")
+      }
+      const repositories = await this.repositoryService.getRepositories(userId)
+      response
+        .status(200)
+        .json(
+          new ApiResponse<typeof repositories>(
+            true,
+            "Fetched repositories successfully",
+            safeJson(repositories)
+          )
+        )
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  public getRepositoryById = async (
+    request: Request<RepositoryParamsDto>,
+    response: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const userId = request.user?.id
+      if (!userId) {
+        throw new ApiError(401, "Unauthorized")
+      }
+      const { repositoryId } = repositoryParamsSchema.parse(request.params)
+      const repository = await this.repositoryService.getRepositoryById(
+        userId,
+        repositoryId
+      )
+      response
+        .status(200)
+        .json(
+          new ApiResponse<typeof repository>(
+            true,
+            "Fetched repository successfully",
+            safeJson(repository)
+          )
+        )
+    } catch (error) {
+      next(error)
+    }
+  }
+}
+
+export const repositoryController = new RepositoryController()

@@ -3,6 +3,8 @@ import { prisma } from "@repo/db"
 import { queueModule } from "@/queue/queue.module.js"
 import { ApiResponse } from "@repo/shared/types/ApiResponse"
 import { ApiError } from "@repo/shared/types/ApiError"
+import { githubRepositoryProvider } from "../repository/providers/github-repository.provider.js"
+import { GithubRepository } from "@repo/shared/schemas/github"
 
 export class TestController {
   async createRepositoryJob(
@@ -22,7 +24,7 @@ export class TestController {
       const repository = await prisma.repository.create({
         data: {
           userId: user.id,
-          githubRepoId: `test-repo-${Date.now()}`,
+          githubRepoId: BigInt(Date.now()), // Using timestamp as a mock GitHub repo ID
           name: `Test Repo ${Date.now()}`,
           fullName: `lovesinghal31/Mini-JS-Projects-${Date.now()}`,
           owner: "lovesinghal31",
@@ -57,6 +59,59 @@ export class TestController {
             true,
             "Repository job created successfully",
             { repositoryId: repository.id, ingestionId: ingestion.id }
+          )
+        )
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  async getGithubRepositories(
+    request: Request,
+    response: Response,
+    next: NextFunction
+  ) {
+    try {
+      if (!request.user?.id) {
+        throw new ApiError(401, "User not authenticated")
+      }
+      const repos = await githubRepositoryProvider.getRepositories(
+        request.user?.id
+      )
+      return response
+        .status(200)
+        .json(
+          new ApiResponse<GithubRepository[]>(
+            true,
+            "Repositories fetched successfully",
+            repos
+          )
+        )
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  async getGithubRepository(
+    request: Request<{ githubRepoId: string }>,
+    response: Response,
+    next: NextFunction
+  ) {
+    try {
+      if (!request.user?.id) {
+        throw new ApiError(401, "User not authenticated")
+      }
+      const repo = await githubRepositoryProvider.getRepository(
+        request.user?.id,
+        Number(request.params.githubRepoId)
+      )
+      return response
+        .status(200)
+        .json(
+          new ApiResponse<GithubRepository>(
+            true,
+            "Repository fetched successfully",
+            repo
           )
         )
     } catch (error) {

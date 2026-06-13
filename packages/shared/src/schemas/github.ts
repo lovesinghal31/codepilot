@@ -14,7 +14,29 @@ const githubUserSchema = z.object({
   email: z.string().nullable(),
 })
 
-type GithubUser = z.infer<typeof githubUserSchema>
+const githubRepositorySchema = z.object({
+  id: z.number(),
+  name: z.string(),
+  full_name: z.string(),
+  private: z.boolean(),
+  html_url: z.string().url(),
+  clone_url: z.string().url(),
+  default_branch: z.string(),
+  description: z.string().nullable(),
+  owner: z.object({
+    login: z.string(),
+  }),
+})
 
-export { githubTokenSchema, githubUserSchema }
-export type { GithubUser }
+const githubRepositoriesSchema = z.array(githubRepositorySchema)
+
+type GithubUser = z.infer<typeof githubUserSchema>
+type GithubRepository = z.infer<typeof githubRepositorySchema>
+
+export {
+  githubTokenSchema,
+  githubUserSchema,
+  githubRepositorySchema,
+  githubRepositoriesSchema,
+}
+export type { GithubUser, GithubRepository }

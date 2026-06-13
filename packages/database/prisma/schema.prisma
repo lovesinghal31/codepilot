@@ -64,7 +64,7 @@ enum ChunkType {
 
     MARKDOWN_SECTION
     JSON_OBJECT
-    
+
     FALLBACK
 }
 
@@ -150,7 +150,7 @@ model Repository {
 
     provider RepositoryProvider @default(GITHUB)
 
-    githubRepoId String @unique
+    githubRepoId BigInt
 
     name        String
     fullName    String
@@ -182,6 +182,7 @@ model Repository {
     files     RepositoryFile[]
     chunks    CodeChunk[]
 
+    @@unique([userId, githubRepoId])
     @@index([userId])
     @@index([status])
     @@index([githubRepoId])

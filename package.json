@@ -24,7 +24,8 @@
   },
   "pnpm": {
     "overrides": {
-      "ioredis": "5.11.0"
+      "ioredis": "5.11.0",
+      "zod": "4.4.3"
     }
   }
 }

@@ -1,9 +1,27 @@
-import { Router, type Router as ExpressRouter } from "express"
+import { Router, type Router as ExpressRouter, type Request } from "express"
+import { validate } from "@/middlewares/validate.js"
+import { authMiddleware } from "@/middlewares/auth.js"
 import { TestController } from "@/modules/test/test.controller.js"
+import {
+  ConnectRepositoryDto,
+  connectRepositoryDto,
+} from "@repo/shared/schemas/dto/connect-repository.dto"
 
 const router: ExpressRouter = Router()
 const testController = new TestController()
 
 router.post("/repository-job", testController.createRepositoryJob)
+
+router.get(
+  "/repositories/github",
+  authMiddleware.authenticate,
+  testController.getGithubRepositories
+)
+
+router.get(
+  "/repositories/github/:githubRepoId",
+  authMiddleware.authenticate,
+  testController.getGithubRepository
+)
 
 export { router as testRouter }
