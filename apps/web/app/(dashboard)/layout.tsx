@@ -1,5 +1,3 @@
-import { cookies } from "next/headers"
-
 import { SidebarProvider } from "@repo/ui/components/sidebar"
 
 import { AuthProvider } from "@/providers/auth-provider"
@@ -10,18 +8,14 @@ import {
   DashboardHeaderActions,
 } from "@/components/layout/dashboard"
 
-export default async function DashboardLayout({
+export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
-  const cookieStore = await cookies()
-  const sidebarState = cookieStore.get("sidebar_state")
-  const defaultOpen = sidebarState ? sidebarState.value === "true" : true
-
   return (
     <AuthProvider>
-      <SidebarProvider defaultOpen={defaultOpen}>
+      <SidebarProvider defaultOpen={true}>
         <DashboardSidebar />
         <DashboardShell
           header={
