@@ -14,8 +14,12 @@ import {
   RiCheckLine,
   RiCloseLine,
   RiErrorWarningLine,
+  RiRefreshLine,
 } from "@remixicon/react"
-import type { DbRepositoryWithIngestion } from "@repo/shared/types/Repository"
+import type {
+  DbRepositoryWithIngestion,
+  LatestIngestionStatusResponse,
+} from "@repo/shared/types/Repository"
 import {
   Card,
   CardContent,
@@ -150,9 +154,12 @@ export default function RepositoryDetailPage() {
   const router = useRouter()
   const params = useParams<{ id: string }>()
   const [isLoading, setIsLoading] = useState(true)
+  const [isLatestStatusLoading, setIsLatestStatusLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [repository, setRepository] =
     useState<DbRepositoryWithIngestion | null>(null)
+  const [latestIngestionStatus, setLatestIngestionStatus] =
+    useState<LatestIngestionStatusResponse | null>(null)
 
   useEffect(() => {
     let isMounted = true
@@ -182,6 +189,19 @@ export default function RepositoryDetailPage() {
       isMounted = false
     }
   }, [params.id])
+
+  const handleFetchLatestStatus = async () => {
+    try {
+      setIsLatestStatusLoading(true)
+      const status = await RepoService.getLatestIngestionStatus(params.id)
+      setLatestIngestionStatus(status)
+    } catch (error) {
+      setError(getErrorMessage(error))
+      toast.error(getErrorMessage(error))
+    } finally {
+      setIsLatestStatusLoading(false)
+    }
+  }
 
   if (isLoading) {
     return <RepositoryDetailSkeleton />
@@ -266,15 +286,29 @@ export default function RepositoryDetailPage() {
             </p>
           </div>
         </div>
-        <Button
-          variant="outline"
-          size="sm"
-          className="shrink-0"
-          onClick={() => window.open(repository.url, "_blank", "noreferrer")}
-        >
-          <RiArrowRightUpLine className="size-3.5" />
-          View on GitHub
-        </Button>
+        <div className="flex items-center gap-2 shrink-0">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleFetchLatestStatus}
+            disabled={isLatestStatusLoading}
+          >
+            {isLatestStatusLoading ? (
+              <RiLoader4Line className="size-3.5 animate-spin" />
+            ) : (
+              <RiRefreshLine className="size-3.5" />
+            )}
+            {isLatestStatusLoading ? "Fetching…" : "Fetch Latest Status"}
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => window.open(repository.url, "_blank", "noreferrer")}
+          >
+            <RiArrowRightUpLine className="size-3.5" />
+            View on GitHub
+          </Button>
+        </div>
       </div>
 
       {/* Overview Card */}
@@ -346,6 +380,154 @@ export default function RepositoryDetailPage() {
           {formatDate(repository.updatedAt)}
         </CardFooter>
       </Card>
+
+      {/* Latest Ingestion Status Card */}
+      {(isLatestStatusLoading || latestIngestionStatus) && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <RiRefreshLine className="size-4 text-muted-foreground" />
+              Latest Ingestion Status
+            </CardTitle>
+            <CardDescription>
+              Real-time status fetched from the server
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {isLatestStatusLoading ? (
+              <div className="space-y-4">
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {Array.from({ length: 3 }).map((_, i) => (
+                    <div key={i} className="space-y-2">
+                      <Skeleton className="h-3 w-20" />
+                      <Skeleton className="h-5 w-28" />
+                    </div>
+                  ))}
+                </div>
+                <Separator />
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  {Array.from({ length: 4 }).map((_, i) => (
+                    <div key={i} className="space-y-2">
+                      <Skeleton className="h-3 w-20" />
+                      <Skeleton className="h-5 w-28" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : latestIngestionStatus ? (
+              <div className="space-y-4">
+                {/* Repository-level status */}
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  <div>
+                    <p className="text-xs text-muted-foreground">Repository Status</p>
+                    <div className="mt-1">
+                      {(() => {
+                        const repoStatusConfig = STATUS_CONFIG[latestIngestionStatus.repositoryStatus]
+                        const RepoStatusIcon = repoStatusConfig.icon
+                        return (
+                          <Badge variant={repoStatusConfig.variant}>
+                            <RepoStatusIcon
+                              className={`size-3${latestIngestionStatus.repositoryStatus === "INGESTING" ? " animate-spin" : ""}`}
+                            />
+                            {repoStatusConfig.label}
+                          </Badge>
+                        )
+                      })()}
+                    </div>
+                  </div>
+                  {latestIngestionStatus.ingestion && (
+                    <>
+                      <div>
+                        <p className="text-xs text-muted-foreground">Ingestion Status</p>
+                        <div className="mt-1">
+                          {(() => {
+                            const ingStatusConfig = INGESTION_STATUS_CONFIG[latestIngestionStatus.ingestion!.status]
+                            const IngStatusIcon = ingStatusConfig.icon
+                            return (
+                              <Badge variant={ingStatusConfig.variant}>
+                                <IngStatusIcon
+                                  className={`size-3${latestIngestionStatus.ingestion!.status === "RUNNING" ? " animate-spin" : ""}`}
+                                />
+                                {ingStatusConfig.label}
+                              </Badge>
+                            )
+                          })()}
+                        </div>
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground">Duration</p>
+                        <p className="mt-1 text-sm font-medium">
+                          {formatDuration(latestIngestionStatus.ingestion.durationMs)}
+                        </p>
+                      </div>
+                    </>
+                  )}
+                </div>
+
+                {latestIngestionStatus.ingestion && (
+                  <>
+                    <Separator />
+                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                      <div>
+                        <p className="text-xs text-muted-foreground">Files Scanned</p>
+                        <p className="mt-1 flex items-center gap-1 text-sm font-medium">
+                          <RiFileTextLine className="size-3.5 text-muted-foreground" />
+                          {latestIngestionStatus.ingestion.filesScanned.toLocaleString()}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground">Chunks Created</p>
+                        <p className="mt-1 flex items-center gap-1 text-sm font-medium">
+                          <RiPuzzleLine className="size-3.5 text-muted-foreground" />
+                          {latestIngestionStatus.ingestion.chunksCreated.toLocaleString()}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground">Started At</p>
+                        <p className="mt-1 text-sm font-medium">
+                          {formatDate(latestIngestionStatus.ingestion.startedAt)}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground">Completed At</p>
+                        <p className="mt-1 text-sm font-medium">
+                          {formatDate(latestIngestionStatus.ingestion.completedAt)}
+                        </p>
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                {!latestIngestionStatus.ingestion && (
+                  <div className="flex flex-col items-center justify-center py-6 text-center">
+                    <div className="flex size-10 items-center justify-center border bg-muted/50">
+                      <RiTimeLine className="size-5 text-muted-foreground" />
+                    </div>
+                    <p className="mt-3 text-sm text-muted-foreground">
+                      No ingestion has been run yet for this repository
+                    </p>
+                  </div>
+                )}
+
+                {/* Ingestion error */}
+                {latestIngestionStatus.ingestion?.error && (
+                  <>
+                    <Separator />
+                    <div className="space-y-1">
+                      <p className="text-xs font-medium text-destructive">
+                        Ingestion Error
+                      </p>
+                      <pre className="overflow-x-auto rounded-none bg-destructive/5 p-3 text-xs text-destructive">
+                        {latestIngestionStatus.ingestion.error}
+                      </pre>
+                    </div>
+                  </>
+                )}
+              </div>
+            ) : null}
+          </CardContent>
+        </Card>
+      )}
 
       {/* Error card (if any) */}
       {repository.lastError && (

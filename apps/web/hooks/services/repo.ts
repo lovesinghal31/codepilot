@@ -4,7 +4,10 @@ import { getErrorMessage } from "@/lib/error-handler"
 import type { GithubRepository } from "@repo/shared/schemas/github"
 import type { ConnectRepositoryDto } from "@repo/shared/schemas/dto/connect-repository.dto"
 import type { ConnectRepositoryResponse } from "./repo.types"
-import type { DbRepositoryWithIngestion } from "@repo/shared/types/Repository"
+import type {
+  DbRepositoryWithIngestion,
+  LatestIngestionStatusResponse,
+} from "@repo/shared/types/Repository"
 
 export class RepoService {
   private static readonly ENDPOINTS = {
@@ -13,6 +16,8 @@ export class RepoService {
     GET_REPOSITORIES: "/repository",
     GET_REPOSITORY_BY_ID: (repositoryId: string) =>
       `/repository/${repositoryId}`,
+    GET_LATEST_INGESTION_STATUS: (repositoryId: string) =>
+      `/repository/${repositoryId}/status`,
   } as const
 
   public static async discoverRepositories() {
@@ -71,6 +76,21 @@ export class RepoService {
         throw new Error("Failed to fetch repository")
       }
       return repository
+    } catch (error) {
+      throw new Error(getErrorMessage(error))
+    }
+  }
+
+  public static async getLatestIngestionStatus(repositoryId: string) {
+    try {
+      const response = await api.get<
+        ApiResponse<LatestIngestionStatusResponse>
+      >(this.ENDPOINTS.GET_LATEST_INGESTION_STATUS(repositoryId))
+      const status = response.data.data
+      if (!status) {
+        throw new Error("Failed to fetch ingestion status")
+      }
+      return status
     } catch (error) {
       throw new Error(getErrorMessage(error))
     }

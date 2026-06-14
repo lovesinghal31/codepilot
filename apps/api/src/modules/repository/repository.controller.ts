@@ -10,7 +10,10 @@ import { ApiResponse } from "@repo/shared/types/ApiResponse"
 import { GithubRepository } from "@repo/shared/schemas/github"
 import { IngestionStatus, RepositoryStatus } from "@repo/db"
 import { safeJson } from "@repo/shared/utils/serialize"
-import type { DbRepositoryWithIngestion } from "@repo/shared/types/Repository"
+import type {
+  DbRepositoryWithIngestion,
+  LatestIngestionStatusResponse,
+} from "@repo/shared/types/Repository"
 
 export class RepositoryController {
   private readonly repositoryService = repositoryService
@@ -115,22 +118,15 @@ export class RepositoryController {
         userId,
         repositoryId
       )
-      response.status(200).json(
-        new ApiResponse<{
-          repositoryId: string
-          repositoryStatus: RepositoryStatus
-          ingestion: {
-            id: string
-            status: IngestionStatus
-            filesScanned: number
-            chunksCreated: number
-            durationMs: number | null
-            startedAt: Date | null
-            completedAt: Date | null
-            error: string | null
-          } | null
-        }>(true, "Repository status fetched successfully", result)
-      )
+      response
+        .status(200)
+        .json(
+          new ApiResponse<LatestIngestionStatusResponse>(
+            true,
+            "Repository status fetched successfully",
+            result
+          )
+        )
     } catch (error) {
       next(error)
     }

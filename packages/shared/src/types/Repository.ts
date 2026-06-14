@@ -1,4 +1,4 @@
-import { Prisma } from "@repo/db"
+import { IngestionStatus, Prisma, RepositoryStatus } from "@repo/db"
 
 const repositoryQuery = {
   include: {
@@ -14,3 +14,18 @@ const repositoryQuery = {
 export type DbRepositoryWithIngestion = Prisma.RepositoryGetPayload<
   typeof repositoryQuery
 >
+
+export interface LatestIngestionStatusResponse {
+  repositoryId: string
+  repositoryStatus: RepositoryStatus
+  ingestion: {
+    id: string
+    status: IngestionStatus
+    filesScanned: number
+    chunksCreated: number
+    durationMs: number | null
+    startedAt: Date | null
+    completedAt: Date | null
+    error: string | null
+  } | null
+}
