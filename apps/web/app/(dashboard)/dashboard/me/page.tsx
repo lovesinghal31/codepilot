@@ -37,7 +37,7 @@ export default function DashboardPage() {
     : "-"
 
   return (
-    <div className="container mx-auto max-w-7xl space-y-8 px-4 py-6 md:px-6 lg:px-8">
+    <div className="space-y-8">
       {/* Header */}
       <section className="flex flex-col gap-6 xl:flex-row xl:items-start xl:justify-between">
         <div className="min-w-0 flex-1">

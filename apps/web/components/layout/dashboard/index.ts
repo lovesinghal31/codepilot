@@ -1,0 +1,7 @@
+export { DashboardSidebar } from "./dashboard-sidebar"
+export { DashboardHeader } from "./dashboard-header"
+export { DashboardBreadcrumb } from "./dashboard-breadcrumb"
+export { DashboardShell } from "./dashboard-shell"
+export { DashboardHeaderActions } from "./dashboard-header-actions"
+export { SIDEBAR_NAV_GROUPS, DASHBOARD_NAV_ITEMS, ROUTE_SEGMENT_LABELS } from "./navigation-config"
+export type { NavItem, NavGroup } from "./navigation-config"

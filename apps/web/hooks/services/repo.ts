@@ -1,0 +1,119 @@
+import { api } from "@/lib/api"
+import type { ApiResponse } from "@repo/shared/types/ApiResponse"
+import { getErrorMessage } from "@/lib/error-handler"
+import type { GithubRepository } from "@repo/shared/schemas/github"
+import type { ConnectRepositoryDto } from "@repo/shared/schemas/dto/connect-repository.dto"
+import type { ConnectRepositoryResponse } from "./repo.types"
+import type {
+  DbRepositoryWithIngestion,
+  LatestIngestionStatusResponse,
+} from "@repo/shared/types/Repository"
+
+export class RepoService {
+  private static readonly ENDPOINTS = {
+    DISCOVER_REPOSITORIES: "/repository/github",
+    CONNECT_REPOSITORY: "/repository/connect",
+    GET_REPOSITORIES: "/repository",
+    GET_REPOSITORY_BY_ID: (repositoryId: string) =>
+      `/repository/${repositoryId}`,
+    GET_LATEST_INGESTION_STATUS: (repositoryId: string) =>
+      `/repository/${repositoryId}/status`,
+    INGEST_REPOSITORY: (repositoryId: string) =>
+      `/repository/${repositoryId}/ingest`,
+  } as const
+
+  public static async discoverRepositories() {
+    try {
+      const response = await api.get<ApiResponse<GithubRepository[]>>(
+        this.ENDPOINTS.DISCOVER_REPOSITORIES
+      )
+      const repositories = response.data.data
+      if (!repositories) {
+        throw new Error("Failed to fetch repositories")
+      }
+      return repositories
+    } catch (error) {
+      throw new Error(getErrorMessage(error))
+    }
+  }
+
+  public static async connectRepository(dto: ConnectRepositoryDto) {
+    try {
+      const response = await api.post<ApiResponse<ConnectRepositoryResponse>>(
+        this.ENDPOINTS.CONNECT_REPOSITORY,
+        dto
+      )
+      const result = response.data.data
+      if (!result) {
+        throw new Error("Failed to connect repository")
+      }
+      return result
+    } catch (error) {
+      throw new Error(getErrorMessage(error))
+    }
+  }
+
+  public static async getRepositories() {
+    try {
+      const response = await api.get<ApiResponse<DbRepositoryWithIngestion[]>>(
+        this.ENDPOINTS.GET_REPOSITORIES
+      )
+      const repositories = response.data.data
+      if (!repositories) {
+        throw new Error("Failed to fetch repositories")
+      }
+      return repositories
+    } catch (error) {
+      throw new Error(getErrorMessage(error))
+    }
+  }
+
+  public static async getRepositoryById(repositoryId: string) {
+    try {
+      const response = await api.get<ApiResponse<DbRepositoryWithIngestion>>(
+        this.ENDPOINTS.GET_REPOSITORY_BY_ID(repositoryId)
+      )
+      const repository = response.data.data
+      if (!repository) {
+        throw new Error("Failed to fetch repository")
+      }
+      return repository
+    } catch (error) {
+      throw new Error(getErrorMessage(error))
+    }
+  }
+
+  public static async getLatestIngestionStatus(repositoryId: string) {
+    try {
+      const response = await api.get<
+        ApiResponse<LatestIngestionStatusResponse>
+      >(this.ENDPOINTS.GET_LATEST_INGESTION_STATUS(repositoryId))
+      const status = response.data.data
+      if (!status) {
+        throw new Error("Failed to fetch ingestion status")
+      }
+      return status
+    } catch (error) {
+      throw new Error(getErrorMessage(error))
+    }
+  }
+
+  public static async ingestRepository(repositoryId: string) {
+    try {
+      const response = await api.post<
+        ApiResponse<{
+          repositoryId: string
+          ingestionId: string
+          status: string
+        }>
+      >(this.ENDPOINTS.INGEST_REPOSITORY(repositoryId))
+      const result = response.data.data
+      if (!result) {
+        throw new Error("Failed to start repository ingestion")
+      }
+      return result
+    } catch (error) {
+      throw new Error(getErrorMessage(error))
+    }
+  }
+}
