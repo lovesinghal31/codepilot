@@ -18,6 +18,8 @@ export class RepoService {
       `/repository/${repositoryId}`,
     GET_LATEST_INGESTION_STATUS: (repositoryId: string) =>
       `/repository/${repositoryId}/status`,
+    INGEST_REPOSITORY: (repositoryId: string) =>
+      `/repository/${repositoryId}/ingest`,
   } as const
 
   public static async discoverRepositories() {
@@ -91,6 +93,25 @@ export class RepoService {
         throw new Error("Failed to fetch ingestion status")
       }
       return status
+    } catch (error) {
+      throw new Error(getErrorMessage(error))
+    }
+  }
+
+  public static async ingestRepository(repositoryId: string) {
+    try {
+      const response = await api.post<
+        ApiResponse<{
+          repositoryId: string
+          ingestionId: string
+          status: string
+        }>
+      >(this.ENDPOINTS.INGEST_REPOSITORY(repositoryId))
+      const result = response.data.data
+      if (!result) {
+        throw new Error("Failed to start repository ingestion")
+      }
+      return result
     } catch (error) {
       throw new Error(getErrorMessage(error))
     }
