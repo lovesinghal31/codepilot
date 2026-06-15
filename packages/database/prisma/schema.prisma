@@ -317,5 +317,6 @@ model CodeEmbedding {
     updatedAt DateTime @updatedAt
 
     @@index([chunkId])
+    @@index([embedding], map: "code_embeddings_embedding_hnsw_idx")
     @@map("code_embeddings")
 }
