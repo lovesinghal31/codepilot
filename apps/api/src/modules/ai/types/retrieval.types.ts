@@ -17,4 +17,5 @@ export interface RetrieveContextInput {
 export interface RetrievalResult {
   chunks: RetrievedChunk[]
   context: string
+  confidence: number
 }

@@ -49,8 +49,17 @@ export class RagService {
 
     const prompt = this.promptService.buildRepositoryPrompt(
       message,
-      retrieval.context
+      retrieval.context,
+      retrieval.confidence
     )
+
+    if (retrieval.confidence < 0.35) {
+      return {
+        answer:
+          "I couldn't find enough evidence in this repository to answer confidently.",
+        sources: [],
+      }
+    }
 
     /**
      * ask model
