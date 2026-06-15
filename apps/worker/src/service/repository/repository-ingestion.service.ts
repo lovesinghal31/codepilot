@@ -5,6 +5,7 @@ import { githubCloneService } from "./github-clone.service.js"
 import { repositoryParserService } from "./repository-parser.service.js"
 import { chunkingService } from "./chunking/chunking.service.js"
 import { repositoryStorageService } from "./storage/repository-storage.service.js"
+import { queueModule } from "@/internal-queue/queue.module.js"
 
 class RepositoryIngestionService {
   public static instance: RepositoryIngestionService
@@ -12,6 +13,8 @@ class RepositoryIngestionService {
   private readonly repositoryParserService = repositoryParserService
   private readonly chunkingService = chunkingService
   private readonly repositoryStorageService = repositoryStorageService
+  private readonly queueModule = queueModule
+  private readonly BATCH_SIZE = 25
 
   private constructor() {}
 
@@ -49,7 +52,7 @@ class RepositoryIngestionService {
         "Repository chunked successfully"
       )
 
-      await this.repositoryStorageService.save(
+      const { chunkIds } = await this.repositoryStorageService.save(
         data.repositoryId,
         parsedFiles,
         chunks
@@ -59,6 +62,14 @@ class RepositoryIngestionService {
         { repositoryId: data.repositoryId },
         "Repository stored successfully"
       )
+
+      for (let i = 0; i < chunkIds.length; i += this.BATCH_SIZE) {
+        await this.queueModule.embeddingProducer.generateEmbeddings({
+          repositoryId: data.repositoryId,
+          chunkIds: chunkIds.slice(i, i + this.BATCH_SIZE),
+          batchNumber: Math.floor(i / this.BATCH_SIZE),
+        })
+      }
 
       await this.markSuccess(
         data.ingestionId,

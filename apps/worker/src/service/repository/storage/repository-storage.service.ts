@@ -8,7 +8,7 @@ class RepositoryStorageService {
     repositoryId: string,
     parsedFiles: ParsedFile[],
     parsedChunks: ParsedChunk[]
-  ) {
+  ): Promise<{ chunkIds: string[] }> {
     logger.info(
       {
         repositoryId,
@@ -18,7 +18,7 @@ class RepositoryStorageService {
       "Saving repository data to database"
     )
 
-    await prisma.$transaction(
+    const result = await prisma.$transaction(
       async (tx) => {
         /**
          * cleanup previous ingestion
@@ -97,6 +97,15 @@ class RepositoryStorageService {
           .filter((chunk): chunk is NonNullable<typeof chunk> => chunk !== null)
         await tx.codeChunk.createMany({ data: chunkData })
 
+        const savedChunks = await tx.codeChunk.findMany({
+          where: {
+            repositoryId,
+          },
+          select: {
+            id: true,
+          },
+        })
+
         /**
          * repository stats
          */
@@ -112,6 +121,9 @@ class RepositoryStorageService {
             status: "READY",
           },
         })
+        return {
+          chunkIds: savedChunks.map((chunk) => chunk.id),
+        }
       },
       {
         timeout: 60_000,
@@ -123,6 +135,7 @@ class RepositoryStorageService {
       },
       "Repository data saved to database successfully"
     )
+    return result
   }
 }
 
