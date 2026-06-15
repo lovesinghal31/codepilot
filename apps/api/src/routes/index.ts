@@ -3,10 +3,12 @@ import { systemRouter } from "@/routes/system.routes.js"
 import { authRouter } from "@/routes/auth.routes.js"
 import { testRouter } from "./test.routes.js"
 import { repositoryRouter } from "./repository.routes.js"
+import { aiRoutes } from "./ai.routes.js"
 
 export const registerRoutes = (app: Express): void => {
   app.use("/", systemRouter)
   app.use("/api/auth", authRouter)
   app.use("/api/test", testRouter)
   app.use("/api/repository", repositoryRouter)
+  app.use("/api/ai", aiRoutes)
 }

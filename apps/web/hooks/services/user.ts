@@ -1,4 +1,4 @@
-import { api } from "@/lib/api"
+import { api } from "@/lib/api/index"
 
 import type { ApiResponse } from "@repo/shared/types/ApiResponse"
 
@@ -7,7 +7,7 @@ export class UserService {
     LOGIN: "/auth/github",
     LOGOUT: "/auth/logout",
   } as const
-  
+
   public static loginWithGitHub(): void {
     const apiUrl = process.env.NEXT_PUBLIC_API_URL
     if (!apiUrl) {

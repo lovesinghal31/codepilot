@@ -196,10 +196,37 @@ class Env {
     })
   }
 
+  get OLLAMA_URL(): string {
+    return this.getUrl("OLLAMA_URL")
+  }
+
+  get OLLAMA_TIMEOUT(): number {
+    return this.getNumber("OLLAMA_TIMEOUT", {
+      defaultValue: 30000,
+      min: 1000,
+    })
+  }
+
+  get OLLAMA_EMBED_MODEL(): string {
+    return this.getEnv("OLLAMA_EMBED_MODEL", {
+      defaultValue: "nomic-embed-text",
+    })
+  }
+
+  get OLLAMA_CHAT_MODEL(): string {
+    return this.getEnv("OLLAMA_CHAT_MODEL", {
+      defaultValue: "qwen2.5-coder:3b",
+    })
+  }
+
   public validateRequired(): void {
     void this.NODE_ENV
     void this.PORT
     void this.DATABASE_URL
+    void this.OLLAMA_URL
+    void this.OLLAMA_TIMEOUT
+    void this.OLLAMA_EMBED_MODEL
+    void this.OLLAMA_CHAT_MODEL
     void this.LOG_LEVEL
     void this.SERVICE_NAME
   }

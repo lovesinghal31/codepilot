@@ -5,6 +5,8 @@ import { ApiResponse } from "@repo/shared/types/ApiResponse"
 import { ApiError } from "@repo/shared/types/ApiError"
 import { githubRepositoryProvider } from "../repository/providers/github-repository.provider.js"
 import { GithubRepository } from "@repo/shared/schemas/github"
+import { aiModule } from "../ai/ai.module.js"
+import { RetrievalResult } from "../ai/types/retrieval.types.js"
 
 export class TestController {
   async createRepositoryJob(
@@ -112,6 +114,53 @@ export class TestController {
             true,
             "Repository fetched successfully",
             repo
+          )
+        )
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  async chatServiceTest(
+    request: Request,
+    response: Response,
+    next: NextFunction
+  ) {
+    try {
+      const responseAns = await aiModule.chatService.generate(
+        "Explain JWT authentication"
+      )
+      return response
+        .status(200)
+        .json(
+          new ApiResponse<string>(
+            true,
+            "Chat service test successful",
+            responseAns
+          )
+        )
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  async retrievalServiceTest(
+    request: Request,
+    response: Response,
+    next: NextFunction
+  ) {
+    try {
+      const result = await aiModule.retrievalService.retrieveContext({
+        repositoryId: "3b9dbf0d-34a8-4d35-850f-a71f48bb4bbe",
+        query: "Explain auth arhitecture",
+      })
+      return response
+        .status(200)
+        .json(
+          new ApiResponse<RetrievalResult>(
+            true,
+            "Retrieval service test successful",
+            result
           )
         )
     } catch (error) {

@@ -1,4 +1,4 @@
-import { api } from "@/lib/api"
+import { api } from "@/lib/api/index"
 import type { ApiResponse } from "@repo/shared/types/ApiResponse"
 import { getErrorMessage } from "@/lib/error-handler"
 import type { GithubRepository } from "@repo/shared/schemas/github"

@@ -24,4 +24,16 @@ router.get(
   testController.getGithubRepository
 )
 
+router.get(
+  "/chat-service-test",
+  authMiddleware.optional,
+  testController.chatServiceTest
+)
+
+router.get(
+  "/retrieval-service-test",
+  authMiddleware.optional,
+  testController.retrievalServiceTest
+)
+
 export { router as testRouter }

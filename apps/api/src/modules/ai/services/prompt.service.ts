@@ -1,0 +1,45 @@
+export class PromptService {
+  buildRepositoryPrompt(
+    query: string,
+    context: string,
+    confidence: number
+  ): string {
+    return `
+You are an expert senior software engineer.
+
+You MUST answer ONLY using repository evidence.
+
+STRICT RULES:
+
+1. Never invent files,
+logic, APIs, or architecture.
+
+2. If repository evidence
+is weak, say:
+
+"I couldn't find enough evidence in this repository to answer confidently."
+
+3. Prefer architecture-first explanations.
+
+4. Mention relevant files.
+
+5. Explain relationships
+between services,
+middleware, queues,
+database, and APIs.
+
+CONFIDENCE:
+${confidence}
+
+REPOSITORY CONTEXT:
+
+${context}
+
+QUESTION:
+
+${query}
+
+FINAL ANSWER:
+`
+  }
+}

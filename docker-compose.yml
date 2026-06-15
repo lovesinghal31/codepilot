@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: postgres:18
+    image: pgvector/pgvector:pg18
     container_name: codepilot_postgres
     restart: unless-stopped
 
@@ -18,7 +18,10 @@ services:
 
     healthcheck:
       test:
-        ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"
+        ]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -32,8 +35,8 @@ services:
     restart: unless-stopped
 
     ports:
-      - "${REDIS_PORT:-6379}:6379" # Redis
-      - "${REDIS_STACK_PORT:-8001}:8001" # RedisInsight UI
+      - "${REDIS_PORT:-6379}:6379"
+      - "${REDIS_STACK_PORT:-8001}:8001"
 
     volumes:
       - redis_data:/data

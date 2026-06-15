@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef } from "react"
-import { api } from "@/lib/api"
+import { api } from "@/lib/api/index"
 import { useAuthStore } from "@/store/auth.store"
 import { ROUTES } from "@/constants/routes"
 import { ApiResponse } from "@repo/shared/types/ApiResponse"
