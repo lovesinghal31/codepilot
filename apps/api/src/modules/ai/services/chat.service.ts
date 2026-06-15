@@ -12,7 +12,10 @@ export class ChatService {
       logger.error("Cannot generate response for empty prompt")
       throw new ApiError(400, "Prompt cannot be empty")
     }
-    logger.info({ prompt: cleanPrompt.slice(0, 50) }, "Generating response for prompt")
+    logger.info(
+      { prompt: cleanPrompt.slice(0, 50) },
+      "Generating response for prompt"
+    )
     const response = await this.provider.generate(cleanPrompt, {
       temperature: 0.1,
       topP: 0.8,
@@ -21,5 +24,16 @@ export class ChatService {
     })
     return response.trim()
   }
-}
 
+  async *generateStream(prompt: string): AsyncGenerator<string> {
+    const cleanPrompt = prompt.trim()
+    if (!cleanPrompt) {
+      logger.error("Cannot generate response for empty prompt")
+      throw new ApiError(400, "Prompt cannot be empty")
+    }
+    yield* this.provider.generateStream(cleanPrompt, {
+      temperature: 0.1,
+      maxTokens: 1000,
+    })
+  }
+}

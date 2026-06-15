@@ -85,4 +85,97 @@ export class RagService {
       })),
     }
   }
+
+  async *askRepositoryAnswer(
+    repositoryId: string,
+    message: string
+  ): AsyncGenerator<
+    | {
+        type: "token"
+        content: string
+      }
+    | {
+        type: "sources"
+        sources: RepositoryChatResponse["sources"]
+      }
+    | {
+        type: "done"
+      }
+  > {
+    logger.info(
+      {
+        repositoryId,
+      },
+      "Starting streamed repository chat"
+    )
+    /**
+     * retrieval
+     */
+    const retrieval = await this.retrievalService.retrieveContext({
+      repositoryId,
+      query: message,
+    })
+
+    /**
+     * weak evidence
+     */
+
+    if (retrieval.confidence < 0.35) {
+      yield {
+        type: "token",
+        content:
+          "I couldn't find enough evidence in this repository to answer confidently.",
+      }
+      yield {
+        type: "done",
+      }
+      return
+    }
+
+    /**
+     * prompt
+     */
+
+    const prompt = this.promptService.buildRepositoryPrompt(
+      message,
+      retrieval.context,
+      retrieval.confidence
+    )
+
+    /**
+     * stream model response
+     */
+
+    for await (const token of this.chatService.generateStream(prompt)) {
+      yield {
+        type: "token",
+        content: token,
+      }
+    }
+
+    /**
+     * sources event
+     */
+
+    yield {
+      type: "sources",
+      sources: retrieval.chunks.map((chunk) => ({
+        path: chunk.path,
+        symbolName: chunk.symbolName,
+        startLine: chunk.startLine,
+        endLine: chunk.endLine,
+      })),
+    }
+    yield {
+      type: "done",
+    }
+
+    logger.info(
+      {
+        repositoryId,
+        chunksUsed: retrieval.chunks.length,
+      },
+      "Streamed repository chat completed"
+    )
+  }
 }

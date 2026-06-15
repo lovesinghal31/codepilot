@@ -10,7 +10,14 @@ router.post(
   "/repositories/:repositoryId/ask",
   authMiddleware.authenticate,
   validate(askRepositorySchema),
-  aiController.askRepository
+  aiController.askRepository.bind(aiController)
+)
+
+router.post(
+  "/repositories/:repositoryId/ask/stream",
+  authMiddleware.authenticate,
+  validate(askRepositorySchema),
+  aiController.streamRepositoryChat.bind(aiController)
 )
 
 export { router as aiRoutes }

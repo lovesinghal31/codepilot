@@ -72,38 +72,143 @@ export default function RepositoryChatPage() {
 
   const handleChat = useCallback(
     async (message: string) => {
-      // Add user message
+      /**
+       * user message
+       */
+      const userMessageId = `user-${Date.now()}`
+      const assistantMessageId = `assistant-${Date.now()}`
       const userMsg: ChatMessageData = {
-        id: `user-${Date.now()}`,
+        id: userMessageId,
         role: "user",
         content: message,
       }
-      setMessages((prev) => [...prev, userMsg])
-
+      /**
+       * placeholder assistant
+       */
+      const assistantMsg: ChatMessageData = {
+        id: assistantMessageId,
+        role: "assistant",
+        content: "",
+        response: {
+          answer: "",
+          sources: [],
+        },
+      }
+      setMessages((prev) => [...prev, userMsg, assistantMsg])
+      setIsChatLoading(true)
       try {
-        setIsChatLoading(true)
-        const response: RepositoryChatResponse =
-          await AiService.askRepository(params.id, message)
-
-        // Add assistant message
-        const assistantMsg: ChatMessageData = {
-          id: `assistant-${Date.now()}`,
-          role: "assistant",
-          content: response.answer,
-          response,
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL}/ai/repositories/${params.id}/ask/stream`,
+          {
+            method: "POST",
+            credentials: "include",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              message,
+            }),
+          }
+        )
+        if (!response.ok) {
+          throw new Error("Failed to stream response")
         }
-        setMessages((prev) => [...prev, assistantMsg])
+        const reader = response.body?.getReader()
+        if (!reader) {
+          throw new Error("No stream reader found")
+        }
+        const decoder = new TextDecoder()
+        let buffer = ""
+        let finalAnswer = ""
+        let finalSources: RepositoryChatResponse["sources"] = []
+        while (true) {
+          const { done, value } = await reader.read()
+          if (done) {
+            break
+          }
+          buffer += decoder.decode(value, {
+            stream: true,
+          })
+          const chunks = buffer.split("\n\n")
+          buffer = chunks.pop() ?? ""
+          for (const chunk of chunks) {
+            const lines = chunk.split("\n")
+            const event = lines
+              .find((l) => l.startsWith("event:"))
+              ?.replace("event: ", "")
+            const data = lines
+              .find((l) => l.startsWith("data:"))
+              ?.replace("data: ", "")
+            if (!event || !data) {
+              continue
+            }
+            const parsed = JSON.parse(data)
+            switch (event) {
+              /**
+               * stream token
+               */
+              case "token": {
+                finalAnswer += parsed.content
+                setMessages((prev) =>
+                  prev.map((msg) =>
+                    msg.id === assistantMessageId
+                      ? {
+                          ...msg,
+                          content: finalAnswer,
+                          response: {
+                            answer: finalAnswer,
+                            sources: finalSources,
+                          },
+                        }
+                      : msg
+                  )
+                )
+                break
+              }
+              /**
+               * sources
+               */
+              case "sources": {
+                finalSources = parsed.sources
+                setMessages((prev) =>
+                  prev.map((msg) =>
+                    msg.id === assistantMessageId
+                      ? {
+                          ...msg,
+                          response: {
+                            answer: finalAnswer,
+                            sources: finalSources,
+                          },
+                        }
+                      : msg
+                  )
+                )
+                break
+              }
+              /**
+               * done
+               */
+              case "done":
+                break
+              /**
+               * error
+               */
+              case "error":
+                throw new Error(parsed.message ?? "Streaming failed")
+            }
+          }
+        }
       } catch (err) {
         const errMsg = getErrorMessage(err)
         toast.error(errMsg)
-
-        // Add error as assistant message
-        const errorMsg: ChatMessageData = {
-          id: `error-${Date.now()}`,
-          role: "assistant",
-          content: `**Error:** ${errMsg}\n\nPlease try again.`,
-        }
-        setMessages((prev) => [...prev, errorMsg])
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `error-${Date.now()}`,
+            role: "assistant",
+            content: `Error: ${errMsg}\n\nPlease try again.`,
+          },
+        ])
       } finally {
         setIsChatLoading(false)
       }

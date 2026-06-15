@@ -136,6 +136,78 @@ export class OllamaProvider implements ILLMProvider, IEmbeddingProvider {
     return this.generate(prompt, options)
   }
 
+  async *generateStream(
+    prompt: string,
+    options?: GenerateOptions
+  ): AsyncGenerator<string> {
+    const response = await fetch(`${this.baseUrl}/api/generate`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: env.OLLAMA_CHAT_MODEL,
+        prompt,
+        stream: true,
+        options: {
+          temperature: options?.temperature ?? 0.1,
+          num_predict: options?.maxTokens ?? 1000,
+        },
+      }),
+    })
+
+    if (!response.ok) {
+      const error = await response.text()
+      logger.error(
+        { status: response.status, statusText: response.statusText, error },
+        "OllamaProvider: Stream fetch failed"
+      )
+      throw new ApiError(response.status, `Ollama API stream error: ${error}`)
+    }
+
+    if (!response.body) {
+      logger.error("OllamaProvider: Stream fetch failed - No response body")
+      throw new ApiError(500, "Ollama API stream error: No response body")
+    }
+
+    const reader = response.body.getReader()
+
+    const decoder = new TextDecoder()
+    let buffer = ""
+
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) {
+        break
+      }
+      buffer += decoder.decode(value, { stream: true })
+      const lines = buffer.split("\n")
+      buffer = lines.pop() ?? ""
+      for (const line of lines) {
+        if (!line.trim()) {
+          continue
+        }
+        try {
+          const parsed = JSON.parse(line)
+          if (parsed.response) {
+            yield parsed.response
+          }
+          if (parsed.done) {
+            return
+          }
+        } catch (error) {
+          /**
+           * ignore malformed chunks
+           */
+          logger.warn(
+            { line, error },
+            "OllamaProvider: Failed to parse stream chunk"
+          )
+        }
+      }
+    }
+  }
+
   private sleep(ms: number): Promise<void> {
     return new Promise((resolve) => setTimeout(resolve, ms))
   }
