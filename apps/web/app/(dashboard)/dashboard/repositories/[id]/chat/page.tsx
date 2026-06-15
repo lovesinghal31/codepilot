@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
 import {
   RiErrorWarningLine,
@@ -216,6 +216,23 @@ export default function RepositoryChatPage() {
     [params.id]
   )
 
+  /**
+   * Derive streaming state from the messages array:
+   * - The last assistant message is the one being streamed
+   * - If it has no content yet, show the loading dots
+   * - If it has content, show a blinking cursor on that message
+   */
+  const lastAssistantMsg = useMemo(
+    () => [...messages].reverse().find((m) => m.role === "assistant"),
+    [messages]
+  )
+  const isWaitingForFirstToken =
+    isChatLoading && !!lastAssistantMsg && lastAssistantMsg.content === ""
+  const streamingMessageId =
+    isChatLoading && lastAssistantMsg && lastAssistantMsg.content !== ""
+      ? lastAssistantMsg.id
+      : null
+
   // Loading state
   if (isLoading) {
     return (
@@ -272,15 +289,22 @@ export default function RepositoryChatPage() {
       ) : (
         <div className={styles.messagesArea}>
           <div className={styles.messagesInner}>
-            {messages.map((msg) => (
-              <ChatMessage
-                key={msg.id}
-                message={msg}
-                repositoryUrl={repository.url}
-                defaultBranch={repository.defaultBranch}
-              />
-            ))}
-            {isChatLoading && <ChatLoading />}
+            {messages.map((msg) => {
+              // Hide the empty placeholder while "Thinking…" is shown
+              if (isWaitingForFirstToken && msg.id === lastAssistantMsg?.id) {
+                return null
+              }
+              return (
+                <ChatMessage
+                  key={msg.id}
+                  message={msg}
+                  repositoryUrl={repository.url}
+                  defaultBranch={repository.defaultBranch}
+                  isStreaming={msg.id === streamingMessageId}
+                />
+              )
+            })}
+            {isWaitingForFirstToken && <ChatLoading />}
             <div ref={messagesEndRef} />
           </div>
         </div>

@@ -22,12 +22,15 @@ interface ChatMessageProps {
   repositoryUrl: string
   /** Default branch name, e.g. "main" */
   defaultBranch: string
+  /** Whether this message is currently being streamed */
+  isStreaming?: boolean
 }
 
 export function ChatMessage({
   message,
   repositoryUrl,
   defaultBranch,
+  isStreaming = false,
 }: ChatMessageProps) {
   const isUser = message.role === "user"
 
@@ -47,10 +50,15 @@ export function ChatMessage({
           {isUser ? (
             message.content
           ) : (
-            <ChatMarkdown content={message.content} />
+            <>
+              <ChatMarkdown content={message.content} />
+              {isStreaming && (
+                <span className={styles.streamingCursor} aria-hidden="true" />
+              )}
+            </>
           )}
         </div>
-        {!isUser && message.response?.sources && (
+        {!isUser && message.response?.sources && message.response.sources.length > 0 && !isStreaming && (
           <ChatSources
             sources={message.response.sources}
             repositoryUrl={repositoryUrl}

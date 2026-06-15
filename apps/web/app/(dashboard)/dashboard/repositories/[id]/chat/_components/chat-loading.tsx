@@ -15,7 +15,7 @@ export function ChatLoading() {
           <span className={styles.typingDot} />
           <span className={styles.typingDot} />
         </div>
-        <span className={styles.typingText}>Analyzing repository…</span>
+        <span className={styles.typingText}>Thinking…</span>
       </div>
     </div>
   )
