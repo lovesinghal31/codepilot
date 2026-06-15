@@ -24,10 +24,9 @@ export class RetrievalService {
       "Starting hybrid retrieval"
     )
 
-    const rewrittenQuery = await this.rewriteQuery(input.query)
-
-    const queryEmbedding =
-      await this.ollamaProvider.generateEmbedding(rewrittenQuery)
+    const queryEmbedding = await this.ollamaProvider.generateEmbedding(
+      input.query
+    )
 
     const semanticResults = await this.sematicSearch(
       input.repositoryId,
@@ -36,7 +35,7 @@ export class RetrievalService {
 
     const keywordResults = await this.keywordSearch(
       input.repositoryId,
-      rewrittenQuery
+      input.query
     )
 
     const reranked = this.rerankResults([...semanticResults, ...keywordResults])
@@ -61,83 +60,6 @@ export class RetrievalService {
       chunks,
       context,
       confidence,
-    }
-  }
-
-  private async rewriteQuery(query: string): Promise<string> {
-    try {
-      const prompt = `
-You rewrite repository search queries.
-
-Your goal:
-convert vague software questions
-into better retrieval queries.
-
-Rules:
-
-1. Keep important identifiers.
-
-2. Expand technical intent.
-
-3. Add architecture terms
-only if relevant.
-
-4. Keep query concise.
-
-5. Return ONLY the rewritten query.
-
-Examples:
-
-Input:
-"how auth works"
-
-Output:
-"authentication architecture jwt middleware session login flow"
-
-Input:
-"redis usage"
-
-Output:
-"redis cache session queue bullmq usage"
-
-Input:
-"how ingestion works"
-
-Output:
-"repository ingestion parsing chunking indexing worker flow"
-
-Input:
-"${query}"
-
-Output:
-`
-
-      const rewritten = await this.ollamaProvider.generate(prompt, {
-        temperature: 0.1,
-        maxTokens: 250,
-      })
-
-      const clean = rewritten.trim().replace(/["']/g, "")
-
-      logger.debug(
-        {
-          original: query,
-          rewritten: clean,
-        },
-        "Query rewritten"
-      )
-
-      return clean || query
-    } catch (error) {
-      logger.warn(
-        {
-          query,
-          error,
-        },
-        "Query rewrite failed, falling back"
-      )
-
-      return query
     }
   }
 
