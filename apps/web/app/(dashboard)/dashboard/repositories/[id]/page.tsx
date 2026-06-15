@@ -16,6 +16,7 @@ import {
   RiErrorWarningLine,
   RiRefreshLine,
   RiPlayLine,
+  RiChat1Line,
 } from "@remixicon/react"
 import type {
   DbRepositoryWithIngestion,
@@ -308,6 +309,17 @@ export default function RepositoryDetailPage() {
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() =>
+              router.push(`/dashboard/repositories/${params.id}/chat`)
+            }
+            disabled={repository.status !== "READY"}
+          >
+            <RiChat1Line className="size-3.5" />
+            Chat with Repository
+          </Button>
           <Button
             variant="default"
             size="sm"
