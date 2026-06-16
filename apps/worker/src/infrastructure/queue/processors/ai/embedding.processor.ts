@@ -15,16 +15,19 @@ export class EmbeddingProcessor {
         {
           jobId: job.id,
           repositoryId: validatedData.repositoryId,
-          batchNumber: validatedData.batchNumber,
-          chunks: validatedData.chunkIds.length,
         },
         "Starting embedding generation for batch"
       )
       await this.embeddingService.processChunks({
         repositoryId: validatedData.repositoryId,
-        chunkIds: validatedData.chunkIds,
-        batchNumber: validatedData.batchNumber,
       })
+
+      logger.info(
+        {
+          repositoryId: validatedData.repositoryId,
+        },
+        "Repository embedding generation completed successfully"
+      )
     } catch (error) {
       logger.error(
         { jobId: job.id, error },

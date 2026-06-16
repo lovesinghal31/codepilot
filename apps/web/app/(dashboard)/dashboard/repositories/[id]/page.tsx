@@ -17,10 +17,16 @@ import {
   RiRefreshLine,
   RiPlayLine,
   RiChat1Line,
+  RiStackLine,
+  RiLayoutGridLine,
+  RiRouteLine,
+  RiDoorOpenLine,
+  RiSparklingLine,
 } from "@remixicon/react"
 import type {
   DbRepositoryWithIngestion,
   LatestIngestionStatusResponse,
+  RepositoryOverviewResponse,
 } from "@repo/shared/types/Repository"
 import {
   Card,
@@ -158,6 +164,7 @@ export default function RepositoryDetailPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [isLatestStatusLoading, setIsLatestStatusLoading] = useState(false)
   const [isIngesting, setIsIngesting] = useState(false)
+  const [isOverviewLoading, setIsOverviewLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [repository, setRepository] =
     useState<DbRepositoryWithIngestion | null>(null)
@@ -168,6 +175,9 @@ export default function RepositoryDetailPage() {
     ingestionId: string
     status: string
   } | null>(null)
+  const [overview, setOverview] = useState<RepositoryOverviewResponse | null>(
+    null
+  )
 
   useEffect(() => {
     let isMounted = true
@@ -222,6 +232,20 @@ export default function RepositoryDetailPage() {
       toast.error(getErrorMessage(error))
     } finally {
       setIsIngesting(false)
+    }
+  }
+
+  const fetchOverview = async () => {
+    try {
+      setIsOverviewLoading(true)
+      const overview = await RepoService.getRepositoryOverview(params.id)
+      setOverview(overview)
+      toast.success("Repository overview fetched successfully")
+    } catch (error) {
+      setError(getErrorMessage(error))
+      toast.error(getErrorMessage(error))
+    } finally {
+      setIsOverviewLoading(false)
     }
   }
 
@@ -345,6 +369,19 @@ export default function RepositoryDetailPage() {
               <RiRefreshLine className="size-3.5" />
             )}
             {isLatestStatusLoading ? "Fetching…" : "Fetch Latest Status"}
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={fetchOverview}
+            disabled={isOverviewLoading}
+          >
+            {isOverviewLoading ? (
+              <RiLoader4Line className="size-3.5 animate-spin" />
+            ) : (
+              <RiSparklingLine className="size-3.5" />
+            )}
+            {isOverviewLoading ? "Fetching…" : "Fetch Overview"}
           </Button>
           <Button
             variant="outline"
@@ -626,9 +663,7 @@ export default function RepositoryDetailPage() {
             ) : ingestResult ? (
               <div className="grid gap-4 sm:grid-cols-3">
                 <div>
-                  <p className="text-xs text-muted-foreground">
-                    Status
-                  </p>
+                  <p className="text-xs text-muted-foreground">Status</p>
                   <div className="mt-1">
                     <Badge
                       variant={
@@ -660,17 +695,13 @@ export default function RepositoryDetailPage() {
                   </div>
                 </div>
                 <div>
-                  <p className="text-xs text-muted-foreground">
-                    Ingestion ID
-                  </p>
+                  <p className="text-xs text-muted-foreground">Ingestion ID</p>
                   <p className="mt-1 font-mono text-xs font-medium">
                     {ingestResult.ingestionId}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-muted-foreground">
-                    Repository ID
-                  </p>
+                  <p className="text-xs text-muted-foreground">Repository ID</p>
                   <p className="mt-1 font-mono text-xs font-medium">
                     {ingestResult.repositoryId}
                   </p>
@@ -681,6 +712,185 @@ export default function RepositoryDetailPage() {
           {ingestResult && (
             <CardFooter className="text-xs text-muted-foreground">
               Use &ldquo;Fetch Latest Status&rdquo; to track ingestion progress
+            </CardFooter>
+          )}
+        </Card>
+      )}
+
+      {/* AI-Generated Overview */}
+      {(isOverviewLoading || overview) && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <RiSparklingLine className="size-4 text-muted-foreground" />
+              AI-Generated Overview
+            </CardTitle>
+            <CardDescription>
+              Automatically generated summary of the repository
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {isOverviewLoading ? (
+              <div className="space-y-6">
+                {/* Summary skeleton */}
+                <div className="space-y-2">
+                  <Skeleton className="h-4 w-24" />
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-3/4" />
+                </div>
+                <Separator />
+                {/* Architecture skeleton */}
+                <div className="space-y-2">
+                  <Skeleton className="h-4 w-28" />
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-5/6" />
+                </div>
+                <Separator />
+                {/* Tags skeleton */}
+                <div className="grid gap-6 sm:grid-cols-2">
+                  {Array.from({ length: 4 }).map((_, i) => (
+                    <div key={i} className="space-y-2">
+                      <Skeleton className="h-4 w-24" />
+                      <div className="flex flex-wrap gap-1.5">
+                        {Array.from({ length: 3 }).map((_, j) => (
+                          <Skeleton key={j} className="h-5 w-16" />
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : overview ? (
+              <div className="space-y-6">
+                {/* Summary */}
+                <div className="space-y-1.5">
+                  <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                    Summary
+                  </p>
+                  <p className="text-sm leading-relaxed">
+                    {overview.summary}
+                  </p>
+                </div>
+
+                {/* Architecture */}
+                {overview.architecture && (
+                  <>
+                    <Separator />
+                    <div className="space-y-1.5">
+                      <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                        <RiLayoutGridLine className="size-3" />
+                        Architecture
+                      </p>
+                      <p className="text-sm leading-relaxed">
+                        {overview.architecture}
+                      </p>
+                    </div>
+                  </>
+                )}
+
+                <Separator />
+
+                {/* Tech Stack, Main Modules, Patterns, Entry Points */}
+                <div className="grid gap-6 sm:grid-cols-2">
+                  {/* Tech Stack */}
+                  {Array.isArray(overview.techStack) &&
+                    (overview.techStack as string[]).length > 0 && (
+                      <div className="space-y-2">
+                        <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                          <RiStackLine className="size-3" />
+                          Tech Stack
+                        </p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {(overview.techStack as string[]).map(
+                            (tech, i) => (
+                              <Badge
+                                key={i}
+                                variant="secondary"
+                              >
+                                {tech}
+                              </Badge>
+                            )
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                  {/* Main Modules */}
+                  {Array.isArray(overview.mainModules) &&
+                    (overview.mainModules as string[]).length > 0 && (
+                      <div className="space-y-2">
+                        <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                          <RiPuzzleLine className="size-3" />
+                          Main Modules
+                        </p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {(overview.mainModules as string[]).map(
+                            (mod, i) => (
+                              <Badge
+                                key={i}
+                                variant="outline"
+                              >
+                                {mod}
+                              </Badge>
+                            )
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                  {/* Patterns */}
+                  {Array.isArray(overview.patterns) &&
+                    (overview.patterns as string[]).length > 0 && (
+                      <div className="space-y-2">
+                        <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                          <RiRouteLine className="size-3" />
+                          Patterns
+                        </p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {(overview.patterns as string[]).map(
+                            (pattern, i) => (
+                              <Badge
+                                key={i}
+                                variant="outline"
+                              >
+                                {pattern}
+                              </Badge>
+                            )
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                  {/* Entry Points */}
+                  {Array.isArray(overview.entryPoints) &&
+                    (overview.entryPoints as string[]).length > 0 && (
+                      <div className="space-y-2">
+                        <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                          <RiDoorOpenLine className="size-3" />
+                          Entry Points
+                        </p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {(overview.entryPoints as string[]).map(
+                            (entry, i) => (
+                              <Badge
+                                key={i}
+                                variant="outline"
+                              >
+                                {entry}
+                              </Badge>
+                            )
+                          )}
+                        </div>
+                      </div>
+                    )}
+                </div>
+              </div>
+            ) : null}
+          </CardContent>
+          {overview && (
+            <CardFooter className="text-xs text-muted-foreground">
+              Generated {formatDate(overview.generatedAt)}
             </CardFooter>
           )}
         </Card>

@@ -19,8 +19,8 @@ export class EmbeddingProducer {
     payload: QueueJobDto<typeof EMBEDDING_JOB_NAMES.GENERATE_EMBEDDINGS>
   ) {
     return this.queue.add(EMBEDDING_JOB_NAMES.GENERATE_EMBEDDINGS, payload, {
-      jobId: `${EMBEDDING_JOB_NAMES.GENERATE_EMBEDDINGS}_${payload.repositoryId}_${payload.batchNumber}`,
-      priority: 1,
+      jobId: `${EMBEDDING_JOB_NAMES.GENERATE_EMBEDDINGS}_${payload.repositoryId}`,
+      priority: 2,
     })
   }
 

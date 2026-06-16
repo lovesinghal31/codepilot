@@ -2,6 +2,7 @@ import type { z } from "zod"
 import { EMAIL_JOB_NAMES } from "../contracts/email.js"
 import { REPOSITORY_JOB_NAMES } from "../contracts/repository.js"
 import { EMBEDDING_JOB_NAMES } from "../contracts/embedding.js"
+import { OVERVIEW_JOB_NAMES } from "../contracts/overview.js"
 import {
   welcomeEmailSchema,
   loginAlertEmailSchema,
@@ -9,6 +10,7 @@ import {
 } from "../schemas/email.js"
 import { ingestRepositorySchema } from "../schemas/repository.js"
 import { generateEmbeddingsSchema } from "../schemas/embedding.js"
+import { generateRepositoryOverviewSchema } from "../schemas/overview.js"
 
 export const QUEUE_REGISTRY = {
   [EMAIL_JOB_NAMES.SEND_WELCOME_EMAIL]: welcomeEmailSchema,
@@ -16,6 +18,8 @@ export const QUEUE_REGISTRY = {
   [EMAIL_JOB_NAMES.SEND_VERIFICATION_EMAIL]: verificationEmailSchema,
   [REPOSITORY_JOB_NAMES.INGEST_REPOSITORY]: ingestRepositorySchema,
   [EMBEDDING_JOB_NAMES.GENERATE_EMBEDDINGS]: generateEmbeddingsSchema,
+  [OVERVIEW_JOB_NAMES.GENERATE_REPOSITORY_OVERVIEW]:
+    generateRepositoryOverviewSchema,
 } as const
 
 export type QueueRegistry = typeof QUEUE_REGISTRY
