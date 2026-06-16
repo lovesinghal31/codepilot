@@ -6,7 +6,7 @@ import { queueModule } from "@/internal-queue/queue.module.js"
 
 export class EmbeddingService {
   private readonly BATCH_SIZE = 25
-  private readonly MAX_EMBED_CHARS = 6000
+  private readonly MAX_EMBED_CHARS = 4096
   constructor(private readonly ollamaProvider = new OllamaProvider()) {}
 
   async processChunks(data: GenerateEmbeddingsDto): Promise<void> {
@@ -36,11 +36,7 @@ export class EmbeddingService {
     for (let i = 0; i < chunks.length; i += this.BATCH_SIZE) {
       const batch = chunks.slice(i, i + this.BATCH_SIZE)
       const embeddings = await Promise.allSettled(
-        batch.map((chunk) =>
-          this.ollamaProvider.generateEmbedding(
-            this.truncateForEmbedding(chunk.content)
-          )
-        )
+        batch.map((chunk) => this.generateEmbeddingWithRetry(chunk.content))
       )
       for (let j = 0; j < embeddings.length; j++) {
         const result = embeddings[j]
@@ -132,5 +128,36 @@ export class EmbeddingService {
     return [text.slice(0, headLength), "\n...\n", text.slice(-tailLength)].join(
       ""
     )
+  }
+
+  private async generateEmbeddingWithRetry(
+    text: string,
+    maxChars: number = this.MAX_EMBED_CHARS,
+    attempt: number = 1
+  ): Promise<number[]> {
+    try {
+      const truncated = this.truncateForEmbedding(text)
+      return await this.ollamaProvider.generateEmbedding(truncated)
+    } catch (error) {
+      const isContextError =
+        error instanceof Error &&
+        (error.message.includes("context length") ||
+          error.message.includes("input length exceeds"))
+
+      if (!isContextError || attempt >= 3) {
+        throw error
+      }
+      const reducedMax = Math.floor(maxChars * 0.5)
+      logger.warn(
+        {
+          attempt,
+          originalMax: maxChars,
+          newMax: reducedMax,
+          error: error instanceof Error ? error.message : String(error),
+        },
+        "Context length exceeded, retrying with smaller chunk size"
+      )
+      return this.generateEmbeddingWithRetry(text, reducedMax, attempt + 1)
+    }
   }
 }

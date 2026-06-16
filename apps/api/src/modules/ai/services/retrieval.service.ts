@@ -15,6 +15,7 @@ export class RetrievalService {
   private readonly MAX_RESULTS = 8
   private readonly MAX_PER_FILE = 2
   private readonly MAX_CONTEXT_CHARS = 8_000
+  private readonly MAX_QUERY_CHARS = 4096
 
   async retrieveContext(input: RetrieveContextInput): Promise<RetrievalResult> {
     logger.info(
@@ -24,9 +25,9 @@ export class RetrievalService {
       "Starting hybrid retrieval"
     )
 
-    const queryEmbedding = await this.ollamaProvider.generateEmbedding(
-      input.query
-    )
+    const truncatedQuery = this.truncateQuery(input.query)
+    const queryEmbedding =
+      await this.ollamaProvider.generateEmbedding(truncatedQuery)
 
     const semanticResults = await this.sematicSearch(
       input.repositoryId,
@@ -240,5 +241,21 @@ ${chunk.content}
     }
 
     return contextParts.join("\n\n---\n\n")
+  }
+
+  private truncateQuery(query: string): string {
+    if (query.length <= this.MAX_QUERY_CHARS) {
+      return query
+    }
+
+    logger.warn(
+      {
+        originalLength: query.length,
+        truncatedTo: this.MAX_QUERY_CHARS,
+      },
+      "Query exceeded embedding context limit, truncating"
+    )
+
+    return query.slice(0, this.MAX_QUERY_CHARS)
   }
 }
