@@ -205,6 +205,18 @@ class RepositoryService {
     }
     return repository
   }
+
+  public async getRepositoryOverview(repositoryId: string) {
+    const overview = await prisma.repositoryOverview.findFirst({
+      where: {
+        repositoryId,
+      },
+    })
+    if (!overview) {
+      throw new ApiError(404, REPOSITORY_ERRORS.REPOSITORY_OVERVIEW_NOT_FOUND)
+    }
+    return overview
+  }
 }
 
 export const repositoryService = new RepositoryService()

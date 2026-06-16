@@ -7,6 +7,7 @@ import type { ConnectRepositoryResponse } from "./repo.types"
 import type {
   DbRepositoryWithIngestion,
   LatestIngestionStatusResponse,
+  RepositoryOverviewResponse,
 } from "@repo/shared/types/Repository"
 
 export class RepoService {
@@ -20,6 +21,8 @@ export class RepoService {
       `/repository/${repositoryId}/status`,
     INGEST_REPOSITORY: (repositoryId: string) =>
       `/repository/${repositoryId}/ingest`,
+    GET_REPOSITORY_OVERVIEW: (repositoryId: string) =>
+      `/repository/${repositoryId}/overview`,
   } as const
 
   public static async discoverRepositories() {
@@ -112,6 +115,21 @@ export class RepoService {
         throw new Error("Failed to start repository ingestion")
       }
       return result
+    } catch (error) {
+      throw new Error(getErrorMessage(error))
+    }
+  }
+
+  public static async getRepositoryOverview(repositoryId: string) {
+    try {
+      const response = await api.get<ApiResponse<RepositoryOverviewResponse>>(
+        this.ENDPOINTS.GET_REPOSITORY_OVERVIEW(repositoryId)
+      )
+      const overview = response.data.data
+      if (!overview) {
+        throw new Error("Failed to fetch repository overview")
+      }
+      return overview
     } catch (error) {
       throw new Error(getErrorMessage(error))
     }
