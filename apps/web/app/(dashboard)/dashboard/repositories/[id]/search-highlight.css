@@ -1,0 +1,194 @@
+/* ─── highlight.js theme for semantic search results ──────── */
+/* A rich, multi-hue syntax theme that works in both light and dark modes */
+/* Uses oklch colors with distinct hues for maximum visual variety         */
+
+pre code.hljs {
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+/* ─── Keywords, tags, built-ins — purple/violet ───────────── */
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-built_in,
+.hljs-name,
+.hljs-tag {
+  color: oklch(0.65 0.22 300);
+  font-weight: 500;
+}
+
+/* ─── Strings, template literals — warm green ─────────────── */
+.hljs-string,
+.hljs-template-tag,
+.hljs-template-variable,
+.hljs-addition {
+  color: oklch(0.62 0.17 145);
+}
+
+/* ─── Literals (true/false/null) — teal/cyan ──────────────── */
+.hljs-literal {
+  color: oklch(0.68 0.14 195);
+  font-weight: 500;
+}
+
+/* ─── Function & class names — golden/amber ───────────────── */
+.hljs-title,
+.hljs-title.class_,
+.hljs-title.function_,
+.hljs-section {
+  color: oklch(0.75 0.16 75);
+  font-weight: 500;
+}
+
+/* ─── Types, interfaces — sky blue ────────────────────────── */
+.hljs-type {
+  color: oklch(0.7 0.15 230);
+  font-weight: 500;
+}
+
+/* ─── Comments, quotes, meta — subdued ────────────────────── */
+.hljs-comment,
+.hljs-quote,
+.hljs-deletion,
+.hljs-meta {
+  color: var(--muted-foreground);
+  font-style: italic;
+}
+
+/* ─── Numbers — orange/coral ──────────────────────────────── */
+.hljs-number {
+  color: oklch(0.7 0.18 45);
+}
+
+/* ─── Regex, symbols — magenta/pink ───────────────────────── */
+.hljs-regexp,
+.hljs-symbol {
+  color: oklch(0.65 0.2 340);
+}
+
+/* ─── Variables — soft blue ───────────────────────────────── */
+.hljs-variable,
+.hljs-variable.language_,
+.hljs-link {
+  color: oklch(0.72 0.12 250);
+}
+
+/* ─── Attributes, params — rose/salmon ────────────────────── */
+.hljs-attr,
+.hljs-attribute,
+.hljs-selector-id,
+.hljs-selector-class,
+.hljs-params {
+  color: oklch(0.68 0.16 25);
+}
+
+/* ─── Properties — light teal ─────────────────────────────── */
+.hljs-property {
+  color: oklch(0.7 0.13 185);
+}
+
+/* ─── Operators, punctuation — foreground with slight mute ── */
+.hljs-operator,
+.hljs-punctuation {
+  color: var(--foreground);
+  opacity: 0.8;
+}
+
+/* ─── Doctags, formula — warm violet ──────────────────────── */
+.hljs-doctag,
+.hljs-formula {
+  color: oklch(0.6 0.2 320);
+}
+
+/* ─── Emphasis & strong ───────────────────────────────────── */
+.hljs-emphasis {
+  font-style: italic;
+}
+
+.hljs-strong {
+  font-weight: 700;
+}
+
+/* ─── Subst (template interpolation) — coral ──────────────── */
+.hljs-subst {
+  color: oklch(0.72 0.15 35);
+}
+
+/* ─── Selector — indigo ───────────────────────────────────── */
+.hljs-selector-pseudo,
+.hljs-selector-attr {
+  color: oklch(0.6 0.2 280);
+}
+
+/* ─── Dark mode adjustments ───────────────────────────────── */
+/* Bump lightness up slightly for dark backgrounds            */
+:is(.dark) .hljs-keyword,
+:is(.dark) .hljs-selector-tag,
+:is(.dark) .hljs-built_in,
+:is(.dark) .hljs-name,
+:is(.dark) .hljs-tag {
+  color: oklch(0.75 0.2 300);
+}
+
+:is(.dark) .hljs-string,
+:is(.dark) .hljs-template-tag,
+:is(.dark) .hljs-template-variable,
+:is(.dark) .hljs-addition {
+  color: oklch(0.72 0.17 145);
+}
+
+:is(.dark) .hljs-literal {
+  color: oklch(0.76 0.13 195);
+}
+
+:is(.dark) .hljs-title,
+:is(.dark) .hljs-title.class_,
+:is(.dark) .hljs-title.function_,
+:is(.dark) .hljs-section {
+  color: oklch(0.82 0.14 75);
+}
+
+:is(.dark) .hljs-type {
+  color: oklch(0.78 0.14 230);
+}
+
+:is(.dark) .hljs-number {
+  color: oklch(0.78 0.16 45);
+}
+
+:is(.dark) .hljs-regexp,
+:is(.dark) .hljs-symbol {
+  color: oklch(0.74 0.18 340);
+}
+
+:is(.dark) .hljs-variable,
+:is(.dark) .hljs-variable.language_,
+:is(.dark) .hljs-link {
+  color: oklch(0.8 0.11 250);
+}
+
+:is(.dark) .hljs-attr,
+:is(.dark) .hljs-attribute,
+:is(.dark) .hljs-selector-id,
+:is(.dark) .hljs-selector-class,
+:is(.dark) .hljs-params {
+  color: oklch(0.76 0.14 25);
+}
+
+:is(.dark) .hljs-property {
+  color: oklch(0.78 0.12 185);
+}
+
+:is(.dark) .hljs-doctag,
+:is(.dark) .hljs-formula {
+  color: oklch(0.7 0.18 320);
+}
+
+:is(.dark) .hljs-subst {
+  color: oklch(0.8 0.13 35);
+}
+
+:is(.dark) .hljs-selector-pseudo,
+:is(.dark) .hljs-selector-attr {
+  color: oklch(0.7 0.18 280);
+}
