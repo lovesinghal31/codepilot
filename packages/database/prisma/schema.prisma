@@ -181,6 +181,7 @@ model Repository {
     ingestion RepositoryIngestion[]
     files     RepositoryFile[]
     chunks    CodeChunk[]
+    overview  RepositoryOverview?
 
     @@unique([userId, githubRepoId])
     @@index([userId])
@@ -319,4 +320,25 @@ model CodeEmbedding {
     @@index([chunkId])
     @@index([embedding], map: "code_embeddings_embedding_hnsw_idx")
     @@map("code_embeddings")
+}
+
+model RepositoryOverview {
+    id String @id @default(uuid())
+
+    repositoryId String     @unique
+    repository   Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+
+    summary      String  @db.Text
+    architecture String? @db.Text
+    techStack    Json?
+    mainModules  Json?
+    patterns     Json?
+    entryPoints  Json?
+
+    generatedAt DateTime @default(now())
+    createdAt   DateTime @default(now())
+    updatedAt   DateTime @updatedAt
+
+    @@index([repositoryId])
+    @@map("repository_overviews")
 }

@@ -2,44 +2,62 @@ import { prisma } from "@repo/db"
 import { logger } from "@repo/shared/logger/index"
 import { OllamaProvider } from "./ollama.provider.js"
 import { GenerateEmbeddingsDto } from "@repo/shared/schemas/embedding"
+import { queueModule } from "@/internal-queue/queue.module.js"
 
 export class EmbeddingService {
+  private readonly BATCH_SIZE = 25
   private readonly MAX_EMBED_CHARS = 6000
   constructor(private readonly ollamaProvider = new OllamaProvider()) {}
 
   async processChunks(data: GenerateEmbeddingsDto): Promise<void> {
+    logger.info(
+      {
+        repositoryId: data.repositoryId,
+      },
+      "Starting repository embedding generation"
+    )
+
     const chunks = await prisma.codeChunk.findMany({
       where: {
         repositoryId: data.repositoryId,
-        id: {
-          in: data.chunkIds,
-        },
       },
       select: {
         id: true,
         content: true,
       },
-    })
-
-    logger.info(
-      {
-        repositoryId: data.repositoryId,
-        batchNumber: data.batchNumber,
-        chunkCount: chunks.length,
+      orderBy: {
+        createdAt: "asc",
       },
-      "Starting embedding batch"
-    )
+    })
 
     let processed = 0
     let failed = 0
 
-    for (const chunk of chunks) {
-      try {
-        const safeContent = this.truncateForEmbedding(chunk.content)
-
-        const embedding =
-          await this.ollamaProvider.generateEmbedding(safeContent)
-
+    for (let i = 0; i < chunks.length; i += this.BATCH_SIZE) {
+      const batch = chunks.slice(i, i + this.BATCH_SIZE)
+      const embeddings = await Promise.allSettled(
+        batch.map((chunk) =>
+          this.ollamaProvider.generateEmbedding(
+            this.truncateForEmbedding(chunk.content)
+          )
+        )
+      )
+      for (let j = 0; j < embeddings.length; j++) {
+        const result = embeddings[j]
+        const chunk = batch[j]
+        if (result?.status === "rejected") {
+          failed++
+          logger.error(
+            {
+              repositoryId: data.repositoryId,
+              chunkId: chunk?.id,
+              error: result.reason,
+            },
+            "Embedding failed"
+          )
+          continue
+        }
+        const vector = result?.value
         await prisma.$executeRaw`
           INSERT INTO code_embeddings (
             id,
@@ -52,8 +70,8 @@ export class EmbeddingService {
           )
           VALUES (
             gen_random_uuid(),
-            ${chunk.id},
-            ${`[${embedding.join(",")}]`}::vector,
+            ${chunk?.id},
+            ${`[${vector?.join(",")}]`}::vector,
             'nomic-embed-text',
             768,
             NOW(),
@@ -65,32 +83,31 @@ export class EmbeddingService {
             model = EXCLUDED.model,
             "updatedAt" = NOW()
         `
-
         processed++
-      } catch (error) {
-        failed++
-        logger.error(
-          {
-            repositoryId: data.repositoryId,
-
-            batchNumber: data.batchNumber,
-
-            chunkId: chunk.id,
-
-            error,
-          },
-          "Embedding generation failed for chunk"
-        )
       }
+      logger.info(
+        {
+          repositoryId: data.repositoryId,
+          processed,
+          failed,
+          total: chunks.length,
+        },
+        "Embedding progress"
+      )
     }
+    /**
+     * trigger overview
+     */
+    await queueModule.overviewProducer.generateRepositoryOverview({
+      repositoryId: data.repositoryId,
+    })
     logger.info(
       {
         repositoryId: data.repositoryId,
-        batchNumber: data.batchNumber,
         processed,
         failed,
       },
-      "Embedding batch completed"
+      "Repository embedding generation completed"
     )
   }
 

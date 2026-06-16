@@ -219,6 +219,12 @@ class Env {
     })
   }
 
+  get OLLAMA_OVERVIEW_MODEL(): string {
+    return this.getEnv("OLLAMA_OVERVIEW_MODEL", {
+      defaultValue: "qwen2.5:7b",
+    })
+  }
+
   public validateRequired(): void {
     void this.NODE_ENV
     void this.PORT
@@ -227,6 +233,7 @@ class Env {
     void this.OLLAMA_TIMEOUT
     void this.OLLAMA_EMBED_MODEL
     void this.OLLAMA_CHAT_MODEL
+    void this.OLLAMA_OVERVIEW_MODEL
     void this.LOG_LEVEL
     void this.SERVICE_NAME
   }

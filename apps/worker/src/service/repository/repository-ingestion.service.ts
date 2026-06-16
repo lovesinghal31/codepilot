@@ -52,7 +52,7 @@ class RepositoryIngestionService {
         "Repository chunked successfully"
       )
 
-      const { chunkIds } = await this.repositoryStorageService.save(
+      await this.repositoryStorageService.save(
         data.repositoryId,
         parsedFiles,
         chunks
@@ -63,13 +63,9 @@ class RepositoryIngestionService {
         "Repository stored successfully"
       )
 
-      for (let i = 0; i < chunkIds.length; i += this.BATCH_SIZE) {
-        await this.queueModule.embeddingProducer.generateEmbeddings({
-          repositoryId: data.repositoryId,
-          chunkIds: chunkIds.slice(i, i + this.BATCH_SIZE),
-          batchNumber: Math.floor(i / this.BATCH_SIZE),
-        })
-      }
+      await this.queueModule.embeddingProducer.generateEmbeddings({
+        repositoryId: data.repositoryId,
+      })
 
       await this.markSuccess(
         data.ingestionId,
