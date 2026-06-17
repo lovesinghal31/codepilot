@@ -3,9 +3,19 @@ import { githubRepositoryProvider } from "./providers/github-repository.provider
 import { REPOSITORY_ERRORS } from "./repository.constants.js"
 import { ApiError } from "@repo/shared/types/ApiError"
 import { queueModule } from "@/queue/queue.module.js"
+import { Cache } from "@repo/shared/lib/cache"
+import { cacheKeys } from "@repo/shared/utils/cache-keys"
+import {
+  DbRepositoryWithIngestion,
+  LatestIngestionStatusResponse,
+  RepositoryHealthResponse,
+  RepositoryOverviewResponse,
+} from "@repo/shared/types/Repository"
 
 class RepositoryService {
   private readonly githubRepositoryProvider = githubRepositoryProvider
+  private readonly cache = Cache.getInstance()
+  private readonly cacheKeys = cacheKeys
 
   public async getGithubRepositories(userId: string) {
     return this.githubRepositoryProvider.getRepositories(userId)
@@ -129,7 +139,16 @@ class RepositoryService {
     }
   }
 
-  public async getRepositoryStatus(userId: string, repositoryId: string) {
+  public async getRepositoryStatus(
+    userId: string,
+    repositoryId: string
+  ): Promise<LatestIngestionStatusResponse> {
+    const cacheKey = this.cacheKeys.repositoryStatus(userId, repositoryId)
+    const cached = await this.cache.get<LatestIngestionStatusResponse>(cacheKey)
+    if (cached) {
+      return cached
+    }
+
     const repository = await prisma.repository.findFirst({
       where: {
         id: repositoryId,
@@ -148,7 +167,7 @@ class RepositoryService {
       throw new ApiError(404, REPOSITORY_ERRORS.REPOSITORY_NOT_FOUND)
     }
     const latestIngestion = repository.ingestion[0]
-    return {
+    const response: LatestIngestionStatusResponse = {
       repositoryId: repository.id,
       repositoryStatus: repository.status,
       ingestion: latestIngestion
@@ -164,6 +183,9 @@ class RepositoryService {
           }
         : null,
     }
+
+    await this.cache.set(cacheKey, response)
+    return response
   }
 
   public async getRepositories(userId: string) {
@@ -185,7 +207,16 @@ class RepositoryService {
     })
   }
 
-  public async getRepositoryById(userId: string, repositoryId: string) {
+  public async getRepositoryById(
+    userId: string,
+    repositoryId: string
+  ): Promise<DbRepositoryWithIngestion> {
+    const cacheKey = this.cacheKeys.repositoryWithIngestion(repositoryId)
+    const cached = await this.cache.get<DbRepositoryWithIngestion>(cacheKey)
+    if (cached) {
+      return cached
+    }
+
     const repository = await prisma.repository.findFirst({
       where: {
         id: repositoryId,
@@ -203,10 +234,20 @@ class RepositoryService {
     if (!repository) {
       throw new ApiError(404, REPOSITORY_ERRORS.REPOSITORY_NOT_FOUND)
     }
+
+    await this.cache.set(cacheKey, repository)
     return repository
   }
 
-  public async getRepositoryOverview(repositoryId: string) {
+  public async getRepositoryOverview(
+    repositoryId: string
+  ): Promise<RepositoryOverviewResponse> {
+    const cacheKey = this.cacheKeys.repositoryOverview(repositoryId)
+    const cached = await this.cache.get<RepositoryOverviewResponse>(cacheKey)
+    if (cached) {
+      return cached
+    }
+
     const overview = await prisma.repositoryOverview.findFirst({
       where: {
         repositoryId,
@@ -215,10 +256,20 @@ class RepositoryService {
     if (!overview) {
       throw new ApiError(404, REPOSITORY_ERRORS.REPOSITORY_OVERVIEW_NOT_FOUND)
     }
+
+    await this.cache.set(cacheKey, overview)
     return overview
   }
 
-  public async getRepositoryHealth(repositoryId: string) {
+  public async getRepositoryHealth(
+    repositoryId: string
+  ): Promise<RepositoryHealthResponse> {
+    const cacheKey = this.cacheKeys.repositoryHealth(repositoryId)
+    const cached = await this.cache.get<RepositoryHealthResponse>(cacheKey)
+    if (cached) {
+      return cached
+    }
+
     const health = await prisma.repositoryHealth.findFirst({
       where: {
         repositoryId,
@@ -227,6 +278,8 @@ class RepositoryService {
     if (!health) {
       throw new ApiError(404, REPOSITORY_ERRORS.REPOSITORY_HEALTH_NOT_FOUND)
     }
+
+    await this.cache.set(cacheKey, health)
     return health
   }
 }
