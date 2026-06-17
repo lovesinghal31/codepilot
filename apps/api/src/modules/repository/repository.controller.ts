@@ -13,6 +13,7 @@ import type {
   DbRepositoryWithIngestion,
   LatestIngestionStatusResponse,
   RepositoryOverviewResponse,
+  RepositoryHealthResponse,
 } from "@repo/shared/types/Repository"
 
 export class RepositoryController {
@@ -206,6 +207,33 @@ export class RepositoryController {
             true,
             "Fetched repository overview successfully",
             safeJson(overview)
+          )
+        )
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  public getRepositoryHealth = async (
+    request: Request<RepositoryParamsDto>,
+    response: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const userId = request.user?.id
+      if (!userId) {
+        throw new ApiError(401, "Unauthorized")
+      }
+      const { repositoryId } = repositoryParamsSchema.parse(request.params)
+      const health =
+        await this.repositoryService.getRepositoryHealth(repositoryId)
+      response
+        .status(200)
+        .json(
+          new ApiResponse<RepositoryHealthResponse>(
+            true,
+            "Fetched repository health successfully",
+            safeJson(health)
           )
         )
     } catch (error) {
