@@ -11,6 +11,7 @@ import {
   RepositoryHealthResponse,
   RepositoryOverviewResponse,
 } from "@repo/shared/types/Repository"
+import { safeJson } from "@repo/shared/utils/serialize"
 
 class RepositoryService {
   private readonly githubRepositoryProvider = githubRepositoryProvider
@@ -184,7 +185,11 @@ class RepositoryService {
         : null,
     }
 
-    await this.cache.set(cacheKey, response)
+    await this.cache.set<LatestIngestionStatusResponse>(
+      cacheKey,
+      safeJson(response),
+      60 * 15
+    )
     return response
   }
 
@@ -235,7 +240,11 @@ class RepositoryService {
       throw new ApiError(404, REPOSITORY_ERRORS.REPOSITORY_NOT_FOUND)
     }
 
-    await this.cache.set(cacheKey, repository)
+    await this.cache.set<DbRepositoryWithIngestion>(
+      cacheKey,
+      safeJson(repository),
+      60 * 15
+    )
     return repository
   }
 
@@ -257,7 +266,11 @@ class RepositoryService {
       throw new ApiError(404, REPOSITORY_ERRORS.REPOSITORY_OVERVIEW_NOT_FOUND)
     }
 
-    await this.cache.set(cacheKey, overview)
+    await this.cache.set<RepositoryOverviewResponse>(
+      cacheKey,
+      safeJson(overview),
+      60 * 15
+    )
     return overview
   }
 
@@ -279,7 +292,11 @@ class RepositoryService {
       throw new ApiError(404, REPOSITORY_ERRORS.REPOSITORY_HEALTH_NOT_FOUND)
     }
 
-    await this.cache.set(cacheKey, health)
+    await this.cache.set<RepositoryHealthResponse>(
+      cacheKey,
+      safeJson(health),
+      60 * 15
+    )
     return health
   }
 }
