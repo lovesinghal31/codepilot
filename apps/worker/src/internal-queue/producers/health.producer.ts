@@ -15,7 +15,7 @@ export class HealthProducer {
     })
   }
 
-  async generateHealthCheck(
+  async generateRepositoryHealth(
     payload: QueueJobDto<typeof HEALTH_JOB_NAMES.GENERATE_REPOSITORY_HEALTH>
   ) {
     return this.queue.add(
