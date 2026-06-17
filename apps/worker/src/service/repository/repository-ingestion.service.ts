@@ -6,6 +6,9 @@ import { repositoryParserService } from "./repository-parser.service.js"
 import { chunkingService } from "./chunking/chunking.service.js"
 import { repositoryStorageService } from "./storage/repository-storage.service.js"
 import { queueModule } from "@/internal-queue/queue.module.js"
+import { telemetryService } from "@repo/shared/telemetry/telemetry.service"
+import { TELEMETRY_OPERATIONS } from "@repo/shared/telemetry/telemetry.constants"
+import { Stopwatch } from "@repo/shared/telemetry/stopwatch"
 
 class RepositoryIngestionService {
   public static instance: RepositoryIngestionService
@@ -27,6 +30,7 @@ class RepositoryIngestionService {
 
   public async ingest(data: IngestRepositoryDto) {
     const startedAt = Date.now()
+    const timer = new Stopwatch()
     let repositoryPath: string | null = null
     logger.info({ repository: data }, "Starting repository ingestion")
     try {
@@ -76,9 +80,29 @@ class RepositoryIngestionService {
         },
         startedAt
       )
+      telemetryService.track({
+        operation: TELEMETRY_OPERATIONS.REPOSITORY_INGESTION,
+        repositoryId: data.repositoryId,
+        durationMs: timer.stop(),
+        success: true,
+        metadata: {
+          filesScanned: parsedFiles.length,
+          filesParsed: parsedFiles.length,
+          chunksCreated: chunks.length,
+        },
+      })
       logger.info({ repository: data }, "Repository ingestion completed")
     } catch (error) {
       await this.markFailed(data.ingestionId, error, startedAt)
+      telemetryService.track({
+        operation: TELEMETRY_OPERATIONS.REPOSITORY_INGESTION,
+        repositoryId: data.repositoryId,
+        durationMs: timer.stop(),
+        success: false,
+        metadata: {
+          error: error instanceof Error ? error.message : "Unknown error",
+        },
+      })
       logger.error({ repository: data, error }, "Repository ingestion failed")
       throw error
     } finally {

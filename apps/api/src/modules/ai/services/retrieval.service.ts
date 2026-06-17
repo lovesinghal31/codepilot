@@ -6,6 +6,9 @@ import type {
   RetrievalResult,
   RetrievedChunk,
 } from "../types/retrieval.types.js"
+import { telemetryService } from "@repo/shared/telemetry/telemetry.service"
+import { TELEMETRY_OPERATIONS } from "@repo/shared/telemetry/telemetry.constants"
+import { Stopwatch } from "@repo/shared/telemetry/stopwatch"
 
 export class RetrievalService {
   private readonly ollamaProvider = new OllamaProvider()
@@ -18,6 +21,7 @@ export class RetrievalService {
   private readonly MAX_QUERY_CHARS = 4096
 
   async retrieveContext(input: RetrieveContextInput): Promise<RetrievalResult> {
+    const timer = new Stopwatch()
     logger.info(
       {
         repositoryId: input.repositoryId,
@@ -48,6 +52,17 @@ export class RetrievalService {
     const context = this.buildContext(chunks)
 
     const confidence = this.calculateConfidence(chunks)
+
+    telemetryService.track({
+      operation: TELEMETRY_OPERATIONS.RETRIEVAL,
+      repositoryId: input.repositoryId,
+      durationMs: timer.stop(),
+      success: true,
+      metadata: {
+        chunksUsed: chunks.length,
+        confidence,
+      },
+    })
 
     logger.info(
       {

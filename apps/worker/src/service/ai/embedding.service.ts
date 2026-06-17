@@ -3,6 +3,9 @@ import { logger } from "@repo/shared/logger/index"
 import { OllamaProvider } from "./ollama.provider.js"
 import { GenerateEmbeddingsDto } from "@repo/shared/schemas/embedding"
 import { queueModule } from "@/internal-queue/queue.module.js"
+import { telemetryService } from "@repo/shared/telemetry/telemetry.service"
+import { TELEMETRY_OPERATIONS } from "@repo/shared/telemetry/telemetry.constants"
+import { Stopwatch } from "@repo/shared/telemetry/stopwatch"
 
 export class EmbeddingService {
   private readonly BATCH_SIZE = 25
@@ -10,6 +13,7 @@ export class EmbeddingService {
   constructor(private readonly ollamaProvider = new OllamaProvider()) {}
 
   async processChunks(data: GenerateEmbeddingsDto): Promise<void> {
+    const timer = new Stopwatch()
     logger.info(
       {
         repositoryId: data.repositoryId,
@@ -97,6 +101,18 @@ export class EmbeddingService {
     await queueModule.overviewProducer.generateRepositoryOverview({
       repositoryId: data.repositoryId,
     })
+
+    telemetryService.track({
+      operation: TELEMETRY_OPERATIONS.EMBEDDING_GENERATION,
+      repositoryId: data.repositoryId,
+      durationMs: timer.stop(),
+      success: true,
+      metadata: {
+        processed,
+        failed,
+      },
+    })
+
     logger.info(
       {
         repositoryId: data.repositoryId,

@@ -52,7 +52,10 @@ export class CryptoService {
       const hashedInput = this.hash(plainValue)
       return this.secureCompare(hashedInput, hashedValue)
     } catch (error) {
-      logger.error({ error, plainValue, hashedValue }, "Hash verification failed")
+      logger.error(
+        { error, plainValue, hashedValue },
+        "Hash verification failed"
+      )
       return false
     }
   }
@@ -137,3 +140,5 @@ export class CryptoService {
     }
   }
 }
+
+export const cryptoService = CryptoService.getInstance()

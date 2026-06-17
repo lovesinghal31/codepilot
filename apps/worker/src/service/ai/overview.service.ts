@@ -5,6 +5,9 @@ import { RetrievalService } from "./retrieval.service.js"
 import { overviewPromptService } from "./overview-prompt.service.js"
 import { GenerateRepositoryOverviewDto } from "@repo/shared/schemas/overview"
 import { env } from "@repo/shared/config/env"
+import { telemetryService } from "@repo/shared/telemetry/telemetry.service"
+import { TELEMETRY_OPERATIONS } from "@repo/shared/telemetry/telemetry.constants"
+import { Stopwatch } from "@repo/shared/telemetry/stopwatch"
 
 interface OverviewResult {
   summary: string
@@ -23,6 +26,7 @@ export class OverviewService {
   ) {}
 
   async generateOverview(data: GenerateRepositoryOverviewDto): Promise<void> {
+    const timer = new Stopwatch()
     logger.info(
       {
         repositoryId: data.repositoryId,
@@ -99,6 +103,17 @@ export class OverviewService {
         entryPoints: overview.entryPoints,
       },
     })
+
+    telemetryService.track({
+      operation: TELEMETRY_OPERATIONS.REPOSITORY_OVERVIEW,
+      repositoryId: data.repositoryId,
+      durationMs: timer.stop(),
+      success: true,
+      metadata: {
+        generated: true,
+      },
+    })
+
     logger.info(
       {
         repositoryId: data.repositoryId,
