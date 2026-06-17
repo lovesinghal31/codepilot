@@ -8,6 +8,7 @@ import type {
   DbRepositoryWithIngestion,
   LatestIngestionStatusResponse,
   RepositoryOverviewResponse,
+  RepositoryHealthResponse,
 } from "@repo/shared/types/Repository"
 
 export class RepoService {
@@ -23,6 +24,8 @@ export class RepoService {
       `/repository/${repositoryId}/ingest`,
     GET_REPOSITORY_OVERVIEW: (repositoryId: string) =>
       `/repository/${repositoryId}/overview`,
+    GET_REPOSITORY_HEALTH: (repositoryId: string) =>
+      `/repository/${repositoryId}/health`,
   } as const
 
   public static async discoverRepositories() {
@@ -130,6 +133,21 @@ export class RepoService {
         throw new Error("Failed to fetch repository overview")
       }
       return overview
+    } catch (error) {
+      throw new Error(getErrorMessage(error))
+    }
+  }
+
+  public static async getRepositoryHealth(repositoryId: string) {
+    try {
+      const response = await api.get<ApiResponse<RepositoryHealthResponse>>(
+        this.ENDPOINTS.GET_REPOSITORY_HEALTH(repositoryId)
+      )
+      const health = response.data.data
+      if (!health) {
+        throw new Error("Failed to fetch repository health")
+      }
+      return health
     } catch (error) {
       throw new Error(getErrorMessage(error))
     }
