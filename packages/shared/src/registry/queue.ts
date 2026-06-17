@@ -3,6 +3,7 @@ import { EMAIL_JOB_NAMES } from "../contracts/email.js"
 import { REPOSITORY_JOB_NAMES } from "../contracts/repository.js"
 import { EMBEDDING_JOB_NAMES } from "../contracts/embedding.js"
 import { OVERVIEW_JOB_NAMES } from "../contracts/overview.js"
+import { HEALTH_JOB_NAMES } from "../contracts/health.js"
 import {
   welcomeEmailSchema,
   loginAlertEmailSchema,
@@ -11,6 +12,7 @@ import {
 import { ingestRepositorySchema } from "../schemas/repository.js"
 import { generateEmbeddingsSchema } from "../schemas/embedding.js"
 import { generateRepositoryOverviewSchema } from "../schemas/overview.js"
+import { generateHealthSchema } from "../schemas/health.js"
 
 export const QUEUE_REGISTRY = {
   [EMAIL_JOB_NAMES.SEND_WELCOME_EMAIL]: welcomeEmailSchema,
@@ -20,6 +22,7 @@ export const QUEUE_REGISTRY = {
   [EMBEDDING_JOB_NAMES.GENERATE_EMBEDDINGS]: generateEmbeddingsSchema,
   [OVERVIEW_JOB_NAMES.GENERATE_REPOSITORY_OVERVIEW]:
     generateRepositoryOverviewSchema,
+  [HEALTH_JOB_NAMES.GENERATE_REPOSITORY_HEALTH]: generateHealthSchema,
 } as const
 
 export type QueueRegistry = typeof QUEUE_REGISTRY
