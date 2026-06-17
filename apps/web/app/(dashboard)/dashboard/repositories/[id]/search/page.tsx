@@ -8,6 +8,7 @@ import {
   RiFileCopyLine,
   RiCheckLine,
   RiLoader4Line,
+  RiMarkdownLine,
 } from "@remixicon/react"
 import {
   Card,
@@ -33,6 +34,7 @@ import { SearchService } from "@/hooks/services/search"
 import type { SemanticSearchResult } from "@repo/shared/types/semantic-search"
 import { useRepositoryStore } from "@/store/repository.store"
 import { HighlightedCode } from "../_components/highlighted-code"
+import { ChatMarkdown } from "../chat/_components/chat-markdown"
 import "../search-highlight.css"
 
 export default function RepositorySearchPage() {
@@ -161,6 +163,7 @@ export default function RepositorySearchPage() {
               <Accordion className="space-y-2">
                 {searchResults.map((result) => {
                   const scorePercent = Math.round(result.score * 100)
+                  const isMarkdown = result.type === "MARKDOWN_SECTION"
                   return (
                     <AccordionItem
                       key={result.chunkId}
@@ -178,7 +181,11 @@ export default function RepositorySearchPage() {
                         </div>
                         <div className="flex shrink-0 items-center gap-3">
                           <Badge variant="outline">
-                            <RiCodeLine className="size-3" />
+                            {isMarkdown ? (
+                              <RiMarkdownLine className="size-3" />
+                            ) : (
+                              <RiCodeLine className="size-3" />
+                            )}
                             {result.type}
                           </Badge>
                           <div className="flex items-center gap-1.5" title={`Relevance: ${scorePercent}%`}>
@@ -211,21 +218,27 @@ export default function RepositorySearchPage() {
                               Copy
                             </Button>
                           </div>
-                          <div className="relative">
-                            <div className="absolute left-0 top-0 bottom-0 flex w-10 flex-col border-r bg-muted/30 pt-3 text-right">
-                              {result.content.split("\n").map((_, lineIdx) => (
-                                <span
-                                  key={lineIdx}
-                                  className="px-2 text-[10px] leading-[19.5px] text-muted-foreground/60 select-none"
-                                >
-                                  {result.startLine + lineIdx}
-                                </span>
-                              ))}
+                          {isMarkdown ? (
+                            <div className="p-4">
+                              <ChatMarkdown content={result.content} />
                             </div>
-                            <pre className="overflow-x-auto p-3 pl-12 text-xs leading-relaxed">
-                              <HighlightedCode code={result.content} filePath={result.path} />
-                            </pre>
-                          </div>
+                          ) : (
+                            <div className="relative">
+                              <div className="absolute left-0 top-0 bottom-0 flex w-10 flex-col border-r bg-muted/30 pt-3 text-right">
+                                {result.content.split("\n").map((_, lineIdx) => (
+                                  <span
+                                    key={lineIdx}
+                                    className="px-2 text-[10px] leading-[19.5px] text-muted-foreground/60 select-none"
+                                  >
+                                    {result.startLine + lineIdx}
+                                  </span>
+                                ))}
+                              </div>
+                              <pre className="overflow-x-auto p-3 pl-12 text-xs leading-relaxed">
+                                <HighlightedCode code={result.content} filePath={result.path} />
+                              </pre>
+                            </div>
+                          )}
                         </div>
                       </AccordionContent>
                     </AccordionItem>
