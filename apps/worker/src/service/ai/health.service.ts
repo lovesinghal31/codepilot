@@ -9,6 +9,9 @@ import {
   type RepositoryHealthResult,
 } from "@repo/shared/schemas/health"
 import { env } from "@repo/shared/config/env"
+import { telemetryService } from "@repo/shared/telemetry/telemetry.service"
+import { TELEMETRY_OPERATIONS } from "@repo/shared/telemetry/telemetry.constants"
+import { Stopwatch } from "@repo/shared/telemetry/stopwatch"
 
 export class HealthService {
   private readonly MAX_HEALTH_CHARS = 7500
@@ -18,6 +21,7 @@ export class HealthService {
   ) {}
 
   async generateHealth(data: GenerateHealthDto) {
+    const timer = new Stopwatch()
     const overview = await prisma.repositoryOverview.findUniqueOrThrow({
       where: {
         repositoryId: data.repositoryId,
@@ -55,6 +59,18 @@ export class HealthService {
         strengths: healthResult.strengths,
         issues: healthResult.issues,
         recommendations: healthResult.recommendations,
+      },
+    })
+    telemetryService.track({
+      operation: TELEMETRY_OPERATIONS.REPOSITORY_HEALTH,
+      repositoryId: data.repositoryId,
+      durationMs: timer.stop(),
+      success: true,
+      metadata: {
+        score: healthResult.score,
+        strengthsCount: healthResult.strengths.length,
+        issuesCount: healthResult.issues.length,
+        recommendationsCount: healthResult.recommendations.length,
       },
     })
     logger.info(

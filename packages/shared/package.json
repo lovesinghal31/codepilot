@@ -51,6 +51,10 @@
     "./ai/*": {
       "types": "./dist/ai/*.d.ts",
       "import": "./dist/ai/*.js"
+    },
+    "./telemetry/*": {
+      "types": "./dist/telemetry/*.d.ts",
+      "import": "./dist/telemetry/*.js"
     }
   },
   "main": "./dist/index.js",
