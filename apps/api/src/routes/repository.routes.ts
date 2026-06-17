@@ -86,4 +86,15 @@ router.get(
   repositoryController.getRepositoryOverview
 )
 
+router.get(
+  "/:repositoryId/health",
+  rateLimiter.limit({
+    maxRequests: 20,
+    windowSizeInSeconds: 60,
+    endPointName: "/repository/:repositoryId/health",
+  }),
+  authMiddleware.authenticate,
+  repositoryController.getRepositoryHealth
+)
+
 export { router as repositoryRouter }

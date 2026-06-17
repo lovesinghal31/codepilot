@@ -3,6 +3,7 @@ import {
   Prisma,
   RepositoryStatus,
   type RepositoryOverview,
+  type RepositoryHealth,
 } from "@repo/db"
 
 const repositoryQuery = {
@@ -21,6 +22,7 @@ export type DbRepositoryWithIngestion = Prisma.RepositoryGetPayload<
 >
 
 export type RepositoryOverviewResponse = RepositoryOverview
+export type RepositoryHealthResponse = RepositoryHealth
 
 export interface LatestIngestionStatusResponse {
   repositoryId: string

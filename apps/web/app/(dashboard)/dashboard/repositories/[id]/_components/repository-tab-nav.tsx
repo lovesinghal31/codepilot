@@ -8,6 +8,7 @@ const TABS = [
   { label: "Overview", href: "" },
   { label: "Search", href: "/search" },
   { label: "Ingestion", href: "/ingestion" },
+  { label: "Health", href: "/health" },
 ] as const
 
 export function RepositoryTabNav() {
@@ -23,18 +24,15 @@ export function RepositoryTabNav() {
       {TABS.map((tab) => {
         const tabPath = `${basePath}${tab.href}`
         // Exact match for overview (base path), prefix match for sub-routes
-        const isActive = tab.href === ""
-          ? pathname === basePath
-          : pathname.startsWith(tabPath)
+        const isActive =
+          tab.href === "" ? pathname === basePath : pathname.startsWith(tabPath)
 
         return (
           <Link
             key={tab.label}
             href={tabPath}
             className={`relative px-4 py-2 text-sm font-medium transition-colors hover:text-foreground ${
-              isActive
-                ? "text-foreground"
-                : "text-muted-foreground"
+              isActive ? "text-foreground" : "text-muted-foreground"
             }`}
           >
             {tab.label}

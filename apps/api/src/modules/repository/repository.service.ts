@@ -217,6 +217,18 @@ class RepositoryService {
     }
     return overview
   }
+
+  public async getRepositoryHealth(repositoryId: string) {
+    const health = await prisma.repositoryHealth.findFirst({
+      where: {
+        repositoryId,
+      },
+    })
+    if (!health) {
+      throw new ApiError(404, REPOSITORY_ERRORS.REPOSITORY_HEALTH_NOT_FOUND)
+    }
+    return health
+  }
 }
 
 export const repositoryService = new RepositoryService()

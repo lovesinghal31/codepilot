@@ -8,10 +8,16 @@ export function useRepositoryActions() {
   const repositoryId = useRepositoryStore((s) => s.repositoryId)
   const setIsIngesting = useRepositoryStore((s) => s.setIsIngesting)
   const setIngestResult = useRepositoryStore((s) => s.setIngestResult)
-  const setIsLatestStatusLoading = useRepositoryStore((s) => s.setIsLatestStatusLoading)
-  const setLatestIngestionStatus = useRepositoryStore((s) => s.setLatestIngestionStatus)
+  const setIsLatestStatusLoading = useRepositoryStore(
+    (s) => s.setIsLatestStatusLoading
+  )
+  const setLatestIngestionStatus = useRepositoryStore(
+    (s) => s.setLatestIngestionStatus
+  )
   const setIsOverviewLoading = useRepositoryStore((s) => s.setIsOverviewLoading)
   const setOverview = useRepositoryStore((s) => s.setOverview)
+  const setIsHealthLoading = useRepositoryStore((s) => s.setIsHealthLoading)
+  const setHealth = useRepositoryStore((s) => s.setHealth)
 
   const handleIngestRepository = useCallback(async () => {
     if (!repositoryId) return
@@ -54,9 +60,24 @@ export function useRepositoryActions() {
     }
   }, [repositoryId, setIsOverviewLoading, setOverview])
 
+  const fetchHealth = useCallback(async () => {
+    if (!repositoryId) return
+    try {
+      setIsHealthLoading(true)
+      const data = await RepoService.getRepositoryHealth(repositoryId)
+      setHealth(data)
+      toast.success("Repository health fetched successfully")
+    } catch (error) {
+      toast.error(getErrorMessage(error))
+    } finally {
+      setIsHealthLoading(false)
+    }
+  }, [repositoryId, setIsHealthLoading, setHealth])
+
   return {
     handleIngestRepository,
     handleFetchLatestStatus,
     fetchOverview,
+    fetchHealth,
   }
 }

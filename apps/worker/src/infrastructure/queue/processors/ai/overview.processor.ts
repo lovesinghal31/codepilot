@@ -5,6 +5,7 @@ import {
 } from "@repo/shared/schemas/overview"
 import { logger } from "@repo/shared/logger/index"
 import { OverviewService } from "@/service/ai/overview.service.js"
+import { queueModule } from "@/internal-queue/queue.module.js"
 
 export class OverviewProcessor {
   constructor(private readonly overviewService = new OverviewService()) {}
@@ -19,6 +20,9 @@ export class OverviewProcessor {
         "Starting repository overview generation"
       )
       await this.overviewService.generateOverview({
+        repositoryId: validatedData.repositoryId,
+      })
+      await queueModule.healthProducer.generateRepositoryHealth({
         repositoryId: validatedData.repositoryId,
       })
     } catch (error) {

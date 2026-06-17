@@ -11,6 +11,7 @@ import {
   RiChat1Line,
   RiSparklingLine,
   RiMore2Line,
+  RiHeartLine,
 } from "@remixicon/react"
 import { Badge } from "@repo/ui/components/badge"
 import { Button } from "@repo/ui/components/button"
@@ -25,20 +26,23 @@ import { useRepositoryStore } from "@/store/repository.store"
 import { useRepositoryActions } from "@/hooks/use-repository-actions"
 import { RepoStatusBadge } from "./status-badge"
 
-
-
-
-
 export function RepositoryHeader() {
   const router = useRouter()
   const repository = useRepositoryStore((s) => s.repository)
   const repositoryId = useRepositoryStore((s) => s.repositoryId)
   const isIngesting = useRepositoryStore((s) => s.isIngesting)
-  const isLatestStatusLoading = useRepositoryStore((s) => s.isLatestStatusLoading)
+  const isLatestStatusLoading = useRepositoryStore(
+    (s) => s.isLatestStatusLoading
+  )
   const isOverviewLoading = useRepositoryStore((s) => s.isOverviewLoading)
+  const isHealthLoading = useRepositoryStore((s) => s.isHealthLoading)
 
-  const { handleIngestRepository, handleFetchLatestStatus, fetchOverview } =
-    useRepositoryActions()
+  const {
+    handleIngestRepository,
+    handleFetchLatestStatus,
+    fetchOverview,
+    fetchHealth,
+  } = useRepositoryActions()
 
   if (!repository || !repositoryId) return null
 
@@ -130,8 +134,18 @@ export function RepositoryHeader() {
               )}
               {isOverviewLoading ? "Fetching…" : "Fetch Overview"}
             </DropdownMenuItem>
+            <DropdownMenuItem onClick={fetchHealth} disabled={isHealthLoading}>
+              {isHealthLoading ? (
+                <RiLoader4Line className="size-3.5 animate-spin" />
+              ) : (
+                <RiHeartLine className="size-3.5" />
+              )}
+              {isHealthLoading ? "Fetching…" : "Fetch Health"}
+            </DropdownMenuItem>
             <DropdownMenuItem
-              onClick={() => window.open(repository.url, "_blank", "noreferrer")}
+              onClick={() =>
+                window.open(repository.url, "_blank", "noreferrer")
+              }
             >
               <RiArrowRightUpLine className="size-3.5" />
               View on GitHub
