@@ -2,7 +2,7 @@ import { api } from "@/lib/api/index"
 import type { ApiResponse } from "@repo/shared/types/ApiResponse"
 import { getErrorMessage } from "@/lib/error-handler"
 import type { GithubRepository } from "@repo/shared/schemas/github"
-import type { ConnectRepositoryDto } from "@repo/shared/schemas/dto/connect-repository.dto"
+import type { ConnectRepositoryDto } from "@repo/shared/schemas/dto/repository.validation"
 import type { ConnectRepositoryResponse } from "./repo.types"
 import type {
   DbRepositoryWithIngestion,

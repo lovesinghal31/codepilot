@@ -4,8 +4,8 @@ import { authMiddleware } from "@/middlewares/auth.js"
 import { TestController } from "@/modules/test/test.controller.js"
 import {
   ConnectRepositoryDto,
-  connectRepositoryDto,
-} from "@repo/shared/schemas/dto/connect-repository.dto"
+  connectRepositorySchema,
+} from "@repo/shared/schemas/dto/repository.validation"
 
 const router: ExpressRouter = Router()
 const testController = new TestController()
