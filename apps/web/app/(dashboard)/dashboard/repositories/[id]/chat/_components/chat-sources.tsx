@@ -7,7 +7,7 @@ import {
   RiArrowUpSLine,
   RiExternalLinkLine,
 } from "@remixicon/react"
-import type { RepositoryChatResponse } from "@/hooks/services/ai.types"
+import type { RepositoryChatResponse } from "@repo/shared/types/domain/ai/rag.types"
 import styles from "../chat.module.css"
 
 interface ChatSourcesProps {

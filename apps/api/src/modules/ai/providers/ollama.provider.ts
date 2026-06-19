@@ -2,7 +2,7 @@ import { AI_CONSTANTS } from "@repo/shared/ai/constants/ai.constant"
 import type {
   ChatMessage,
   GenerateOptions,
-} from "@repo/shared/ai/types/ai.types"
+} from "@repo/shared/types/domain/ai/llm.types"
 import type { IEmbeddingProvider } from "@repo/shared/ai/interfaces/embedding.interface"
 import type { ILLMProvider } from "@repo/shared/ai/interfaces/llm.interface"
 import {

@@ -5,7 +5,7 @@ import type {
   RetrieveContextInput,
   RetrievalResult,
   RetrievedChunk,
-} from "./types/retrieval.types.js"
+} from "@repo/shared/types/domain/ai/retrieval.types"
 import { telemetryService } from "@repo/shared/telemetry/telemetry.service"
 import { TELEMETRY_OPERATIONS } from "@repo/shared/telemetry/telemetry.constants"
 import { Stopwatch } from "@repo/shared/telemetry/stopwatch"

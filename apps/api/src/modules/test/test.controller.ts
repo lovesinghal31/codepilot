@@ -6,7 +6,7 @@ import { ApiError } from "@repo/shared/types/ApiError"
 import { githubRepositoryProvider } from "../repository/providers/github-repository.provider.js"
 import { GithubRepository } from "@repo/shared/schemas/github"
 import { aiModule } from "../ai/ai.module.js"
-import { RetrievalResult } from "../ai/types/retrieval.types.js"
+import type { RetrievalResult } from "@repo/shared/types/domain/ai/retrieval.types"
 
 export class TestController {
   async createRepositoryJob(

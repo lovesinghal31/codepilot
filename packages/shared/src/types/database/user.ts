@@ -1,3 +1,5 @@
-import type { User } from "@repo/db"
+import type { Prisma, User } from "@repo/db"
 
-export type IUser = User
+export type DbUser = User
+export type DbUserCreateInput = Prisma.UserCreateInput
+export type DbUserUpdateInput = Prisma.UserUpdateInput

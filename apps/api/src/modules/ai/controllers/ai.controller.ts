@@ -7,7 +7,7 @@ import {
 } from "../dto/ask-repository.dto.js"
 import { aiModule } from "../ai.module.js"
 import { ApiResponse } from "@repo/shared/types/ApiResponse"
-import { RepositoryChatResponse } from "../types/rag.types.js"
+import { RepositoryChatResponse } from "@repo/shared/types/domain/ai/rag.types"
 import { ApiError } from "@repo/shared/types/ApiError"
 
 export class AiController {

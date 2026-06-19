@@ -1,5 +1,5 @@
 import { logger } from "@repo/shared/logger/index"
-import type { RepositoryChatResponse } from "../types/rag.types.js"
+import type { RepositoryChatResponse } from "@repo/shared/types/domain/ai/rag.types"
 import { RetrievalService } from "./retrieval.service.js"
 import { PromptService } from "./prompt.service.js"
 import { ChatService } from "./chat.service.js"

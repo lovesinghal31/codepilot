@@ -1,4 +1,7 @@
-import type { ChatMessage, GenerateOptions } from "../types/ai.types.js"
+import type {
+  ChatMessage,
+  GenerateOptions,
+} from "../../types/domain/ai/llm.types.js"
 
 export interface ILLMProvider {
   generate(prompt: string, options?: GenerateOptions): Promise<string>

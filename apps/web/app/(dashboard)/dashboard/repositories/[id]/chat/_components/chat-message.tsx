@@ -1,10 +1,7 @@
 "use client"
 
-import {
-  RiRobot2Line,
-  RiUser3Line,
-} from "@remixicon/react"
-import type { RepositoryChatResponse } from "@/hooks/services/ai.types"
+import { RiRobot2Line, RiUser3Line } from "@remixicon/react"
+import type { RepositoryChatResponse } from "@repo/shared/types/domain/ai/rag.types"
 import { ChatMarkdown } from "./chat-markdown"
 import { ChatSources } from "./chat-sources"
 import styles from "../chat.module.css"
@@ -58,13 +55,16 @@ export function ChatMessage({
             </>
           )}
         </div>
-        {!isUser && message.response?.sources && message.response.sources.length > 0 && !isStreaming && (
-          <ChatSources
-            sources={message.response.sources}
-            repositoryUrl={repositoryUrl}
-            defaultBranch={defaultBranch}
-          />
-        )}
+        {!isUser &&
+          message.response?.sources &&
+          message.response.sources.length > 0 &&
+          !isStreaming && (
+            <ChatSources
+              sources={message.response.sources}
+              repositoryUrl={repositoryUrl}
+              defaultBranch={defaultBranch}
+            />
+          )}
       </div>
       {isUser && (
         <div className={styles.messageAvatar}>

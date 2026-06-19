@@ -1,7 +1,7 @@
 import { aiApi } from "@/lib/api/index"
 import type { ApiResponse } from "@repo/shared/types/ApiResponse"
 import { getErrorMessage } from "@/lib/error-handler"
-import type { RepositoryChatResponse } from "./ai.types"
+import type { RepositoryChatResponse } from "@repo/shared/types/domain/ai/rag.types"
 
 export class AiService {
   private static readonly ENDPOINTS = {
