@@ -3,13 +3,18 @@ import type { ApiResponse } from "@repo/shared/types/ApiResponse"
 import { getErrorMessage } from "@/lib/error-handler"
 import type { GithubRepository } from "@repo/shared/schemas/github"
 import type { ConnectRepositoryDto } from "@repo/shared/schemas/dto/repository.validation"
-import type { ConnectRepositoryResponse } from "./repo.types"
 import type {
   DbRepositoryWithIngestion,
   LatestIngestionStatusResponse,
   RepositoryOverviewResponse,
   RepositoryHealthResponse,
 } from "@repo/shared/types/domain/repository.types"
+
+interface ConnectRepositoryResponse {
+  repositoryId: string
+  connected: boolean
+  alreadyExists: boolean
+}
 
 export class RepoService {
   private static readonly ENDPOINTS = {
