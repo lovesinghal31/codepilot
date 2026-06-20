@@ -14,8 +14,12 @@ export class SemanticSearchController {
   private readonly semanticSearchService = semanticSearchService
 
   async search(
-    req: Request<SemanticSearchParamsDto, {}, SemanticSearchDto>,
-    res: Response,
+    req: Request<
+      SemanticSearchParamsDto,
+      ApiResponse<SemanticSearchResponse>,
+      SemanticSearchDto
+    >,
+    res: Response<ApiResponse<SemanticSearchResponse>>,
     next: NextFunction
   ): Promise<void> {
     try {

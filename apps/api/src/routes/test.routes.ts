@@ -1,11 +1,6 @@
-import { Router, type Router as ExpressRouter, type Request } from "express"
-import { validate } from "@/middlewares/validate.js"
+import { Router, type Router as ExpressRouter } from "express"
 import { authMiddleware } from "@/middlewares/auth.js"
 import { TestController } from "@/modules/test/test.controller.js"
-import {
-  ConnectRepositoryDto,
-  connectRepositorySchema,
-} from "@repo/shared/schemas/dto/repository.validation"
 
 const router: ExpressRouter = Router()
 const testController = new TestController()

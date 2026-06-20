@@ -8,13 +8,9 @@ import type {
   LatestIngestionStatusResponse,
   RepositoryOverviewResponse,
   RepositoryHealthResponse,
+  ConnectRepositoryResponse,
+  IngestRepositoryResponse,
 } from "@repo/shared/types/domain/repository/repository.types"
-
-interface ConnectRepositoryResponse {
-  repositoryId: string
-  connected: boolean
-  alreadyExists: boolean
-}
 
 export class RepoService {
   private static readonly ENDPOINTS = {
@@ -111,13 +107,9 @@ export class RepoService {
 
   public static async ingestRepository(repositoryId: string) {
     try {
-      const response = await api.post<
-        ApiResponse<{
-          repositoryId: string
-          ingestionId: string
-          status: string
-        }>
-      >(this.ENDPOINTS.INGEST_REPOSITORY(repositoryId))
+      const response = await api.post<ApiResponse<IngestRepositoryResponse>>(
+        this.ENDPOINTS.INGEST_REPOSITORY(repositoryId)
+      )
       const result = response.data.data
       if (!result) {
         throw new Error("Failed to start repository ingestion")

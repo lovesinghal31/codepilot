@@ -37,7 +37,7 @@ class ErrorMiddleware {
     err: unknown,
     req: Request,
     res: Response,
-    next: NextFunction
+    _next: NextFunction
   ): Response | void => {
     this.logError(err, req)
 

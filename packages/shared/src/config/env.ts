@@ -98,6 +98,12 @@ class Env {
     })
   }
 
+  get APP_VERSION(): string {
+    return this.getEnv("APP_VERSION", {
+      defaultValue: "1.0.0",
+    })
+  }
+
   get FRONTEND_URL(): string {
     return this.getUrl("FRONTEND_URL")
   }
@@ -228,6 +234,7 @@ class Env {
   public validateRequired(): void {
     void this.NODE_ENV
     void this.PORT
+    void this.APP_VERSION
     void this.DATABASE_URL
     void this.OLLAMA_URL
     void this.OLLAMA_TIMEOUT

@@ -38,3 +38,15 @@ export interface LatestIngestionStatusResponse {
     error: string | null
   } | null
 }
+
+export interface ConnectRepositoryResponse {
+  repositoryId: string
+  connected: boolean
+  alreadyExists: boolean
+}
+
+export interface IngestRepositoryResponse {
+  repositoryId: string
+  ingestionId: string
+  status: string
+}

@@ -15,6 +15,10 @@ import type {
   RepositoryOverviewResponse,
   RepositoryHealthResponse,
 } from "@repo/shared/types/domain/repository/repository.types"
+import type {
+  ConnectRepositoryResponse,
+  IngestRepositoryResponse,
+} from "@repo/shared/types/domain/repository/repository.types"
 
 export class RepositoryController {
   private readonly repositoryService = repositoryService
@@ -46,8 +50,12 @@ export class RepositoryController {
   }
 
   public connectRepository = async (
-    request: Request<{}, {}, ConnectRepositoryDto>,
-    response: Response,
+    request: Request<
+      Record<string, never>,
+      ApiResponse<ConnectRepositoryResponse>,
+      ConnectRepositoryDto
+    >,
+    response: Response<ApiResponse<ConnectRepositoryResponse>>,
     next: NextFunction
   ): Promise<void> => {
     try {
@@ -59,19 +67,17 @@ export class RepositoryController {
         userId,
         request.body.githubRepoId
       )
-      response.status(201).json(
-        new ApiResponse<{
-          repositoryId: string
-          connected: boolean
-          alreadyExists: boolean
-        }>(
-          true,
-          result.alreadyExists
-            ? "Repository already connected"
-            : "Repository connected successfully",
-          result
+      response
+        .status(201)
+        .json(
+          new ApiResponse<ConnectRepositoryResponse>(
+            true,
+            result.alreadyExists
+              ? "Repository already connected"
+              : "Repository connected successfully",
+            result
+          )
         )
-      )
     } catch (error) {
       next(error)
     }
@@ -79,7 +85,7 @@ export class RepositoryController {
 
   public ingestRepository = async (
     request: Request<RepositoryParamsDto>,
-    response: Response,
+    response: Response<ApiResponse<IngestRepositoryResponse>>,
     next: NextFunction
   ): Promise<void> => {
     try {
@@ -92,13 +98,15 @@ export class RepositoryController {
         userId,
         repositoryId
       )
-      response.status(202).json(
-        new ApiResponse<{
-          repositoryId: string
-          ingestionId: string
-          status: string
-        }>(true, "Repository ingestion started successfully", result)
-      )
+      response
+        .status(202)
+        .json(
+          new ApiResponse<IngestRepositoryResponse>(
+            true,
+            "Repository ingestion started successfully",
+            result
+          )
+        )
     } catch (error) {
       next(error)
     }
@@ -106,7 +114,7 @@ export class RepositoryController {
 
   public getRepositoryStatus = async (
     request: Request<RepositoryParamsDto>,
-    response: Response,
+    response: Response<ApiResponse<LatestIngestionStatusResponse>>,
     next: NextFunction
   ): Promise<void> => {
     try {
@@ -135,7 +143,7 @@ export class RepositoryController {
 
   public getRepositories = async (
     request: Request,
-    response: Response,
+    response: Response<ApiResponse<DbRepositoryWithIngestion[]>>,
     next: NextFunction
   ): Promise<void> => {
     try {
@@ -160,7 +168,7 @@ export class RepositoryController {
 
   public getRepositoryById = async (
     request: Request<RepositoryParamsDto>,
-    response: Response,
+    response: Response<ApiResponse<DbRepositoryWithIngestion>>,
     next: NextFunction
   ): Promise<void> => {
     try {
@@ -189,7 +197,7 @@ export class RepositoryController {
 
   public getRepositoryOverview = async (
     request: Request<RepositoryParamsDto>,
-    response: Response,
+    response: Response<ApiResponse<RepositoryOverviewResponse>>,
     next: NextFunction
   ): Promise<void> => {
     try {
@@ -216,7 +224,7 @@ export class RepositoryController {
 
   public getRepositoryHealth = async (
     request: Request<RepositoryParamsDto>,
-    response: Response,
+    response: Response<ApiResponse<RepositoryHealthResponse>>,
     next: NextFunction
   ): Promise<void> => {
     try {
