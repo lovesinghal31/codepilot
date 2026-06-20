@@ -16,7 +16,7 @@ import { Separator } from "@repo/ui/components/separator"
 import { cn } from "@repo/ui/lib/utils"
 
 import { ROUTES } from "@/constants/routes"
-import type { IUser } from "@repo/shared/types/domain/user.types"
+import type { IUser } from "@repo/shared/types/domain/auth/user.types"
 
 import { NAV_LINKS } from "./nav-links"
 import { ThemeToggle } from "./theme-toggle"

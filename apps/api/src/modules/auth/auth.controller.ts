@@ -6,7 +6,7 @@ import { CookieService } from "@/modules/auth/services/cookie.service.js"
 import { env } from "@repo/shared/config/env"
 import { AUTH_COOKIE_NAME } from "@/modules/auth/auth.constants.js"
 import { ApiResponse } from "@repo/shared/types/ApiResponse"
-import { IUser } from "@repo/shared/types/domain/user.types"
+import { IUser } from "@repo/shared/types/domain/auth/user.types"
 import { parseUserAgent } from "@repo/shared/utils/parse-user-agent"
 import { queueModule } from "@/queue/queue.module.js"
 

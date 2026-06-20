@@ -1,5 +1,5 @@
 import { create } from "zustand"
-import type { IUser } from "@repo/shared/types/domain/user.types"
+import type { IUser } from "@repo/shared/types/domain/auth/user.types"
 
 type AuthState = {
   user: IUser | null

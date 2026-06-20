@@ -7,7 +7,7 @@ import { CryptoService } from "@repo/shared/lib/crypto"
 import {
   CreateAccountInput,
   UpdateAccountTokensInput,
-} from "@repo/shared/types/domain/auth.types"
+} from "@repo/shared/types/domain/auth/auth.types"
 
 export class AuthRepository {
   private readonly cryptoService: CryptoService

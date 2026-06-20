@@ -7,7 +7,7 @@ import { SessionRepository } from "@/modules/auth/session/session.repository.js"
 import type {
   CreateSessionInput,
   SessionCache,
-} from "@repo/shared/types/domain/session.types"
+} from "@repo/shared/types/domain/auth/session.types"
 import { cacheKeys } from "@repo/shared/utils/cache-keys"
 
 const SESSION_TTL = 60 * 60 * 24 * 30 // 7 days
