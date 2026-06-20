@@ -1,4 +1,4 @@
-import { prisma, SessionStatus, type Session } from "@repo/db"
+import { prisma, SessionStatus } from "@repo/db"
 
 export class SessionRepository {
   public async create(data: {
@@ -7,7 +7,7 @@ export class SessionRepository {
     userAgent?: string
     ipAddress?: string
     expiresAt: Date
-  }): Promise<Session> {
+  }) {
     return prisma.session.create({
       data: {
         userId: data.userId,
@@ -30,7 +30,7 @@ export class SessionRepository {
     })
   }
 
-  public async revoke(sessionId: string, reason?: string): Promise<Session> {
+  public async revoke(sessionId: string, reason?: string) {
     return prisma.session.update({
       where: {
         id: sessionId,
@@ -43,7 +43,7 @@ export class SessionRepository {
     })
   }
 
-  public async touch(sessionId: string): Promise<void> {
+  public async touch(sessionId: string) {
     await prisma.session.update({
       where: {
         id: sessionId,
@@ -54,7 +54,7 @@ export class SessionRepository {
     })
   }
 
-  public async deleteExpiredSessions(): Promise<number> {
+  public async deleteExpiredSessions() {
     const result = await prisma.session.deleteMany({
       where: {
         OR: [

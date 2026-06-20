@@ -1,14 +1,5 @@
 import { OAuthProvider } from "@repo/db"
 
-export interface GithubOAuthUser {
-  providerAccountId: string
-  email: string | null
-  username: string
-  displayName: string | null
-  avatarUrl: string | null
-  accessToken: string
-}
-
 export interface CreateAccountInput {
   userId: string
   provider: OAuthProvider

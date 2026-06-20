@@ -3,16 +3,7 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-
-import {
-  RiMenuLine,
-  RiSearchLine,
-  RiDashboardLine,
-  RiSettings3Line,
-  RiBankCardLine,
-  RiLogoutBoxLine,
-  RiUserLine,
-} from "@remixicon/react"
+import { RiMenuLine } from "@remixicon/react"
 import {
   Sheet,
   SheetContent,
@@ -22,12 +13,10 @@ import {
 } from "@repo/ui/components/sheet"
 import { Button } from "@repo/ui/components/button"
 import { Separator } from "@repo/ui/components/separator"
-import { Avatar, AvatarFallback, AvatarImage } from "@repo/ui/components/avatar"
 import { cn } from "@repo/ui/lib/utils"
 
-import { UserService } from "@/hooks/services/user"
 import { ROUTES } from "@/constants/routes"
-import type { IUser } from "@repo/shared/types/User"
+import type { IUser } from "@repo/shared/types/domain/user.types"
 
 import { NAV_LINKS } from "./nav-links"
 import { ThemeToggle } from "./theme-toggle"

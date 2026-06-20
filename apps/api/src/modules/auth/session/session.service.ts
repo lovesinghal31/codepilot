@@ -1,13 +1,13 @@
 import { CryptoService } from "@repo/shared/lib/crypto"
-import { env } from "@repo/shared/config/env"
 import { Cache } from "@repo/shared/lib/cache"
-import { SessionStatus, type User } from "@repo/db"
+import { SessionStatus } from "@repo/db"
+import type { DbUser } from "@repo/shared/types/database/user"
 import { ApiError } from "@repo/shared/types/ApiError"
 import { SessionRepository } from "@/modules/auth/session/session.repository.js"
 import type {
   CreateSessionInput,
   SessionCache,
-} from "@/modules/auth/session/session.types.js"
+} from "@repo/shared/types/domain/session.types"
 import { cacheKeys } from "@repo/shared/utils/cache-keys"
 
 const SESSION_TTL = 60 * 60 * 24 * 30 // 7 days
@@ -49,7 +49,7 @@ export class SessionService {
     return { rawToken, sessionId: session.id, createdAt: session.createdAt }
   }
 
-  public async validateSession(token: string): Promise<User> {
+  public async validateSession(token: string): Promise<DbUser> {
     const tokenHash = this.cryptoService.hash(token)
     const cacheKey = this.getSessionKey(tokenHash)
     const cached = await this.cache.get<SessionCache>(cacheKey)

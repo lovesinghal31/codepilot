@@ -1,10 +1,13 @@
 import { prisma } from "@repo/db"
-import type { Account, OAuthProvider } from "@repo/db"
+import type {
+  DbAccount,
+  DbOAuthProvider,
+} from "@repo/shared/types/database/account"
 import { CryptoService } from "@repo/shared/lib/crypto"
 import {
   CreateAccountInput,
   UpdateAccountTokensInput,
-} from "@/modules/auth/auth.types.js"
+} from "@repo/shared/types/domain/auth.types"
 
 export class AuthRepository {
   private readonly cryptoService: CryptoService
@@ -14,7 +17,7 @@ export class AuthRepository {
   }
 
   public async findAccountByProvider(data: {
-    provider: OAuthProvider
+    provider: DbOAuthProvider
     providerAccountId: string
   }) {
     return prisma.account.findUnique({
@@ -30,7 +33,7 @@ export class AuthRepository {
     })
   }
 
-  public async findAccountByUserId(userId: string): Promise<Account[]> {
+  public async findAccountByUserId(userId: string): Promise<DbAccount[]> {
     return prisma.account.findMany({
       where: {
         userId,
@@ -43,7 +46,7 @@ export class AuthRepository {
     return this.cryptoService.encrypt(value)
   }
 
-  public async createAccount(data: CreateAccountInput): Promise<Account> {
+  public async createAccount(data: CreateAccountInput): Promise<DbAccount> {
     return prisma.account.create({
       data: {
         userId: data.userId,
@@ -59,7 +62,7 @@ export class AuthRepository {
   public async updateAccountTokens(
     accountId: string,
     data: UpdateAccountTokensInput
-  ): Promise<Account> {
+  ): Promise<DbAccount> {
     return prisma.account.update({
       where: {
         id: accountId,
@@ -72,7 +75,7 @@ export class AuthRepository {
     })
   }
 
-  public async unlinkProvider(accountId: string): Promise<Account> {
+  public async unlinkProvider(accountId: string): Promise<DbAccount> {
     return prisma.account.delete({
       where: {
         id: accountId,

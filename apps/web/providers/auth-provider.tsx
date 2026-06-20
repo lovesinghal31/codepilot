@@ -5,7 +5,7 @@ import { api } from "@/lib/api/index"
 import { useAuthStore } from "@/store/auth.store"
 import { ROUTES } from "@/constants/routes"
 import { ApiResponse } from "@repo/shared/types/ApiResponse"
-import { IUser } from "@repo/shared/types/User"
+import { IUser } from "@repo/shared/types/domain/user.types"
 import { useRouter } from "next/navigation"
 
 type Props = {
