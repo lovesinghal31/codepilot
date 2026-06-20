@@ -1,4 +1,4 @@
-import { z, ZodType } from "zod"
+import { ZodType } from "zod"
 import { Request, Response, NextFunction } from "express"
 
 export const validate =

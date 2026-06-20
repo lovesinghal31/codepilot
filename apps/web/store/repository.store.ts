@@ -4,7 +4,7 @@ import type {
   LatestIngestionStatusResponse,
   RepositoryOverviewResponse,
   RepositoryHealthResponse,
-} from "@repo/shared/types/Repository"
+} from "@repo/shared/types/domain/repository/repository.types"
 
 type RepositoryState = {
   // Core data

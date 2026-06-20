@@ -7,13 +7,17 @@ import {
 } from "../dto/ask-repository.dto.js"
 import { aiModule } from "../ai.module.js"
 import { ApiResponse } from "@repo/shared/types/ApiResponse"
-import { RepositoryChatResponse } from "../types/rag.types.js"
+import { RepositoryChatResponse } from "@repo/shared/types/domain/ai/rag.types"
 import { ApiError } from "@repo/shared/types/ApiError"
 
 export class AiController {
   async askRepository(
-    req: Request<AskRepositoryParams, {}, AskRepositoryDto>,
-    res: Response,
+    req: Request<
+      AskRepositoryParams,
+      ApiResponse<RepositoryChatResponse>,
+      AskRepositoryDto
+    >,
+    res: Response<ApiResponse<RepositoryChatResponse>>,
     next: NextFunction
   ): Promise<void> {
     try {
@@ -53,7 +57,7 @@ export class AiController {
    */
 
   async streamRepositoryChat(
-    req: Request<AskRepositoryParams, {}, AskRepositoryDto>,
+    req: Request<AskRepositoryParams, never, AskRepositoryDto>,
     res: Response,
     next: NextFunction
   ): Promise<void> {
@@ -159,7 +163,8 @@ export class AiController {
        * SSE - safe errors
        */
       if (!res.headersSent) {
-        return next(error)
+        next(error)
+        return
       }
       res.write(`event: error\n`)
       res.write(`data: ${JSON.stringify({ message: "streaming failed" })}\n\n`)

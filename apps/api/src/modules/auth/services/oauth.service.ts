@@ -1,4 +1,5 @@
-import { OAuthProvider, User } from "@repo/db"
+import type { DbUser } from "@repo/shared/types/database/user"
+import { OAuthProvider } from "@repo/db"
 import { logger } from "@repo/shared/logger/index"
 import { GithubProvider } from "@/modules/auth/providers/github.provider.js"
 import { UserRepository } from "@/modules/user/user.repository.js"
@@ -29,7 +30,7 @@ export class OAuthService {
   public async handleGithubCallback(
     code: string,
     state: string
-  ): Promise<User> {
+  ): Promise<DbUser> {
     try {
       await this.oauthStateService.validateState(state)
       const accessToken = await this.githubProvider.exchangeCodeForToken(code)
@@ -56,7 +57,7 @@ export class OAuthService {
     displayName: string | null
     avatarUrl: string | null
     accessToken: string
-  }): Promise<User> {
+  }): Promise<DbUser> {
     const existingAccount = await this.authRepository.findAccountByProvider({
       provider: OAuthProvider.GITHUB,
       providerAccountId: data.providerAccountId,
@@ -70,7 +71,7 @@ export class OAuthService {
       return existingAccount.user
     }
     // Existing user by email, link Github account
-    let existingUser: User | null = null
+    let existingUser: DbUser | null = null
     if (data.email) {
       existingUser = await this.userRepository.findByEmail(data.email)
     }

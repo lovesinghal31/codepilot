@@ -5,7 +5,7 @@ import { api } from "@/lib/api/index"
 import { useAuthStore } from "@/store/auth.store"
 import { ROUTES } from "@/constants/routes"
 import { ApiResponse } from "@repo/shared/types/ApiResponse"
-import { IUser } from "@repo/shared/types/User"
+import { IUser } from "@repo/shared/types/domain/auth/user.types"
 import { useRouter } from "next/navigation"
 
 type Props = {
@@ -14,16 +14,16 @@ type Props = {
 
 export function AuthProvider({ children }: Props) {
   const router = useRouter()
-  const initialzed = useRef(false)
+  const initialized = useRef(false)
   const setUser = useAuthStore((state) => state.setUser)
   const setLoading = useAuthStore((state) => state.setLoading)
 
   useEffect(() => {
-    if (initialzed.current) {
+    if (initialized.current) {
       return
     }
 
-    initialzed.current = true
+    initialized.current = true
 
     const bootstrap = async () => {
       setLoading(true)
@@ -41,6 +41,7 @@ export function AuthProvider({ children }: Props) {
         }
         setUser(response.data.data)
       } catch (error) {
+        console.error("Error fetching user data:", error)
         setUser(null)
         router.push(ROUTES.LOGIN)
       } finally {
@@ -48,6 +49,6 @@ export function AuthProvider({ children }: Props) {
       }
     }
     void bootstrap()
-  }, [setUser, setLoading])
+  }, [router, setUser, setLoading])
   return children
 }

@@ -1,4 +1,3 @@
-import { AI_CONSTANTS } from "@repo/shared/ai/constants/ai.constant"
 import {
   ollamaEmbeddingSchema,
   OllamaGenerateResponse,

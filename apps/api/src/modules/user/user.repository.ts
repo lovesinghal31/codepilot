@@ -1,14 +1,17 @@
 import { prisma } from "@repo/db"
-import type { Prisma, User } from "@repo/db"
+import type {
+  DbUserCreateInput,
+  DbUserUpdateInput,
+} from "@repo/shared/types/database/user"
 
 export class UserRepository {
-  public async findById(id: string): Promise<User | null> {
+  public async findById(id: string) {
     return prisma.user.findUnique({
       where: { id },
     })
   }
 
-  public async findByEmail(email: string): Promise<User | null> {
+  public async findByEmail(email: string) {
     return prisma.user.findUnique({
       where: {
         email: email.toLowerCase(),
@@ -16,7 +19,7 @@ export class UserRepository {
     })
   }
 
-  public async findByUsername(username: string): Promise<User | null> {
+  public async findByUsername(username: string) {
     return prisma.user.findUnique({
       where: {
         username: username.toLowerCase(),
@@ -24,7 +27,7 @@ export class UserRepository {
     })
   }
 
-  public async create(data: Prisma.UserCreateInput): Promise<User> {
+  public async create(data: DbUserCreateInput) {
     return prisma.user.create({
       data: {
         ...data,
@@ -34,14 +37,14 @@ export class UserRepository {
     })
   }
 
-  public async update(id: string, data: Prisma.UserUpdateInput): Promise<User> {
+  public async update(id: string, data: DbUserUpdateInput) {
     return prisma.user.update({
       where: { id },
       data,
     })
   }
 
-  public async deactivate(id: string): Promise<User> {
+  public async deactivate(id: string) {
     return prisma.user.update({
       where: { id },
       data: {
@@ -50,7 +53,7 @@ export class UserRepository {
     })
   }
 
-  public async existsByEmail(email: string): Promise<boolean> {
+  public async existsByEmail(email: string) {
     const user = await prisma.user.findUnique({
       where: {
         email: email.toLowerCase(),
@@ -63,7 +66,7 @@ export class UserRepository {
     return Boolean(user)
   }
 
-  public async existsByUsername(username: string): Promise<boolean> {
+  public async existsByUsername(username: string) {
     const user = await prisma.user.findUnique({
       where: {
         username: username.toLowerCase(),

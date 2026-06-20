@@ -8,14 +8,18 @@ import { logger } from "@repo/shared/logger/index"
 import { semanticSearchService } from "../search/sematic-search.service.js"
 import { ApiError } from "@repo/shared/types/ApiError"
 import { ApiResponse } from "@repo/shared/types/ApiResponse"
-import { SemanticSearchResponse } from "@repo/shared/types/semantic-search"
+import { SemanticSearchResponse } from "@repo/shared/types/domain/ai/semantic-search"
 
 export class SemanticSearchController {
   private readonly semanticSearchService = semanticSearchService
 
   async search(
-    req: Request<SemanticSearchParamsDto, {}, SemanticSearchDto>,
-    res: Response,
+    req: Request<
+      SemanticSearchParamsDto,
+      ApiResponse<SemanticSearchResponse>,
+      SemanticSearchDto
+    >,
+    res: Response<ApiResponse<SemanticSearchResponse>>,
     next: NextFunction
   ): Promise<void> {
     try {

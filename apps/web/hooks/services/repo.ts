@@ -2,14 +2,15 @@ import { api } from "@/lib/api/index"
 import type { ApiResponse } from "@repo/shared/types/ApiResponse"
 import { getErrorMessage } from "@/lib/error-handler"
 import type { GithubRepository } from "@repo/shared/schemas/github"
-import type { ConnectRepositoryDto } from "@repo/shared/schemas/dto/connect-repository.dto"
-import type { ConnectRepositoryResponse } from "./repo.types"
+import type { ConnectRepositoryDto } from "@repo/shared/schemas/dto/repository.validation"
 import type {
   DbRepositoryWithIngestion,
   LatestIngestionStatusResponse,
   RepositoryOverviewResponse,
   RepositoryHealthResponse,
-} from "@repo/shared/types/Repository"
+  ConnectRepositoryResponse,
+  IngestRepositoryResponse,
+} from "@repo/shared/types/domain/repository/repository.types"
 
 export class RepoService {
   private static readonly ENDPOINTS = {
@@ -106,13 +107,9 @@ export class RepoService {
 
   public static async ingestRepository(repositoryId: string) {
     try {
-      const response = await api.post<
-        ApiResponse<{
-          repositoryId: string
-          ingestionId: string
-          status: string
-        }>
-      >(this.ENDPOINTS.INGEST_REPOSITORY(repositoryId))
+      const response = await api.post<ApiResponse<IngestRepositoryResponse>>(
+        this.ENDPOINTS.INGEST_REPOSITORY(repositoryId)
+      )
       const result = response.data.data
       if (!result) {
         throw new Error("Failed to start repository ingestion")

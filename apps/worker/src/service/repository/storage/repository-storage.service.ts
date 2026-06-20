@@ -1,7 +1,7 @@
 import { prisma, Prisma } from "@repo/db"
 import { logger } from "@repo/shared/logger/index"
-import type { ParsedFile } from "../types/repository.types.js"
-import type { ParsedChunk } from "../types/chunk.types.js"
+import type { ParsedFile } from "@repo/shared/types/domain/repository/file.types"
+import type { ParsedChunk } from "@repo/shared/types/domain/repository/chunk.types"
 
 class RepositoryStorageService {
   async save(

@@ -13,7 +13,7 @@ import {
   RiCheckLine,
   RiCloseLine,
 } from "@remixicon/react"
-import type { DbRepositoryWithIngestion } from "@repo/shared/types/Repository"
+import type { DbRepositoryWithIngestion } from "@repo/shared/types/domain/repository/repository.types"
 import {
   Card,
   CardContent,
@@ -45,15 +45,6 @@ const STATUS_CONFIG = {
     variant: "destructive" as const,
   },
 } as const
-
-function formatDate(date: string | Date | null | undefined) {
-  if (!date) return "—"
-  return new Date(date).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  })
-}
 
 export default function ConnectedRepositoriesPage() {
   const router = useRouter()

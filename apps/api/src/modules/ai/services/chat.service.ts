@@ -31,6 +31,10 @@ export class ChatService {
       logger.error("Cannot generate response for empty prompt")
       throw new ApiError(400, "Prompt cannot be empty")
     }
+    logger.info(
+      { prompt: cleanPrompt.slice(0, 50) },
+      "Generating streaming response for prompt"
+    )
     yield* this.provider.generateStream(cleanPrompt, {
       temperature: 0.1,
       maxTokens: 1000,

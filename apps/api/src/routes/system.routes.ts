@@ -2,6 +2,7 @@ import { Router, type Router as ExpressRouter } from "express"
 import { prisma } from "@repo/db"
 import { redis } from "@repo/shared/config/redis"
 import { env } from "@repo/shared/config/env"
+import { logger } from "@repo/shared/logger/index"
 
 const router: ExpressRouter = Router()
 
@@ -36,6 +37,7 @@ router.get("/ready", async (_req, res) => {
       timestamp: new Date().toISOString(),
     })
   } catch (error) {
+    logger.error({ error }, "Readiness check failed")
     return res.status(503).json({
       success: false,
       status: "not_ready",
@@ -47,7 +49,7 @@ router.get("/ready", async (_req, res) => {
 router.get("/version", async (_req, res) => {
   return res.status(200).json({
     name: "codepilot-api",
-    version: process.env.npm_package_version || "unknown",
+    version: env.APP_VERSION,
     node: process.version,
     environment: env.NODE_ENV,
     timestamp: new Date().toISOString(),

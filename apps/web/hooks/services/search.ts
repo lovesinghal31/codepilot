@@ -1,7 +1,7 @@
 import { aiApi } from "@/lib/api/index"
 import type { ApiResponse } from "@repo/shared/types/ApiResponse"
 import { getErrorMessage } from "@/lib/error-handler"
-import { SemanticSearchResponse } from "@repo/shared/types/semantic-search"
+import { SemanticSearchResponse } from "@repo/shared/types/domain/ai/semantic-search"
 
 export class SearchService {
   private static readonly ENDPOINTS = {

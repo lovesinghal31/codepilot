@@ -1,10 +1,10 @@
-import type { User } from "@repo/db"
+import type { DbUser } from "@repo/shared/types/database/user"
 import type { Logger } from "pino"
 
 declare global {
   namespace Express {
     interface Request {
-      user?: User
+      user?: DbUser
       log: Logger
       id: string
     }
