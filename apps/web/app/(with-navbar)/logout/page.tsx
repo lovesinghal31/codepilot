@@ -63,7 +63,7 @@ export default function LogoutPage() {
               </h1>
 
               <p className="max-w-lg text-lg leading-8 text-muted-foreground">
-                You're about to sign out of your workspace. You can log back in
+                You&apos;re about to sign out of your workspace. You can log back in
                 at any time using GitHub.
               </p>
             </div>
@@ -136,7 +136,7 @@ export default function LogoutPage() {
                 </CardTitle>
 
                 <CardDescription>
-                  Sign back in instantly whenever you're ready to continue
+                  Sign back in instantly whenever you&apos;re ready to continue
                   building.
                 </CardDescription>
               </div>

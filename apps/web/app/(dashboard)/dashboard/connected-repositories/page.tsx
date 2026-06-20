@@ -46,15 +46,6 @@ const STATUS_CONFIG = {
   },
 } as const
 
-function formatDate(date: string | Date | null | undefined) {
-  if (!date) return "—"
-  return new Date(date).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  })
-}
-
 export default function ConnectedRepositoriesPage() {
   const router = useRouter()
   const [isLoading, setIsLoading] = useState(true)

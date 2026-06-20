@@ -1,21 +1,21 @@
 "use client"
 
-import { useEffect, useState } from "react"
 import { useTheme } from "next-themes"
 
 import { RiMoonLine, RiSunLine } from "@remixicon/react"
 import { Button } from "@repo/ui/components/button"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@repo/ui/components/tooltip"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@repo/ui/components/tooltip"
+import { useHydrated } from "@/hooks/use-hydrated"
 
 export function ThemeToggle() {
+  const hydrated = useHydrated()
   const { resolvedTheme, setTheme } = useTheme()
-  const [mounted, setMounted] = useState(false)
 
-  useEffect(() => {
-    setMounted(true)
-  }, [])
-
-  if (!mounted) {
+  if (!hydrated) {
     return (
       <Button
         variant="ghost"
@@ -42,8 +42,8 @@ export function ThemeToggle() {
           />
         }
       >
-        <RiSunLine className="size-4 rotate-0 scale-100 transition-transform duration-300 dark:-rotate-90 dark:scale-0" />
-        <RiMoonLine className="absolute size-4 rotate-90 scale-0 transition-transform duration-300 dark:rotate-0 dark:scale-100" />
+        <RiSunLine className="size-4 scale-100 rotate-0 transition-transform duration-300 dark:scale-0 dark:-rotate-90" />
+        <RiMoonLine className="absolute size-4 scale-0 rotate-90 transition-transform duration-300 dark:scale-100 dark:rotate-0" />
         <span className="sr-only">Toggle theme</span>
       </TooltipTrigger>
       <TooltipContent side="bottom">

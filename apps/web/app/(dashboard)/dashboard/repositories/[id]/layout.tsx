@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect } from "react"
+import { useEffect } from "react"
 import { useParams } from "next/navigation"
 import { RepoService } from "@/hooks/services/repo"
 import { useRepositoryStore } from "@/store/repository.store"
@@ -62,7 +62,14 @@ export default function RepositoryLayout({
       isMounted = false
       reset()
     }
-  }, [repositoryId, setRepositoryId, setRepository, setIsLoading, setError, reset])
+  }, [
+    repositoryId,
+    setRepositoryId,
+    setRepository,
+    setIsLoading,
+    setError,
+    reset,
+  ])
 
   // ── Loading / Error states ──────────────────────────────────────────────────
   if (isLoading) {

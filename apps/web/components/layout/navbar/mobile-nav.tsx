@@ -1,8 +1,8 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import Link from "next/link"
-import { usePathname, useRouter } from "next/navigation"
+import { usePathname } from "next/navigation"
 import { RiMenuLine } from "@remixicon/react"
 import {
   Sheet,
@@ -14,31 +14,12 @@ import {
 import { Button } from "@repo/ui/components/button"
 import { Separator } from "@repo/ui/components/separator"
 import { cn } from "@repo/ui/lib/utils"
-
-import { ROUTES } from "@/constants/routes"
-import type { IUser } from "@repo/shared/types/domain/auth/user.types"
-
 import { NAV_LINKS } from "./nav-links"
 import { ThemeToggle } from "./theme-toggle"
 
-type MobileNavProps = {
-  user: IUser | null
-  isAuthenticated: boolean
-}
-
-export function MobileNav({ user, isAuthenticated }: MobileNavProps) {
+export function MobileNav() {
   const [open, setOpen] = useState(false)
   const pathname = usePathname()
-  const router = useRouter()
-
-  // Auto-close sheet on navigation
-  useEffect(() => {
-    setOpen(false)
-  }, [pathname])
-
-  function handleLogout() {
-    router.push(ROUTES.LOGOUT)
-  }
 
   return (
     <div className="lg:hidden">

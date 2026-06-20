@@ -41,8 +41,6 @@ export default function RepositorySearchPage() {
   const repository = useRepositoryStore((s) => s.repository)
   const repositoryId = useRepositoryStore((s) => s.repositoryId)
 
-  if (!repository || !repositoryId) return null
-
   const [searchQuery, setSearchQuery] = useState("")
   const [isSearching, setIsSearching] = useState(false)
   const [searchResults, setSearchResults] = useState<SemanticSearchResult[]>([])
@@ -50,6 +48,7 @@ export default function RepositorySearchPage() {
   const searchResultsRef = useRef<HTMLDivElement>(null)
 
   const handleSemanticSearch = async (e?: React.FormEvent) => {
+    if (!repositoryId) return
     e?.preventDefault()
     const trimmed = searchQuery.trim()
     if (!trimmed) return
@@ -62,7 +61,10 @@ export default function RepositorySearchPage() {
         toast.info("No results found for your query")
       }
       setTimeout(() => {
-        searchResultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+        searchResultsRef.current?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        })
       }, 100)
     } catch (error) {
       toast.error(getErrorMessage(error))
@@ -81,6 +83,8 @@ export default function RepositorySearchPage() {
     }
   }, [])
 
+  if (!repository || !repositoryId) return null
+
   return (
     <div ref={searchResultsRef}>
       <Card>
@@ -94,9 +98,12 @@ export default function RepositorySearchPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <form onSubmit={handleSemanticSearch} className="flex items-center gap-2">
+          <form
+            onSubmit={handleSemanticSearch}
+            className="flex items-center gap-2"
+          >
             <div className="relative flex-1">
-              <RiSearchLine className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+              <RiSearchLine className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
               <Input
                 placeholder="e.g. How does authentication work?"
                 value={searchQuery}
@@ -108,7 +115,11 @@ export default function RepositorySearchPage() {
             <Button
               type="submit"
               size="sm"
-              disabled={isSearching || !searchQuery.trim() || repository.status !== "READY"}
+              disabled={
+                isSearching ||
+                !searchQuery.trim() ||
+                repository.status !== "READY"
+              }
             >
               {isSearching ? (
                 <RiLoader4Line className="size-3.5 animate-spin" />
@@ -121,7 +132,12 @@ export default function RepositorySearchPage() {
 
           {repository.status !== "READY" && (
             <p className="text-xs text-muted-foreground">
-              Repository must be in <Badge variant="default" className="mx-1"><RiCheckLine className="size-3" />Ready</Badge> status to use semantic search.
+              Repository must be in{" "}
+              <Badge variant="default" className="mx-1">
+                <RiCheckLine className="size-3" />
+                Ready
+              </Badge>{" "}
+              status to use semantic search.
             </p>
           )}
 
@@ -129,10 +145,7 @@ export default function RepositorySearchPage() {
           {isSearching && (
             <div className="space-y-3">
               {Array.from({ length: 4 }).map((_, i) => (
-                <div
-                  key={i}
-                  className="space-y-3 border p-4"
-                >
+                <div key={i} className="space-y-3 border p-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <Skeleton className="h-4 w-4" />
@@ -158,7 +171,8 @@ export default function RepositorySearchPage() {
           {!isSearching && hasSearched && searchResults.length > 0 && (
             <div className="space-y-2">
               <p className="text-xs text-muted-foreground">
-                Found {searchResults.length} result{searchResults.length !== 1 ? "s" : ""}
+                Found {searchResults.length} result
+                {searchResults.length !== 1 ? "s" : ""}
               </p>
               <Accordion className="space-y-2">
                 {searchResults.map((result) => {
@@ -167,12 +181,15 @@ export default function RepositorySearchPage() {
                   return (
                     <AccordionItem
                       key={result.chunkId}
-                      className="border not-last:border-b transition-colors hover:border-foreground/20"
+                      className="border transition-colors not-last:border-b hover:border-foreground/20"
                     >
                       <AccordionTrigger className="gap-4 overflow-hidden px-4 py-3 hover:no-underline">
                         <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
                           <RiFileTextLine className="size-4 shrink-0 text-muted-foreground" />
-                          <span className="truncate text-sm font-medium" title={result.path}>
+                          <span
+                            className="truncate text-sm font-medium"
+                            title={result.path}
+                          >
                             {result.path}
                           </span>
                           <span className="shrink-0 text-xs text-muted-foreground">
@@ -188,14 +205,17 @@ export default function RepositorySearchPage() {
                             )}
                             {result.type}
                           </Badge>
-                          <div className="flex items-center gap-1.5" title={`Relevance: ${scorePercent}%`}>
+                          <div
+                            className="flex items-center gap-1.5"
+                            title={`Relevance: ${scorePercent}%`}
+                          >
                             <div className="h-1.5 w-16 overflow-hidden rounded-full bg-muted">
                               <div
                                 className="h-full rounded-full bg-primary transition-all"
                                 style={{ width: `${scorePercent}%` }}
                               />
                             </div>
-                            <span className="w-8 text-right text-xs tabular-nums text-muted-foreground">
+                            <span className="w-8 text-right text-xs text-muted-foreground tabular-nums">
                               {scorePercent}%
                             </span>
                           </div>
@@ -224,18 +244,23 @@ export default function RepositorySearchPage() {
                             </div>
                           ) : (
                             <div className="relative">
-                              <div className="absolute left-0 top-0 bottom-0 flex w-10 flex-col border-r bg-muted/30 pt-3 text-right">
-                                {result.content.split("\n").map((_, lineIdx) => (
-                                  <span
-                                    key={lineIdx}
-                                    className="px-2 text-[10px] leading-[19.5px] text-muted-foreground/60 select-none"
-                                  >
-                                    {result.startLine + lineIdx}
-                                  </span>
-                                ))}
+                              <div className="absolute top-0 bottom-0 left-0 flex w-10 flex-col border-r bg-muted/30 pt-3 text-right">
+                                {result.content
+                                  .split("\n")
+                                  .map((_, lineIdx) => (
+                                    <span
+                                      key={lineIdx}
+                                      className="px-2 text-[10px] leading-[19.5px] text-muted-foreground/60 select-none"
+                                    >
+                                      {result.startLine + lineIdx}
+                                    </span>
+                                  ))}
                               </div>
                               <pre className="overflow-x-auto p-3 pl-12 text-xs leading-relaxed">
-                                <HighlightedCode code={result.content} filePath={result.path} />
+                                <HighlightedCode
+                                  code={result.content}
+                                  filePath={result.path}
+                                />
                               </pre>
                             </div>
                           )}
@@ -256,7 +281,8 @@ export default function RepositorySearchPage() {
               </div>
               <p className="mt-3 text-sm font-medium">No results found</p>
               <p className="mt-1 max-w-xs text-xs text-muted-foreground">
-                Try rephrasing your query or using different keywords to find relevant code.
+                Try rephrasing your query or using different keywords to find
+                relevant code.
               </p>
             </div>
           )}
