@@ -11,7 +11,7 @@ import {
 } from "@remixicon/react"
 import { Button } from "@repo/ui/components/button"
 import { Badge } from "@repo/ui/components/badge"
-import type { DbRepositoryWithIngestion } from "@repo/shared/types/domain/repository.types"
+import type { DbRepositoryWithIngestion } from "@repo/shared/types/domain/repository/repository.types"
 import { useRouter } from "next/navigation"
 import styles from "../chat.module.css"
 

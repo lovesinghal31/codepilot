@@ -13,7 +13,7 @@ import {
   RiCheckLine,
   RiCloseLine,
 } from "@remixicon/react"
-import type { DbRepositoryWithIngestion } from "@repo/shared/types/domain/repository.types"
+import type { DbRepositoryWithIngestion } from "@repo/shared/types/domain/repository/repository.types"
 import {
   Card,
   CardContent,

@@ -5,7 +5,7 @@ import type {
   DbRepositoryWithIngestion,
   LatestIngestionStatusResponse,
   RepositoryOverviewResponse,
-} from "@repo/shared/types/domain/repository.types"
+} from "@repo/shared/types/domain/repository/repository.types"
 
 export interface RepositoryContextValue {
   repositoryId: string

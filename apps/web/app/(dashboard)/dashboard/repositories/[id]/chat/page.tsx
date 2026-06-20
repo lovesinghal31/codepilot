@@ -10,7 +10,7 @@ import {
 import { Button } from "@repo/ui/components/button"
 import { toast } from "sonner"
 
-import type { DbRepositoryWithIngestion } from "@repo/shared/types/domain/repository.types"
+import type { DbRepositoryWithIngestion } from "@repo/shared/types/domain/repository/repository.types"
 import type { RepositoryChatResponse } from "@repo/shared/types/domain/ai/rag.types"
 import { RepoService } from "@/hooks/services/repo"
 import { AiService } from "@/hooks/services/ai"

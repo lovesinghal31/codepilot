@@ -8,7 +8,7 @@ import type {
   LatestIngestionStatusResponse,
   RepositoryOverviewResponse,
   RepositoryHealthResponse,
-} from "@repo/shared/types/domain/repository.types"
+} from "@repo/shared/types/domain/repository/repository.types"
 
 interface ConnectRepositoryResponse {
   repositoryId: string
