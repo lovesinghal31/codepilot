@@ -31,7 +31,7 @@ import {
 import { toast } from "sonner"
 import { getErrorMessage } from "@/lib/error-handler"
 import { SearchService } from "@/hooks/services/search"
-import type { SemanticSearchResult } from "@repo/shared/types/semantic-search"
+import type { SemanticSearchResult } from "@repo/shared/types/domain/semantic-search"
 import { useRepositoryStore } from "@/store/repository.store"
 import { HighlightedCode } from "../_components/highlighted-code"
 import { ChatMarkdown } from "../chat/_components/chat-markdown"

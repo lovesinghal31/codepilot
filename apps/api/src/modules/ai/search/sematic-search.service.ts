@@ -3,7 +3,7 @@ import { logger } from "@repo/shared/logger/index"
 import { OllamaProvider } from "../providers/ollama.provider.js"
 import { vectorSearchQuery } from "./sql/vector-search.sql.js"
 import { keywordSearchQuery } from "./sql/keyword-search.sql.js"
-import type { SemanticSearchResult } from "@repo/shared/types/semantic-search"
+import type { SemanticSearchResult } from "@repo/shared/types/domain/semantic-search"
 
 export class SemanticSearchService {
   private readonly ollamaProvider = new OllamaProvider()
