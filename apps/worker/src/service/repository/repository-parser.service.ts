@@ -3,7 +3,7 @@ import path from "node:path"
 import fg from "fast-glob"
 import { logger } from "@repo/shared/logger/index"
 import { CryptoService } from "@repo/shared/lib/crypto"
-import type { ParsedFile } from "./types/repository.types.js"
+import type { ParsedFile } from "@repo/shared/types/domain/repository/file.types"
 import { FileLanguage } from "@repo/db"
 
 class RepositoryParserService {

@@ -1,5 +1,5 @@
 import { CryptoService } from "@repo/shared/lib/crypto"
-import type { ParsedChunk } from "../types/chunk.types.js"
+import type { ParsedChunk } from "@repo/shared/types/domain/repository/chunk.types"
 
 class MarkdownChunkerService {
   private readonly cryptoService = CryptoService.getInstance()

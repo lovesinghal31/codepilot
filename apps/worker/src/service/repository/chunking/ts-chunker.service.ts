@@ -1,6 +1,6 @@
 import { CryptoService } from "@repo/shared/lib/crypto"
 import { Project, SyntaxKind } from "ts-morph"
-import type { ParsedChunk } from "../types/chunk.types.js"
+import type { ParsedChunk } from "@repo/shared/types/domain/repository/chunk.types"
 
 class TsChunkerService {
   private readonly cryptoService = CryptoService.getInstance()

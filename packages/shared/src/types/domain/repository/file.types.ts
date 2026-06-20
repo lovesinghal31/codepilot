@@ -1,4 +1,5 @@
 import type { FileLanguage } from "@repo/db"
+
 export interface ParsedFile {
   path: string
   extension: string
