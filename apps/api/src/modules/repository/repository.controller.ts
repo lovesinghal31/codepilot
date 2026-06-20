@@ -14,7 +14,7 @@ import type {
   LatestIngestionStatusResponse,
   RepositoryOverviewResponse,
   RepositoryHealthResponse,
-} from "@repo/shared/types/Repository"
+} from "@repo/shared/types/domain/repository.types"
 
 export class RepositoryController {
   private readonly repositoryService = repositoryService

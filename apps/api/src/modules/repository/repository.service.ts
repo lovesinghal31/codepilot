@@ -10,7 +10,7 @@ import {
   LatestIngestionStatusResponse,
   RepositoryHealthResponse,
   RepositoryOverviewResponse,
-} from "@repo/shared/types/Repository"
+} from "@repo/shared/types/domain/repository.types"
 import { safeJson } from "@repo/shared/utils/serialize"
 
 class RepositoryService {
