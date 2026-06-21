@@ -16,10 +16,13 @@ export class GithubRepositorySyncService {
       },
       "Adding repositories to the queue for installation ID"
     )
+    const owner = payload.installation.account.login
     await queueModule.githubRepositoryProducer.ingestBulk(
       payload.repositories_added.map((repo) => ({
-        githubRepoId: Number(repo.id),
-        installationId: Number(payload.installation.id),
+        githubRepoId: repo.id,
+        installationId: payload.installation.id,
+        owner,
+        name: repo.name,
       }))
     )
   }

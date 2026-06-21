@@ -44,6 +44,8 @@ export class GithubRepositoryIngestService {
         repositories.map((repo) => ({
           githubRepoId: repo.id,
           installationId,
+          owner: repo.owner.login,
+          name: repo.name,
         }))
       )
 

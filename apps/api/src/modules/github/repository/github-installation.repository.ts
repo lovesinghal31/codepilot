@@ -46,6 +46,7 @@ export class GithubInstallationRepository {
       accountId: bigint
       accountLogin: string
       accountType: string
+      userId: string
     }
   ) {
     return prisma.githubInstallation.upsert({
@@ -61,6 +62,8 @@ export class GithubInstallationRepository {
         accountLogin: data.accountLogin,
 
         accountType: data.accountType,
+
+        installedByUserId: data.userId,
       },
 
       update: {

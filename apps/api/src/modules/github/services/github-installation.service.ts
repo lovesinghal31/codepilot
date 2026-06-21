@@ -32,6 +32,25 @@ export class GithubInstallationService {
       "Handling installation created event"
     )
 
+    const account = await prisma.account.findFirst({
+      where: {
+        providerAccountId: String(payload.installation.account.id),
+      },
+      select: {
+        userId: true,
+      },
+    })
+
+    if (!account) {
+      logger.error(
+        {
+          clientId: payload.installation.account.id,
+        },
+        "No user found for installation account"
+      )
+      return
+    }
+
     await prisma.githubInstallation.upsert({
       where: {
         githubInstallationId: BigInt(payload.installation.id),
@@ -41,6 +60,7 @@ export class GithubInstallationService {
         accountId: payload.installation.account.id,
         accountType: payload.installation.account.type,
         accountLogin: payload.installation.account.login,
+        installedByUserId: account.userId,
       },
       update: {
         accountType: payload.installation.account.type,

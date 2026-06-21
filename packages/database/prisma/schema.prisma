@@ -82,9 +82,10 @@ model User {
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
 
-    accounts     Account[]
-    sessions     Session[]
-    repositories Repository[]
+    accounts           Account[]
+    sessions           Session[]
+    repositories       Repository[]
+    githubInstallation GithubInstallation?
 
     @@index([email])
     @@index([username])
@@ -150,7 +151,7 @@ model Repository {
 
     provider RepositoryProvider @default(GITHUB)
 
-    githubRepoId BigInt
+    githubRepoId BigInt @unique
 
     name        String
     fullName    String
@@ -377,6 +378,9 @@ model GithubInstallation {
     accountLogin String
     accountType  String
 
+    installedByUserId String @unique
+    installedByUser   User   @relation(fields: [installedByUserId], references: [id], onDelete: Cascade)
+
     suspendedAt DateTime?
 
     createdAt DateTime @default(now())
@@ -386,6 +390,7 @@ model GithubInstallation {
 
     @@index([githubInstallationId])
     @@index([accountLogin])
+    @@index([installedByUserId])
     @@map("github_installations")
 }
 
