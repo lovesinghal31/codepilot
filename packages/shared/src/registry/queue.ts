@@ -4,6 +4,8 @@ import { REPOSITORY_JOB_NAMES } from "../contracts/repository.js"
 import { EMBEDDING_JOB_NAMES } from "../contracts/embedding.js"
 import { OVERVIEW_JOB_NAMES } from "../contracts/overview.js"
 import { HEALTH_JOB_NAMES } from "../contracts/health.js"
+import { GITHUB_REPOSITORY_JOB_NAMES } from "../contracts/github-repo.js"
+import { GITHUB_PULL_REQUEST_JOB_NAMES } from "../contracts/github-pr.js"
 import {
   welcomeEmailSchema,
   loginAlertEmailSchema,
@@ -13,6 +15,11 @@ import { ingestRepositorySchema } from "../schemas/repository.js"
 import { generateEmbeddingsSchema } from "../schemas/embedding.js"
 import { generateRepositoryOverviewSchema } from "../schemas/overview.js"
 import { generateHealthSchema } from "../schemas/health.js"
+import {
+  ingestGithubRepositorySchema,
+  syncGithubRepositorySchema,
+} from "../schemas/github-repo.js"
+import { reviewGithubPullRequestSchema } from "../schemas/github-pr.js"
 
 export const QUEUE_REGISTRY = {
   [EMAIL_JOB_NAMES.SEND_WELCOME_EMAIL]: welcomeEmailSchema,
@@ -23,6 +30,9 @@ export const QUEUE_REGISTRY = {
   [OVERVIEW_JOB_NAMES.GENERATE_REPOSITORY_OVERVIEW]:
     generateRepositoryOverviewSchema,
   [HEALTH_JOB_NAMES.GENERATE_REPOSITORY_HEALTH]: generateHealthSchema,
+  [GITHUB_REPOSITORY_JOB_NAMES.INGEST]: ingestGithubRepositorySchema,
+  [GITHUB_REPOSITORY_JOB_NAMES.SYNC]: syncGithubRepositorySchema,
+  [GITHUB_PULL_REQUEST_JOB_NAMES.REVIEW]: reviewGithubPullRequestSchema,
 } as const
 
 export type QueueRegistry = typeof QUEUE_REGISTRY

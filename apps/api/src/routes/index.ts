@@ -5,6 +5,7 @@ import { testRouter } from "./test.routes.js"
 import { repositoryRouter } from "./repository.routes.js"
 import { aiRoutes } from "./ai.routes.js"
 import { semanticSearchRouter } from "./semantic-search.route.js"
+import { webhooksRouter } from "./webhooks.routes.js"
 
 export const registerRoutes = (app: Express): void => {
   app.use("/", systemRouter)
@@ -13,4 +14,5 @@ export const registerRoutes = (app: Express): void => {
   app.use("/api/repository", repositoryRouter)
   app.use("/api/ai", aiRoutes)
   app.use("/api/semantic-search", semanticSearchRouter)
+  app.use("/webhooks", webhooksRouter)
 }

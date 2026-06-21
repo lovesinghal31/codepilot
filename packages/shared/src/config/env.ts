@@ -174,12 +174,24 @@ class Env {
     return this.getEnv("REDIS_PREFIX")
   }
 
+  get GITHUB_APP_ID(): string {
+    return this.getEnv("GITHUB_APP_ID")
+  }
+
   get GITHUB_CLIENT_ID(): string {
     return this.getEnv("GITHUB_CLIENT_ID")
   }
 
   get GITHUB_CLIENT_SECRET(): string {
     return this.getEnv("GITHUB_CLIENT_SECRET")
+  }
+
+  get GITHUB_PRIVATE_KEY(): string {
+    return this.getEnv("GITHUB_PRIVATE_KEY")
+  }
+
+  get GITHUB_WEBHOOK_SECRET(): string {
+    return this.getEnv("GITHUB_WEBHOOK_SECRET")
   }
 
   get RESEND_API_KEY(): string {

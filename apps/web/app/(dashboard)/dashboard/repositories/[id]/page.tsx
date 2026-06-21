@@ -94,7 +94,7 @@ export default function RepositoryOverviewPage() {
             <div>
               <p className="text-xs text-muted-foreground">Last Synced</p>
               <p className="mt-1 text-sm font-medium">
-                {formatDate(repository.lastSyncedAT)}
+                {formatDate(repository.lastSyncedAt)}
               </p>
             </div>
           </div>
@@ -153,12 +153,10 @@ export default function RepositoryOverviewPage() {
               <div className="space-y-6">
                 {/* Summary */}
                 <div className="space-y-1.5">
-                  <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                  <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
                     Summary
                   </p>
-                  <p className="text-sm leading-relaxed">
-                    {overview.summary}
-                  </p>
+                  <p className="text-sm leading-relaxed">{overview.summary}</p>
                 </div>
 
                 {/* Architecture */}
@@ -166,7 +164,7 @@ export default function RepositoryOverviewPage() {
                   <>
                     <Separator />
                     <div className="space-y-1.5">
-                      <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                      <p className="flex items-center gap-1.5 text-xs font-medium tracking-wider text-muted-foreground uppercase">
                         <RiLayoutGridLine className="size-3" />
                         Architecture
                       </p>
@@ -185,21 +183,16 @@ export default function RepositoryOverviewPage() {
                   {Array.isArray(overview.techStack) &&
                     (overview.techStack as string[]).length > 0 && (
                       <div className="space-y-2">
-                        <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                        <p className="flex items-center gap-1.5 text-xs font-medium tracking-wider text-muted-foreground uppercase">
                           <RiStackLine className="size-3" />
                           Tech Stack
                         </p>
                         <div className="flex flex-wrap gap-1.5">
-                          {(overview.techStack as string[]).map(
-                            (tech, i) => (
-                              <Badge
-                                key={i}
-                                variant="secondary"
-                              >
-                                {tech}
-                              </Badge>
-                            )
-                          )}
+                          {(overview.techStack as string[]).map((tech, i) => (
+                            <Badge key={i} variant="secondary">
+                              {tech}
+                            </Badge>
+                          ))}
                         </div>
                       </div>
                     )}
@@ -208,21 +201,16 @@ export default function RepositoryOverviewPage() {
                   {Array.isArray(overview.mainModules) &&
                     (overview.mainModules as string[]).length > 0 && (
                       <div className="space-y-2">
-                        <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                        <p className="flex items-center gap-1.5 text-xs font-medium tracking-wider text-muted-foreground uppercase">
                           <RiPuzzleLine className="size-3" />
                           Main Modules
                         </p>
                         <div className="flex flex-wrap gap-1.5">
-                          {(overview.mainModules as string[]).map(
-                            (mod, i) => (
-                              <Badge
-                                key={i}
-                                variant="outline"
-                              >
-                                {mod}
-                              </Badge>
-                            )
-                          )}
+                          {(overview.mainModules as string[]).map((mod, i) => (
+                            <Badge key={i} variant="outline">
+                              {mod}
+                            </Badge>
+                          ))}
                         </div>
                       </div>
                     )}
@@ -231,21 +219,16 @@ export default function RepositoryOverviewPage() {
                   {Array.isArray(overview.patterns) &&
                     (overview.patterns as string[]).length > 0 && (
                       <div className="space-y-2">
-                        <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                        <p className="flex items-center gap-1.5 text-xs font-medium tracking-wider text-muted-foreground uppercase">
                           <RiRouteLine className="size-3" />
                           Patterns
                         </p>
                         <div className="flex flex-wrap gap-1.5">
-                          {(overview.patterns as string[]).map(
-                            (pattern, i) => (
-                              <Badge
-                                key={i}
-                                variant="outline"
-                              >
-                                {pattern}
-                              </Badge>
-                            )
-                          )}
+                          {(overview.patterns as string[]).map((pattern, i) => (
+                            <Badge key={i} variant="outline">
+                              {pattern}
+                            </Badge>
+                          ))}
                         </div>
                       </div>
                     )}
@@ -254,17 +237,14 @@ export default function RepositoryOverviewPage() {
                   {Array.isArray(overview.entryPoints) &&
                     (overview.entryPoints as string[]).length > 0 && (
                       <div className="space-y-2">
-                        <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                        <p className="flex items-center gap-1.5 text-xs font-medium tracking-wider text-muted-foreground uppercase">
                           <RiDoorOpenLine className="size-3" />
                           Entry Points
                         </p>
                         <div className="flex flex-wrap gap-1.5">
                           {(overview.entryPoints as string[]).map(
                             (entry, i) => (
-                              <Badge
-                                key={i}
-                                variant="outline"
-                              >
+                              <Badge key={i} variant="outline">
                                 {entry}
                               </Badge>
                             )
