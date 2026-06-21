@@ -1,21 +1,12 @@
-import { App } from "@octokit/app"
-import type { Octokit } from "octokit"
-
+import { Octokit } from "octokit"
 import { GithubAppService } from "./services/github-app.service.js"
 
-export type GithubInstallationClient = Awaited<
-  ReturnType<App["getInstallationOctokit"]>
-> &
-  Octokit
-
 export class GithubClientFactory {
-  public static async create(
-    installationId: number
-  ): Promise<GithubInstallationClient> {
-    const app = GithubAppService.getInstance()
-
-    const client = await app.getInstallationOctokit(installationId)
-
-    return client as GithubInstallationClient
+  public static async create(installationId: number): Promise<Octokit> {
+    const githubAppService = GithubAppService.getInstance()
+    const token = await githubAppService.getInstallationToken(installationId)
+    return new Octokit({
+      auth: token,
+    })
   }
 }

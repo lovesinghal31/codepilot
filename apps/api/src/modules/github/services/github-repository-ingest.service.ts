@@ -40,12 +40,12 @@ export class GithubRepositoryIngestService {
         "ingesting repositories for GitHub app installation"
       )
 
-      for (const repo of repositories) {
-        await queueModule.githubRepositoryProducer.ingest({
+      await queueModule.githubRepositoryProducer.ingestBulk(
+        repositories.map((repo) => ({
           githubRepoId: repo.id,
-          installationId: installationId,
-        })
-      }
+          installationId,
+        }))
+      )
 
       logger.info(
         {

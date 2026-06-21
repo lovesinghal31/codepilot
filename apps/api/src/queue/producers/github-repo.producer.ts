@@ -1,4 +1,4 @@
-import { Queue } from "bullmq"
+import { Queue, JobsOptions } from "bullmq"
 import { redis } from "@repo/shared/config/redis"
 import { GITHUB_REPOSITORY_JOB_NAMES } from "@repo/shared/contracts/github-repo"
 import { QUEUE_NAMES } from "@repo/shared/constants/queue"
@@ -22,6 +22,21 @@ export class GithubRepositoryProducer {
       jobId: `${GITHUB_REPOSITORY_JOB_NAMES.INGEST}_${payload.githubRepoId}_${payload.installationId}`,
       priority: 1,
     })
+  }
+
+  async ingestBulk(
+    payloads: Array<QueueJobDto<typeof GITHUB_REPOSITORY_JOB_NAMES.INGEST>>
+  ) {
+    return this.queue.addBulk(
+      payloads.map((payload) => ({
+        name: GITHUB_REPOSITORY_JOB_NAMES.INGEST,
+        data: payload,
+        opts: {
+          jobId: `${GITHUB_REPOSITORY_JOB_NAMES.INGEST}_${payload.githubRepoId}_${payload.installationId}`,
+          priority: 1,
+        } satisfies JobsOptions,
+      }))
+    )
   }
 
   async sync(payload: QueueJobDto<typeof GITHUB_REPOSITORY_JOB_NAMES.SYNC>) {

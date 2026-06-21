@@ -17,7 +17,7 @@ router.post(
   }),
   authMiddleware.authenticate,
   validate(githubAppVerificationDto),
-  githubController.verifyInstallation
+  githubController.verifyInstallation.bind(githubController)
 )
 
 export { router as githubRouter }

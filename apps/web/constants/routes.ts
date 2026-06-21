@@ -3,6 +3,9 @@ export const ROUTES = {
   LOGIN: "/login",
   LOGOUT: "/logout",
   REGISTER: "/register",
+  GITHUB: {
+    SETUP: "/github/setup",
+  },
   DASHBOARD: {
     ROOT: "/dashboard",
     ME: "/dashboard/me",

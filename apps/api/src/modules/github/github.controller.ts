@@ -18,7 +18,7 @@ export class GithubController {
     this.githubRepositoryIngestService = new GithubRepositoryIngestService()
   }
 
-  public async verifyInstallation(
+  public verifyInstallation = async (
     req: Request<
       Record<string, never>,
       ApiResponse<VerifyInstallationResponse>,
@@ -26,7 +26,7 @@ export class GithubController {
     >,
     res: Response<ApiResponse<VerifyInstallationResponse>>,
     next: NextFunction
-  ): Promise<void> {
+  ): Promise<void> => {
     try {
       const userId = req.user?.id
       if (!userId) {
