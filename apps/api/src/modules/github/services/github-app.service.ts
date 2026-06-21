@@ -14,10 +14,7 @@ export class GithubAppService {
         },
       })
     }
+
     return this.instance
   }
 }
-
-export type GithubInstallationClient = Awaited<
-  ReturnType<App["getInstallationOctokit"]>
->
