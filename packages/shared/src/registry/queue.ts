@@ -15,10 +15,7 @@ import { ingestRepositorySchema } from "../schemas/repository.js"
 import { generateEmbeddingsSchema } from "../schemas/embedding.js"
 import { generateRepositoryOverviewSchema } from "../schemas/overview.js"
 import { generateHealthSchema } from "../schemas/health.js"
-import {
-  ingestGithubRepositorySchema,
-  syncGithubRepositorySchema,
-} from "../schemas/github-repo.js"
+import { ingestGithubRepositorySchema } from "../schemas/github-repo.js"
 import { reviewGithubPullRequestSchema } from "../schemas/github-pr.js"
 
 export const QUEUE_REGISTRY = {
@@ -31,7 +28,6 @@ export const QUEUE_REGISTRY = {
     generateRepositoryOverviewSchema,
   [HEALTH_JOB_NAMES.GENERATE_REPOSITORY_HEALTH]: generateHealthSchema,
   [GITHUB_REPOSITORY_JOB_NAMES.INGEST]: ingestGithubRepositorySchema,
-  [GITHUB_REPOSITORY_JOB_NAMES.SYNC]: syncGithubRepositorySchema,
   [GITHUB_PULL_REQUEST_JOB_NAMES.REVIEW]: reviewGithubPullRequestSchema,
 } as const
 

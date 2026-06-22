@@ -39,13 +39,6 @@ export class GithubRepositoryProducer {
     )
   }
 
-  async sync(payload: QueueJobDto<typeof GITHUB_REPOSITORY_JOB_NAMES.SYNC>) {
-    return this.queue.add(GITHUB_REPOSITORY_JOB_NAMES.SYNC, payload, {
-      jobId: `${GITHUB_REPOSITORY_JOB_NAMES.SYNC}_${payload.repositoryId}_${payload.installationId}`,
-      priority: 1,
-    })
-  }
-
   async close(): Promise<void> {
     await this.queue.close()
   }

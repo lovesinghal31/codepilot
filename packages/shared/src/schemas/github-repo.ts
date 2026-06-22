@@ -7,13 +7,6 @@ export const ingestGithubRepositorySchema = z.object({
   name: z.string(),
 })
 
-export const syncGithubRepositorySchema = z.object({
-  installationId: z.number().int().positive(),
-  repositoryId: z.uuid(),
-})
-
 export type IngestGithubRepositoryDto = z.infer<
   typeof ingestGithubRepositorySchema
 >
-
-export type SyncGithubRepositoryDto = z.infer<typeof syncGithubRepositorySchema>
