@@ -39,6 +39,19 @@ export class GithubRepositoryProducer {
     )
   }
 
+  async incrementalIngest(
+    payload: QueueJobDto<typeof GITHUB_REPOSITORY_JOB_NAMES.INCREMENTAL_INGEST>
+  ) {
+    return this.queue.add(
+      GITHUB_REPOSITORY_JOB_NAMES.INCREMENTAL_INGEST,
+      payload,
+      {
+        jobId: `${GITHUB_REPOSITORY_JOB_NAMES.INCREMENTAL_INGEST}_${payload.githubRepoId}_${payload.afterCommitSha}`,
+        priority: 1,
+      }
+    )
+  }
+
   async close(): Promise<void> {
     await this.queue.close()
   }
