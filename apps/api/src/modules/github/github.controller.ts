@@ -43,13 +43,7 @@ export class GithubController {
             installationId: req.body.installationId,
           }
         )
-
-      if (result.verified) {
-        await this.githubRepositoryIngestService.ingestRepositories(
-          Number(result.installationId)
-        )
-      }
-
+        
       res
         .status(200)
         .json(

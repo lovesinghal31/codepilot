@@ -1,6 +1,7 @@
 import { prisma } from "@repo/db"
 import { logger } from "@repo/shared/logger/index"
 import { InstallationEvent } from "@repo/shared/types/domain/github/github-events.types"
+import { queueModule } from "@/queue/queue.module.js"
 
 export class GithubInstallationService {
   async handle(payload: InstallationEvent) {
@@ -67,6 +68,25 @@ export class GithubInstallationService {
         suspendedAt: null,
       },
     })
+
+    const repositories = payload.repositories
+    if (repositories) {
+      logger.info(
+        {
+          installationId: payload.installation.id,
+          repositoryCount: repositories.length,
+        },
+        "Adding repositories to the queue for installation ID"
+      )
+      await queueModule.githubRepositoryProducer.ingestBulk(
+        repositories.map((repository) => ({
+          installationId: payload.installation.id,
+          githubRepoId: repository.id,
+          owner: payload.installation.account.login,
+          name: repository.name,
+        }))
+      )
+    }
   }
 
   private async suspended(payload: InstallationEvent) {

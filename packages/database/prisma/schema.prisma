@@ -186,7 +186,7 @@ model Repository {
     repositoryHealth RepositoryHealth?
 
     githubInstallationId String?
-    githubInstallation   GithubInstallation? @relation(fields: [githubInstallationId], references: [id], onDelete: SetNull)
+    githubInstallation   GithubInstallation? @relation(fields: [githubInstallationId], references: [id], onDelete: Cascade)
     pullRequests         PullRequest[]
 
     @@unique([userId, githubRepoId])

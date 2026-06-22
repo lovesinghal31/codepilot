@@ -44,12 +44,10 @@ export class GithubRepositoryIngestionService {
 
     try {
       const github = await GithubClientFactory.create(dto.installationId)
-      const repositoryResponse = await github.request(
-        "GET /repositories/{repository_id}",
-        {
-          repository_id: dto.githubRepoId,
-        }
-      )
+      const repositoryResponse = await github.rest.repos.get({
+        owner: dto.owner,
+        repo: dto.name,
+      })
       const repoData = repositoryResponse.data
       const installation =
         await this.installationRepository.findByInstallationId(
