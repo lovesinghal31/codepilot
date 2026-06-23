@@ -24,6 +24,19 @@ export class EmbeddingProducer {
     })
   }
 
+  async generateChunksEmbeddings(
+    payload: QueueJobDto<typeof EMBEDDING_JOB_NAMES.GENERATE_CHUNKS_EMBEDDINGS>
+  ) {
+    return this.queue.add(
+      EMBEDDING_JOB_NAMES.GENERATE_CHUNKS_EMBEDDINGS,
+      payload,
+      {
+        jobId: `${EMBEDDING_JOB_NAMES.GENERATE_CHUNKS_EMBEDDINGS}_${payload.repositoryId}_${payload.chunkIds.length}`,
+        priority: 2,
+      }
+    )
+  }
+
   async close(): Promise<void> {
     await this.queue.close()
   }
