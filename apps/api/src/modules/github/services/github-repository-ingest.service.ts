@@ -1,7 +1,6 @@
 import { logger } from "@repo/shared/logger/index"
 import { GithubClientFactory } from "../github-client.factory.js"
 import { GithubInstallationRepository } from "../repository/github-installation.repository.js"
-import { GithubAppVerificationDto } from "@repo/shared/schemas/dto/github-app-verification.dto"
 import { ApiError } from "@repo/shared/types/ApiError"
 import { queueModule } from "@/queue/queue.module.js"
 
