@@ -31,7 +31,7 @@ export class EmbeddingProducer {
       EMBEDDING_JOB_NAMES.GENERATE_CHUNKS_EMBEDDINGS,
       payload,
       {
-        jobId: `${EMBEDDING_JOB_NAMES.GENERATE_CHUNKS_EMBEDDINGS}_${payload.repositoryId}_${payload.chunkIds.length}`,
+        jobId: `${EMBEDDING_JOB_NAMES.GENERATE_CHUNKS_EMBEDDINGS}_${payload.repositoryId}_${payload.afterCommitSha}`,
         priority: 2,
       }
     )

@@ -57,4 +57,39 @@ export class RepositoryRepository {
       },
     })
   }
+
+  public async findByGithubRepoId(
+    githubRepoId: bigint
+  ): Promise<Repository | null> {
+    return prisma.repository.findUnique({
+      where: {
+        githubRepoId,
+      },
+    })
+  }
+
+  public async refreshRepositoryStats(repositoryId: string): Promise<void> {
+    const [totalFiles, totalChunks] = await prisma.$transaction([
+      prisma.repositoryFile.count({
+        where: {
+          repositoryId,
+        },
+      }),
+      prisma.codeChunk.count({
+        where: {
+          repositoryId,
+        },
+      }),
+    ])
+    await prisma.repository.update({
+      where: {
+        id: repositoryId,
+      },
+      data: {
+        totalFiles,
+        totalChunks,
+        lastIngestedAt: new Date(),
+      },
+    })
+  }
 }

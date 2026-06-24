@@ -4,6 +4,10 @@ import { logger } from "@repo/shared/logger/index"
 import { GITHUB_REPOSITORY_JOB_NAMES } from "@repo/shared/contracts/github-repo"
 import { QUEUE_NAMES } from "@repo/shared/constants/queue"
 import { GithubRepositoryIngestionProcessor } from "../processors/github/github-repo-ingest.processros.js"
+import {
+  IncrementalIngestGithubRepositoryDto,
+  IngestGithubRepositoryDto,
+} from "@repo/shared/schemas/github-repo"
 
 export class GithubRepositoryConsumer {
   private readonly worker: Worker
@@ -26,7 +30,14 @@ export class GithubRepositoryConsumer {
     logger.info({ jobId: job.id, jobName: job.name }, "Processing job")
     switch (job.name) {
       case GITHUB_REPOSITORY_JOB_NAMES.INGEST:
-        await this.githubRepositoryIngestionProcessor.process(job)
+        await this.githubRepositoryIngestionProcessor.processIngest(
+          job as Job<IngestGithubRepositoryDto>
+        )
+        break
+      case GITHUB_REPOSITORY_JOB_NAMES.INCREMENTAL_INGEST:
+        await this.githubRepositoryIngestionProcessor.processIncrementalIngest(
+          job as Job<IncrementalIngestGithubRepositoryDto>
+        )
         break
       default:
         throw new UnrecoverableError(`Unknown job name: ${job.name}`)

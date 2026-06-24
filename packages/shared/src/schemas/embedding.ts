@@ -6,6 +6,7 @@ export const generateEmbeddingsSchema = z.object({
 
 export const generateChunksEmbeddingsSchema = z.object({
   repositoryId: z.uuid(),
+  afterCommitSha: z.string(),
   chunkIds: z.array(z.string()),
 })
 

@@ -48,55 +48,9 @@ class RepositoryParserService {
     const parsedFiles: ParsedFile[] = []
 
     for (const filePath of files) {
-      const extension = path.extname(filePath)
-
-      if (!this.supportedExtensions.has(extension)) {
-        continue
-      }
-
-      try {
-        const stats = await fs.stat(filePath)
-
-        if (stats.size > this.MAX_FILE_SIZE) {
-          logger.warn(
-            {
-              filePath,
-              size: stats.size,
-            },
-            "Skipping file due to size limit"
-          )
-          continue
-        }
-
-        const content = await fs.readFile(filePath, "utf-8")
-
-        if (!content.trim()) {
-          logger.warn(
-            {
-              filePath,
-            },
-            "Skipping empty file"
-          )
-          continue
-        }
-
-        parsedFiles.push({
-          path: path.relative(repositoryPath, filePath),
-          extension,
-          language: this.detectLanguage(extension),
-          content,
-          hash: this.cryptoService.hash(content),
-          size: stats.size,
-          lineCount: content.split("\n").length,
-        })
-      } catch (error) {
-        logger.warn(
-          {
-            filePath,
-            error,
-          },
-          "Failed to parse file"
-        )
+      const parsedFile = await this.parseSingleFile(repositoryPath, filePath)
+      if (parsedFile) {
+        parsedFiles.push(parsedFile)
       }
     }
     logger.info(
@@ -106,6 +60,94 @@ class RepositoryParserService {
       "Finished parsing repository"
     )
     return parsedFiles
+  }
+
+  async parseFiles(
+    repositoryPath: string,
+    filePaths: string[]
+  ): Promise<ParsedFile[]> {
+    logger.info(
+      {
+        repositoryPath,
+        fileCount: filePaths.length,
+      },
+      "Parsing specific files in repository"
+    )
+
+    const parsedFiles: ParsedFile[] = []
+
+    for (const relativeFilePath of filePaths) {
+      const absoluteFilePath = path.join(repositoryPath, relativeFilePath)
+      const parsedFile = await this.parseSingleFile(
+        repositoryPath,
+        absoluteFilePath
+      )
+      if (parsedFile) {
+        parsedFiles.push(parsedFile)
+      }
+    }
+    logger.info(
+      {
+        filesFound: parsedFiles.length,
+        requestedFiles: filePaths.length,
+      },
+      "Finished parsing specific files in repository"
+    )
+    return parsedFiles
+  }
+
+  private async parseSingleFile(
+    repositoryPath: string,
+    filePath: string
+  ): Promise<ParsedFile | null> {
+    const extension = path.extname(filePath)
+    if (!this.supportedExtensions.has(extension)) {
+      return null
+    }
+    try {
+      const stats = await fs.stat(filePath)
+      if (stats.size > this.MAX_FILE_SIZE) {
+        logger.warn(
+          {
+            filePath,
+            size: stats.size,
+          },
+          "Skipping file due to size limit"
+        )
+        return null
+      }
+
+      const content = await fs.readFile(filePath, "utf-8")
+
+      if (!content.trim()) {
+        logger.warn(
+          {
+            filePath,
+          },
+          "Skipping empty file"
+        )
+        return null
+      }
+
+      return {
+        path: path.relative(repositoryPath, filePath),
+        extension,
+        language: this.detectLanguage(extension),
+        content,
+        hash: this.cryptoService.hash(content),
+        size: stats.size,
+        lineCount: content.split("\n").length,
+      }
+    } catch (error) {
+      logger.warn(
+        {
+          filePath,
+          error,
+        },
+        "Failed to parse file"
+      )
+      return null
+    }
   }
 
   private detectLanguage(extension: string): FileLanguage {
