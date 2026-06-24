@@ -3,7 +3,6 @@ import { PushEvent } from "@repo/shared/types/domain/github/github-events.types"
 import { logger } from "@repo/shared/logger/index"
 import { RepositoryRepository } from "../repository/repository.repository.js"
 
-type FileState = "ADDED" | "MODIFIED" | "REMOVED"
 export class GithubPushService {
   private readonly repositoryRepository = new RepositoryRepository()
 
