@@ -5,6 +5,7 @@ import {
 import { GenerateOptions } from "@repo/shared/ai/types/ai.types"
 import { env } from "@repo/shared/config/env"
 import { logger } from "@repo/shared/logger/index"
+import { z } from "zod"
 
 export class OllamaProvider {
   private readonly baseUrl = env.OLLAMA_URL
@@ -133,6 +134,49 @@ export class OllamaProvider {
       throw error
     } finally {
       clearTimeout(timeout)
+    }
+  }
+
+  public async generateStructured<T>(
+    prompt: string,
+    schema: z.ZodType<T>,
+    options?: GenerateOptions & {
+      model?: string
+      timeoutMs?: number
+    }
+  ): Promise<T> {
+    const response = await this.generate(prompt, options)
+    const parsed = this.extractJson(response)
+    try {
+      return schema.parse(parsed)
+    } catch (error) {
+      logger.error(
+        {
+          response,
+          error,
+        },
+        "OllamaProvider: Failed to parse structured response"
+      )
+      throw new Error("Failed to parse structured response")
+    }
+  }
+
+  private extractJson(response: string): unknown {
+    const cleaned = response
+      .replace(/^```json\s*/i, "")
+      .replace(/^```\s*/i, "")
+      .replace(/\s*```$/, "")
+      .trim()
+    try {
+      return JSON.parse(cleaned)
+    } catch (error) {
+      logger.error(
+        {
+          response,
+        },
+        "Failed to parse JSON response"
+      )
+      throw new Error("Invalid JSON returned by model")
     }
   }
 }

@@ -426,33 +426,11 @@ model PullRequest {
     updatedAt DateTime @updatedAt
 
     reviews PullRequestReview[]
-    files   PullRequestFile[]
 
     @@unique([repositoryId, githubPrNumber])
     @@index([repositoryId])
     @@index([state])
     @@map("pull_requests")
-}
-
-model PullRequestFile {
-    id String @id @default(uuid())
-
-    pullRequestId String
-    pullRequest   PullRequest @relation(fields: [pullRequestId], references: [id], onDelete: Cascade)
-
-    path String
-
-    additions Int
-    deletions Int
-    changes   Int
-
-    patch String? @db.Text
-
-    createdAt DateTime @default(now())
-
-    @@index([pullRequestId])
-    @@index([path])
-    @@map("pull_request_files")
 }
 
 model PullRequestReview {
@@ -463,10 +441,13 @@ model PullRequestReview {
 
     githubReviewId BigInt?
     status         ReviewStatus
+    score          Int?
     summary        String       @db.Text
+    issues         Json?
     createdAt      DateTime     @default(now())
     updatedAt      DateTime     @updatedAt
 
     @@index([pullRequestId])
+    @@index([status])
     @@map("pull_request_reviews")
 }

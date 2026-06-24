@@ -46,8 +46,7 @@ export class GithubPullRequestService {
       owner: dto.owner,
       repo: dto.repo,
       pullNumber: dto.pullNumber,
-      status: review.status,
-      summary: review.summary,
+      review: review,
     })
 
     await this.reviewRepository.attachGithubReviewId(
