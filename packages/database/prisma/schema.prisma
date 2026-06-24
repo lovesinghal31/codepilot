@@ -461,7 +461,7 @@ model PullRequestReview {
     pullRequestId String
     pullRequest   PullRequest @relation(fields: [pullRequestId], references: [id], onDelete: Cascade)
 
-    githubreviewId BigInt?
+    githubReviewId BigInt?
     status         ReviewStatus
     summary        String       @db.Text
     createdAt      DateTime     @default(now())
