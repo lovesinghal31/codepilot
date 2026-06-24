@@ -32,7 +32,7 @@ export class EmbeddingService {
     await this.processChunkBatch({
       repositoryId: data.repositoryId,
       chunks,
-      generateOverview: true,
+      shouldGenerateOverview: true,
     })
   }
 
@@ -54,21 +54,24 @@ export class EmbeddingService {
     await this.processChunkBatch({
       repositoryId: data.repositoryId,
       chunks,
-      generateOverview: false,
+      shouldGenerateOverview: true,
+      afterCommitSha: data.afterCommitSha,
     })
   }
 
   private async processChunkBatch({
     repositoryId,
     chunks,
-    generateOverview,
+    shouldGenerateOverview,
+    afterCommitSha,
   }: {
     repositoryId: string
     chunks: Array<{
       id: string
       content: string
     }>
-    generateOverview: boolean
+    shouldGenerateOverview: boolean
+    afterCommitSha?: string
   }): Promise<void> {
     const timer = new Stopwatch()
     logger.info(
@@ -120,9 +123,10 @@ export class EmbeddingService {
         )
       }
 
-      if (generateOverview) {
+      if (shouldGenerateOverview) {
         await queueModule.overviewProducer.generateRepositoryOverview({
           repositoryId,
+          afterCommitSha,
         })
       }
 
@@ -134,7 +138,7 @@ export class EmbeddingService {
         metadata: {
           processed,
           failed,
-          incremental: !generateOverview,
+          incremental: !shouldGenerateOverview,
         },
       })
 

@@ -22,7 +22,7 @@ export class OverviewProducer {
       OVERVIEW_JOB_NAMES.GENERATE_REPOSITORY_OVERVIEW,
       payload,
       {
-        jobId: `${OVERVIEW_JOB_NAMES.GENERATE_REPOSITORY_OVERVIEW}_${payload.repositoryId}`,
+        jobId: `${OVERVIEW_JOB_NAMES.GENERATE_REPOSITORY_OVERVIEW}_${payload.repositoryId}_${payload.afterCommitSha ?? "latest"}`,
         priority: 1,
       }
     )
