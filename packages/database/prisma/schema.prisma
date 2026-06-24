@@ -68,6 +68,12 @@ enum ChunkType {
     FALLBACK
 }
 
+enum ReviewStatus {
+    COMMENT
+    APPPROVED
+    CHANGES_REQUESTED
+}
+
 model User {
     id String @id @default(uuid())
 
@@ -455,18 +461,12 @@ model PullRequestReview {
     pullRequestId String
     pullRequest   PullRequest @relation(fields: [pullRequestId], references: [id], onDelete: Cascade)
 
-    severity        String
-    category        String
-    title           String
-    explanation     String? @db.Text
-    recommendation  String? @db.Text
-    filePath        String?
-    lineNumber      Int?
-    githubCommentId BigInt?
-
-    createdAt DateTime @default(now())
+    githubreviewId BigInt?
+    status         ReviewStatus
+    summary        String       @db.Text
+    createdAt      DateTime     @default(now())
+    updatedAt      DateTime     @updatedAt
 
     @@index([pullRequestId])
-    @@index([severity])
     @@map("pull_request_reviews")
 }
