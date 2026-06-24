@@ -1,10 +1,10 @@
-export function buildPullRequestReviewPrompt(
-  files: Array<{
-    filename: string
-    patch: string
-  }>
-): string {
-  const diffs = files
+type ReviewFile = {
+  filename: string
+  patch: string
+}
+
+export function buildPullRequestReviewPrompt(files: ReviewFile[]): string {
+  const changes = files
     .map(
       (file) => `
 FILE: ${file.filename}
@@ -13,52 +13,64 @@ DIFF:
 ${file.patch}
 `
     )
-    .join("\n\n")
+    .join("\n\n----------------------------------------\n\n")
 
   return `
-You are CodePilot, a senior software engineer performing a pull request review.
+You are CodePilot, an expert senior software engineer performing a pull request review.
 
-Review the code changes for:
+Review the code changes carefully.
+
+Focus on:
 
 - Bugs
 - Security vulnerabilities
 - Performance issues
 - Error handling
-- Missing validation
-- Maintainability
 - Code quality
+- Maintainability
+- Architecture concerns
+- Type safety
+- Best practices
 
-Rules:
+Guidelines:
 
-- Focus only on changed code.
-- Do not invent issues.
-- Ignore formatting preferences.
+- Only report real issues.
+- Do not invent problems.
+- Do not praise obvious changes.
+- If no significant issues exist, explicitly say so.
 - Be concise and actionable.
+- Provide concrete recommendations.
+- Use markdown formatting.
+- Do NOT return JSON.
+- Do NOT wrap the response in code blocks.
 
-Return ONLY valid JSON.
+Return the review using this format:
 
-Do NOT wrap JSON in markdown.
+# Summary
 
-Do NOT use \`\`\`json.
+<overall assessment>
 
-Do NOT explain anything.
+# Issues
 
-{
-  "status":"COMMENT",
-  "score":0,
-  "summary":"",
-  "issues":[
-    {
-      "severity":"LOW|MEDIUM|HIGH",
-      "file":"",
-      "description":"",
-      "recommendation":""
-    }
-  ]
-}
+## High Severity
+
+- issue (if any)
+
+## Medium Severity
+
+- issue (if any)
+
+## Low Severity
+
+- issue (if any)
+
+# Recommendations
+
+- recommendation 1
+- recommendation 2
 
 Pull Request Changes:
 
-${diffs}
+${changes}
 `
 }

@@ -1,15 +1,20 @@
-import { prisma, type ReviewStatus } from "@repo/db"
-import { PullRequestReviewResult } from "@repo/shared/types/domain/github/github-pr.types"
+import { prisma } from "@repo/db"
 
 export class PullRequestReviewRepository {
-  public async create(pullRequestId: string, review: PullRequestReviewResult) {
+  public async create(params: {
+    pullRequestId: string
+    review: string
+    model?: string
+  }) {
     return prisma.pullRequestReview.create({
       data: {
-        pullRequestId,
-        status: review.status,
-        score: review.score,
-        summary: review.summary,
-        issues: review.issues,
+        pullRequestId: params.pullRequestId,
+        review: params.review,
+        model: params.model,
+      },
+      select: {
+        id: true,
+        githubReviewId: true,
       },
     })
   }
@@ -22,6 +27,30 @@ export class PullRequestReviewRepository {
       data: {
         githubReviewId,
       },
+      select: {
+        id: true,
+      },
     })
+  }
+
+  public async findLatestByPullRequestId(pullRequestId: string) {
+    return prisma.pullRequestReview.findFirst({
+      where: {
+        pullRequestId,
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
+    })
+  }
+
+  public async hasReview(pullRequestId: string): Promise<boolean> {
+    const count = await prisma.pullRequestReview.count({
+      where: {
+        pullRequestId,
+      },
+    })
+
+    return count > 0
   }
 }
