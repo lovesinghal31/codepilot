@@ -69,9 +69,9 @@ enum ChunkType {
 }
 
 enum ReviewStatus {
+    APPROVE
     COMMENT
-    APPPROVED
-    CHANGES_REQUESTED
+    REQUEST_CHANGES
 }
 
 model User {
