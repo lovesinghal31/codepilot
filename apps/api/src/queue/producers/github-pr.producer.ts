@@ -19,7 +19,7 @@ export class GithubPullRequestProducer {
     payload: QueueJobDto<typeof GITHUB_PULL_REQUEST_JOB_NAMES.REVIEW>
   ) {
     return this.queue.add(GITHUB_PULL_REQUEST_JOB_NAMES.REVIEW, payload, {
-      jobId: `${GITHUB_PULL_REQUEST_JOB_NAMES.REVIEW}_${payload.installationId}_${payload.repositoryId}_${payload.pullRequestId}`,
+      jobId: `${GITHUB_PULL_REQUEST_JOB_NAMES.REVIEW}_${payload.installationId}_${payload.pullRequestId}_${payload.pullNumber}`,
       priority: 1,
     })
   }

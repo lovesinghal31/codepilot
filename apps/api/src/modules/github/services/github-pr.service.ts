@@ -65,8 +65,10 @@ export class GithubPrService {
     })
     await queueModule.githubPullRequestProducer.review({
       installationId,
-      repositoryId: repository.id,
       pullRequestId: pullRequest.id,
+      owner: payload.repository.owner.login,
+      repo: payload.repository.name,
+      pullNumber: payload.pull_request.number,
     })
     logger.info(
       {

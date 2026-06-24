@@ -14,7 +14,7 @@ export class GithubPullRequestProcessor {
         {
           installationId: validatedData.installationId,
           pullRequestId: validatedData.pullRequestId,
-          repositoryId: validatedData.repositoryId,
+          pullNumber: validatedData.pullNumber,
         },
         "Processing github pull request review"
       )
