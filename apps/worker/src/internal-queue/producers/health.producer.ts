@@ -22,7 +22,7 @@ export class HealthProducer {
       HEALTH_JOB_NAMES.GENERATE_REPOSITORY_HEALTH,
       payload,
       {
-        jobId: `${HEALTH_JOB_NAMES.GENERATE_REPOSITORY_HEALTH}_${payload.repositoryId}`,
+        jobId: `${HEALTH_JOB_NAMES.GENERATE_REPOSITORY_HEALTH}_${payload.repositoryId}_${payload.afterCommitSha ?? "latest"}`,
         priority: 1,
       }
     )

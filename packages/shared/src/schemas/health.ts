@@ -2,6 +2,7 @@ import { z } from "zod"
 
 export const generateHealthSchema = z.object({
   repositoryId: z.uuid(),
+  afterCommitSha: z.string().optional(),
 })
 
 export const repositoryHealthResultSchema = z.object({

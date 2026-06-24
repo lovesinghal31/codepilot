@@ -9,7 +9,7 @@ import { httpLogger } from "@/middlewares/logger.middleware.js"
 
 export const configureExpress = (app: Express): void => {
   app.use(httpLogger)
-  
+
   app.set("trust proxy", 1)
 
   app.disable("x-powered-by")
@@ -24,6 +24,13 @@ export const configureExpress = (app: Express): void => {
     cors({
       origin: env.CORS_ORIGIN,
       credentials: true,
+    })
+  )
+
+  app.use(
+    "/webhooks/github",
+    express.raw({
+      type: "application/json",
     })
   )
 

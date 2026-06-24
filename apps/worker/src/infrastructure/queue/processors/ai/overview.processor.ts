@@ -24,6 +24,7 @@ export class OverviewProcessor {
       })
       await queueModule.healthProducer.generateRepositoryHealth({
         repositoryId: validatedData.repositoryId,
+        afterCommitSha: validatedData.afterCommitSha,
       })
     } catch (error) {
       logger.error(

@@ -1,7 +1,10 @@
 import { prisma } from "@repo/db"
 import { logger } from "@repo/shared/logger/index"
-import { OllamaProvider } from "./ollama.provider.js"
-import { GenerateEmbeddingsDto } from "@repo/shared/schemas/embedding"
+import { OllamaProvider } from "@/service/ai/ollama.provider.js"
+import {
+  GenerateEmbeddingsDto,
+  GenerateChunksEmbeddingsDto,
+} from "@repo/shared/schemas/embedding"
 import { queueModule } from "@/internal-queue/queue.module.js"
 import { telemetryService } from "@repo/shared/telemetry/telemetry.service"
 import { TELEMETRY_OPERATIONS } from "@repo/shared/telemetry/telemetry.constants"
@@ -12,15 +15,7 @@ export class EmbeddingService {
   private readonly MAX_EMBED_CHARS = 4096
   constructor(private readonly ollamaProvider = new OllamaProvider()) {}
 
-  async processChunks(data: GenerateEmbeddingsDto): Promise<void> {
-    const timer = new Stopwatch()
-    logger.info(
-      {
-        repositoryId: data.repositoryId,
-      },
-      "Starting repository embedding generation"
-    )
-
+  public async processRepository(data: GenerateEmbeddingsDto): Promise<void> {
     const chunks = await prisma.codeChunk.findMany({
       where: {
         repositoryId: data.repositoryId,
@@ -34,93 +29,179 @@ export class EmbeddingService {
       },
     })
 
+    await this.processChunkBatch({
+      repositoryId: data.repositoryId,
+      chunks,
+      shouldGenerateOverview: true,
+    })
+  }
+
+  public async processChunkIds(
+    data: GenerateChunksEmbeddingsDto
+  ): Promise<void> {
+    const chunks = await prisma.codeChunk.findMany({
+      where: {
+        id: {
+          in: data.chunkIds,
+        },
+      },
+      select: {
+        id: true,
+        content: true,
+      },
+    })
+
+    await this.processChunkBatch({
+      repositoryId: data.repositoryId,
+      chunks,
+      shouldGenerateOverview: true,
+      afterCommitSha: data.afterCommitSha,
+    })
+  }
+
+  private async processChunkBatch({
+    repositoryId,
+    chunks,
+    shouldGenerateOverview,
+    afterCommitSha,
+  }: {
+    repositoryId: string
+    chunks: Array<{
+      id: string
+      content: string
+    }>
+    shouldGenerateOverview: boolean
+    afterCommitSha?: string
+  }): Promise<void> {
+    const timer = new Stopwatch()
+    logger.info(
+      {
+        repositoryId,
+        chunks: chunks.length,
+      },
+      "Starting embedding generation"
+    )
+
     let processed = 0
     let failed = 0
 
-    for (let i = 0; i < chunks.length; i += this.BATCH_SIZE) {
-      const batch = chunks.slice(i, i + this.BATCH_SIZE)
-      const embeddings = await Promise.allSettled(
-        batch.map((chunk) => this.generateEmbeddingWithRetry(chunk.content))
-      )
-      for (let j = 0; j < embeddings.length; j++) {
-        const result = embeddings[j]
-        const chunk = batch[j]
-        if (result?.status === "rejected") {
-          failed++
-          logger.error(
-            {
-              repositoryId: data.repositoryId,
-              chunkId: chunk?.id,
-              error: result.reason,
-            },
-            "Embedding failed"
-          )
-          continue
+    try {
+      for (let i = 0; i < chunks.length; i += this.BATCH_SIZE) {
+        const batch = chunks.slice(i, i + this.BATCH_SIZE)
+        const embeddings = await Promise.allSettled(
+          batch.map((chunk) => this.generateEmbeddingWithRetry(chunk.content))
+        )
+        for (const [index, result] of embeddings.entries()) {
+          const chunk = batch[index]
+          if (!chunk) {
+            continue
+          }
+          if (result.status === "rejected") {
+            failed++
+            logger.error(
+              {
+                repositoryId,
+                chunkId: chunk.id,
+                error: result.reason,
+              },
+              "Failed to generate embedding for chunk"
+            )
+            continue
+          }
+          await this.upsertEmbedding(chunk.id, result.value)
+          processed++
         }
-        const vector = result?.value
-        await prisma.$executeRaw`
-          INSERT INTO code_embeddings (
-            id,
-            "chunkId",
-            embedding,
-            model,
-            dimensions,
-            "createdAt",
-            "updatedAt"
-          )
-          VALUES (
-            gen_random_uuid(),
-            ${chunk?.id},
-            ${`[${vector?.join(",")}]`}::vector,
-            'nomic-embed-text',
-            768,
-            NOW(),
-            NOW()
-          )
-          ON CONFLICT ("chunkId")
-          DO UPDATE SET
-            embedding = EXCLUDED.embedding,
-            model = EXCLUDED.model,
-            "updatedAt" = NOW()
-        `
-        processed++
+
+        logger.info(
+          {
+            repositoryId,
+            processed,
+            failed,
+            total: chunks.length,
+          },
+          "Embedding generation progress"
+        )
       }
-      logger.info(
-        {
-          repositoryId: data.repositoryId,
+
+      if (shouldGenerateOverview) {
+        await queueModule.overviewProducer.generateRepositoryOverview({
+          repositoryId,
+          afterCommitSha,
+        })
+      }
+
+      telemetryService.track({
+        operation: TELEMETRY_OPERATIONS.EMBEDDING_GENERATION,
+        repositoryId,
+        durationMs: timer.stop(),
+        success: true,
+        metadata: {
           processed,
           failed,
-          total: chunks.length,
+          incremental: !shouldGenerateOverview,
         },
-        "Embedding progress"
+      })
+
+      logger.info(
+        {
+          repositoryId,
+          processed,
+          failed,
+        },
+        "Embedding generation completed"
       )
+    } catch (error) {
+      telemetryService.track({
+        operation: TELEMETRY_OPERATIONS.EMBEDDING_GENERATION,
+        repositoryId,
+        durationMs: timer.stop(),
+        success: false,
+        metadata: {
+          error: error instanceof Error ? error.message : "Unknown error",
+        },
+      })
+
+      logger.error(
+        {
+          repositoryId,
+          error,
+        },
+        "Embedding generation failed"
+      )
+
+      throw error
     }
-    /**
-     * trigger overview
-     */
-    await queueModule.overviewProducer.generateRepositoryOverview({
-      repositoryId: data.repositoryId,
-    })
+  }
 
-    telemetryService.track({
-      operation: TELEMETRY_OPERATIONS.EMBEDDING_GENERATION,
-      repositoryId: data.repositoryId,
-      durationMs: timer.stop(),
-      success: true,
-      metadata: {
-        processed,
-        failed,
-      },
-    })
-
-    logger.info(
-      {
-        repositoryId: data.repositoryId,
-        processed,
-        failed,
-      },
-      "Repository embedding generation completed"
-    )
+  private async upsertEmbedding(
+    chunkId: string,
+    vector: number[]
+  ): Promise<void> {
+    await prisma.$executeRaw`
+      INSERT INTO code_embeddings (
+        id,
+        "chunkId",
+        embedding,
+        model,
+        dimensions,
+        "createdAt",
+        "updatedAt"
+      )
+      VALUES (
+        gen_random_uuid(),
+        ${chunkId},
+        ${`[${vector.join(",")}]`}::vector,
+        'nomic-embed-text',
+        768,
+        NOW(),
+        NOW()
+      )
+      ON CONFLICT ("chunkId")
+      DO UPDATE SET
+        embedding = EXCLUDED.embedding,
+        model = EXCLUDED.model,
+        "updatedAt" = NOW()
+    `
   }
 
   private truncateForEmbedding(text: string): string {
@@ -132,13 +213,8 @@ export class EmbeddingService {
         originalLength: text.length,
         truncatedTo: this.MAX_EMBED_CHARS,
       },
-      "chunk exceeded embedding context limit, truncating"
+      "Chunk exceeds embedding context window"
     )
-    /**
-     * Keep start + end context
-     * Better semantic preservation
-     */
-
     const headLength = Math.floor(this.MAX_EMBED_CHARS * 0.7)
     const tailLength = Math.floor(this.MAX_EMBED_CHARS * 0.3)
     return [text.slice(0, headLength), "\n...\n", text.slice(-tailLength)].join(
@@ -153,6 +229,7 @@ export class EmbeddingService {
   ): Promise<number[]> {
     try {
       const truncated = this.truncateForEmbedding(text)
+
       return await this.ollamaProvider.generateEmbedding(truncated)
     } catch (error) {
       const isContextError =
@@ -163,16 +240,18 @@ export class EmbeddingService {
       if (!isContextError || attempt >= 3) {
         throw error
       }
+
       const reducedMax = Math.floor(maxChars * 0.5)
+
       logger.warn(
         {
           attempt,
           originalMax: maxChars,
           newMax: reducedMax,
-          error: error instanceof Error ? error.message : String(error),
         },
-        "Context length exceeded, retrying with smaller chunk size"
+        "Retrying embedding generation with reduced context"
       )
+
       return this.generateEmbeddingWithRetry(text, reducedMax, attempt + 1)
     }
   }

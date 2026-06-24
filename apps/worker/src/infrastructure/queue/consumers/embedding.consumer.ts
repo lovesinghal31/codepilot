@@ -4,7 +4,10 @@ import { logger } from "@repo/shared/logger/index"
 import { EMBEDDING_JOB_NAMES } from "@repo/shared/contracts/embedding"
 import { QUEUE_NAMES } from "@repo/shared/constants/queue"
 import { EmbeddingProcessor } from "../processors/ai/embedding.processor.js"
-import { GenerateEmbeddingsDto } from "@repo/shared/schemas/embedding"
+import {
+  GenerateEmbeddingsDto,
+  GenerateChunksEmbeddingsDto,
+} from "@repo/shared/schemas/embedding"
 
 export class EmbeddingConsumer {
   private readonly worker: Worker
@@ -22,11 +25,18 @@ export class EmbeddingConsumer {
     this.initializeEvents()
   }
 
-  private async processJob(job: Job<GenerateEmbeddingsDto>): Promise<void> {
+  private async processJob(job: Job): Promise<void> {
     logger.info({ jobId: job.id, jobName: job.name }, "Processing job")
     switch (job.name) {
       case EMBEDDING_JOB_NAMES.GENERATE_EMBEDDINGS:
-        await this.embeddingProcessor.process(job)
+        await this.embeddingProcessor.processRepository(
+          job as Job<GenerateEmbeddingsDto>
+        )
+        break
+      case EMBEDDING_JOB_NAMES.GENERATE_CHUNKS_EMBEDDINGS:
+        await this.embeddingProcessor.processChunkIds(
+          job as Job<GenerateChunksEmbeddingsDto>
+        )
         break
       default:
         throw new UnrecoverableError(`Unknown job name: ${job.name}`)

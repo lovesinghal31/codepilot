@@ -9,6 +9,7 @@ export const TELEMETRY_OPERATIONS = {
   CACHE_HIT: "cache_hit",
   CACHE_MISS: "cache_miss",
   REPOSITORY_INGESTION: "repository_ingestion",
+  REPOSITORY_INCREMENTAL_INGESTION: "repository_incremental_ingestion",
 } as const
 
 export type TelemetryOperation =

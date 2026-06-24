@@ -82,9 +82,10 @@ model User {
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
 
-    accounts     Account[]
-    sessions     Session[]
-    repositories Repository[]
+    accounts           Account[]
+    sessions           Session[]
+    repositories       Repository[]
+    githubInstallation GithubInstallation?
 
     @@index([email])
     @@index([username])
@@ -150,7 +151,7 @@ model Repository {
 
     provider RepositoryProvider @default(GITHUB)
 
-    githubRepoId BigInt
+    githubRepoId BigInt @unique
 
     name        String
     fullName    String
@@ -168,7 +169,7 @@ model Repository {
     status RepositoryStatus @default(PENDING)
 
     lastIngestedAt DateTime?
-    lastSyncedAT   DateTime?
+    lastSyncedAt   DateTime?
 
     totalFiles  Int @default(0)
     totalChunks Int @default(0)
@@ -184,11 +185,16 @@ model Repository {
     overview         RepositoryOverview?
     repositoryHealth RepositoryHealth?
 
+    githubInstallationId String?
+    githubInstallation   GithubInstallation? @relation(fields: [githubInstallationId], references: [id], onDelete: Cascade)
+    pullRequests         PullRequest[]
+
     @@unique([userId, githubRepoId])
     @@index([userId])
     @@index([status])
     @@index([githubRepoId])
     @@index([fullName])
+    @@index([githubInstallationId])
     @@map("repositories")
 }
 
@@ -361,4 +367,80 @@ model RepositoryHealth {
 
     @@index([repositoryId])
     @@map("repository_health")
+}
+
+model GithubInstallation {
+    id String @id @default(uuid())
+
+    githubInstallationId BigInt @unique
+
+    accountId    BigInt
+    accountLogin String
+    accountType  String
+
+    installedByUserId String @unique
+    installedByUser   User   @relation(fields: [installedByUserId], references: [id], onDelete: Cascade)
+
+    suspendedAt DateTime?
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    repositories Repository[]
+
+    @@index([githubInstallationId])
+    @@index([accountLogin])
+    @@index([installedByUserId])
+    @@map("github_installations")
+}
+
+model PullRequest {
+    id String @id @default(uuid())
+
+    repositoryId String
+    repository   Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+
+    githubPrId     BigInt
+    githubPrNumber Int
+
+    title       String
+    description String? @db.Text
+
+    state       String
+    authorLogin String
+
+    sourceBranch String
+    targetBranch String
+
+    openedAt DateTime
+    closedAt DateTime?
+    mergedAt DateTime?
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    reviews PullRequestReview[]
+
+    @@unique([repositoryId, githubPrNumber])
+    @@index([repositoryId])
+    @@index([state])
+    @@map("pull_requests")
+}
+
+model PullRequestReview {
+    id String @id @default(uuid())
+
+    pullRequestId String
+    pullRequest   PullRequest @relation(fields: [pullRequestId], references: [id], onDelete: Cascade)
+
+    githubReviewId BigInt?
+    review         String  @db.Text
+
+    model       String?
+    generatedAt DateTime? @default(now())
+    createdAt  DateTime  @default(now())
+    updatedAt   DateTime  @updatedAt
+
+    @@index([pullRequestId])
+    @@map("pull_request_reviews")
 }
