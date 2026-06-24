@@ -54,22 +54,27 @@ export default function GitHubSetupPage({
 
   const abortRef = useRef(false)
 
-  const verifyInstallation = useCallback(
-    async (retryCount = 0) => {
-      const rawId = Array.isArray(installation_id)
-        ? installation_id[0]
-        : installation_id
+  const verifyInstallation = useCallback(async () => {
+    const rawId = Array.isArray(installation_id)
+      ? installation_id[0]
+      : installation_id
 
-      const installationId = Number(rawId)
+    const installationId = Number(rawId)
 
-      if (!rawId || isNaN(installationId) || installationId <= 0) {
-        const msg = "Invalid or missing installation ID."
-        setVerification({ status: "error", message: msg })
-        toast.error(msg)
-        return
-      }
+    if (!rawId || Number.isNaN(installationId) || installationId <= 0) {
+      const msg = "Invalid or missing installation ID."
+      setVerification({ status: "error", message: msg })
+      toast.error(msg)
+      return
+    }
 
-      setVerification({ status: "loading", attempt: retryCount + 1 })
+    for (let retryCount = 0; retryCount < MAX_RETRIES; retryCount++) {
+      if (abortRef.current) return
+
+      setVerification({
+        status: "loading",
+        attempt: retryCount + 1,
+      })
 
       try {
         const result = await GithubService.verifyAppInstallation({
@@ -79,44 +84,63 @@ export default function GitHubSetupPage({
         if (abortRef.current) return
 
         if (result.verified) {
-          setVerification({ status: "success", data: result })
+          setVerification({
+            status: "success",
+            data: result,
+          })
+
           toast.success("GitHub App installed successfully!")
           return
         }
 
-        // Not verified yet — retry if we have attempts left
-        if (retryCount < MAX_RETRIES - 1) {
-          await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS))
-          if (abortRef.current) return
-          return verifyInstallation(retryCount + 1)
-        }
+        const isLastAttempt = retryCount === MAX_RETRIES - 1
 
-        // Exhausted all retries — show the unverified result
-        setVerification({ status: "success", data: result })
-        toast.warning("Installation found but not yet verified.", {
-          description: `Account: ${result.accountLogin ?? "Unknown"}`,
-        })
+        if (isLastAttempt) {
+          setVerification({
+            status: "success",
+            data: result,
+          })
+
+          toast.warning("Installation found but not yet verified.", {
+            description: `Account: ${result.accountLogin ?? "Unknown"}`,
+          })
+
+          return
+        }
       } catch (error) {
         if (abortRef.current) return
 
-        // On error, retry if we have attempts left (webhook may not have arrived yet)
-        if (retryCount < MAX_RETRIES - 1) {
-          await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS))
-          if (abortRef.current) return
-          return verifyInstallation(retryCount + 1)
-        }
+        const isLastAttempt = retryCount === MAX_RETRIES - 1
 
-        const msg = getErrorMessage(error)
-        setVerification({ status: "error", message: msg })
-        toast.error("Verification failed", { description: msg })
+        if (isLastAttempt) {
+          const msg = getErrorMessage(error)
+
+          setVerification({
+            status: "error",
+            message: msg,
+          })
+
+          toast.error("Verification failed", {
+            description: msg,
+          })
+
+          return
+        }
       }
-    },
-    [installation_id]
-  )
+
+      await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS))
+    }
+  }, [installation_id])
 
   useEffect(() => {
     abortRef.current = false
-    verifyInstallation()
+
+    const run = async () => {
+      await verifyInstallation()
+    }
+
+    void run()
+
     return () => {
       abortRef.current = true
     }
@@ -346,7 +370,7 @@ function ErrorCard({
   onNavigate,
 }: {
   message: string
-  onRetry: () => void
+  onRetry: () => Promise<void>
   onNavigate: () => void
 }) {
   const [isRetrying, setIsRetrying] = useState(false)
