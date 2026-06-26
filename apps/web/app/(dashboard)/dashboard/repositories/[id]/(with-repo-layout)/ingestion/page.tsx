@@ -21,12 +21,12 @@ import { useRepositoryStore } from "@/store/repository.store"
 import {
   RepoStatusBadge,
   IngestionStatusBadge,
-} from "../_components/status-badge"
+} from "../../_components/status-badge"
 import {
   formatDate,
   formatDuration,
   INGESTION_STATUS_CONFIG,
-} from "../_lib/utils"
+} from "../../_lib/utils"
 
 export default function RepositoryIngestionPage() {
   const repository = useRepositoryStore((s) => s.repository)

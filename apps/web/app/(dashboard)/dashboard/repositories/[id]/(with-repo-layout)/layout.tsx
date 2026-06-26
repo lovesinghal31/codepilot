@@ -6,10 +6,10 @@ import { RepoService } from "@/hooks/services/repo"
 import { useRepositoryStore } from "@/store/repository.store"
 import { toast } from "sonner"
 import { getErrorMessage } from "@/lib/error-handler"
-import { RepositoryDetailSkeleton } from "./_components/repository-skeleton"
-import { RepositoryErrorState } from "./_components/error-state"
-import { RepositoryHeader } from "./_components/repository-header"
-import { RepositoryTabNav } from "./_components/repository-tab-nav"
+import { RepositoryDetailSkeleton } from "../_components/repository-skeleton"
+import { RepositoryErrorState } from "../_components/error-state"
+import { RepositoryHeader } from "../_components/repository-header"
+import { RepositoryTabNav } from "../_components/repository-tab-nav"
 
 // ─── Layout ─────────────────────────────────────────────────────────────────────
 

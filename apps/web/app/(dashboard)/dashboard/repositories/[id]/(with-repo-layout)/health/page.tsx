@@ -19,7 +19,7 @@ import { Badge } from "@repo/ui/components/badge"
 import { Skeleton } from "@repo/ui/components/skeleton"
 import { Separator } from "@repo/ui/components/separator"
 import { useRepositoryStore } from "@/store/repository.store"
-import { formatDate } from "../_lib/utils"
+import { formatDate } from "../../_lib/utils"
 
 function getScoreColor(score: number) {
   if (score >= 80) return "text-emerald-500"

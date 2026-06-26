@@ -33,8 +33,8 @@ import { getErrorMessage } from "@/lib/error-handler"
 import { SearchService } from "@/hooks/services/search"
 import type { SemanticSearchResult } from "@repo/shared/types/domain/ai/semantic-search"
 import { useRepositoryStore } from "@/store/repository.store"
-import { HighlightedCode } from "../_components/highlighted-code"
-import { ChatMarkdown } from "../chat/_components/chat-markdown"
+import { HighlightedCode } from "../../_components/highlighted-code"
+import { ChatMarkdown } from "../../chat/_components/chat-markdown"
 import "../search-highlight.css"
 
 export default function RepositorySearchPage() {
