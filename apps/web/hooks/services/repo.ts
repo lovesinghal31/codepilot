@@ -1,19 +1,16 @@
 import { api } from "@/lib/api/index"
 import type { ApiResponse } from "@repo/shared/types/ApiResponse"
 import { getErrorMessage } from "@/lib/error-handler"
-import type { ConnectRepositoryDto } from "@repo/shared/schemas/dto/repository.validation"
 import type {
   DbRepositoryWithIngestion,
   LatestIngestionStatusResponse,
   RepositoryOverviewResponse,
   RepositoryHealthResponse,
-  ConnectRepositoryResponse,
   IngestRepositoryResponse,
 } from "@repo/shared/types/domain/repository/repository.types"
 
 export class RepoService {
   private static readonly ENDPOINTS = {
-    CONNECT_REPOSITORY: "/repository/connect",
     GET_REPOSITORIES: "/repository",
     GET_REPOSITORY_BY_ID: (repositoryId: string) =>
       `/repository/${repositoryId}`,
@@ -26,22 +23,6 @@ export class RepoService {
     GET_REPOSITORY_HEALTH: (repositoryId: string) =>
       `/repository/${repositoryId}/health`,
   } as const
-
-  public static async connectRepository(dto: ConnectRepositoryDto) {
-    try {
-      const response = await api.post<ApiResponse<ConnectRepositoryResponse>>(
-        this.ENDPOINTS.CONNECT_REPOSITORY,
-        dto
-      )
-      const result = response.data.data
-      if (!result) {
-        throw new Error("Failed to connect repository")
-      }
-      return result
-    } catch (error) {
-      throw new Error(getErrorMessage(error))
-    }
-  }
 
   public static async getRepositories() {
     try {

@@ -2,7 +2,6 @@ import type { NextFunction, Request, Response } from "express"
 import { repositoryService } from "./repository.service.js"
 import {
   repositoryParamsSchema,
-  type ConnectRepositoryDto,
   type RepositoryParamsDto,
 } from "@repo/shared/schemas/dto/repository.validation"
 import { ApiError } from "@repo/shared/types/ApiError"
@@ -14,47 +13,10 @@ import type {
   RepositoryOverviewResponse,
   RepositoryHealthResponse,
 } from "@repo/shared/types/domain/repository/repository.types"
-import type {
-  ConnectRepositoryResponse,
-  IngestRepositoryResponse,
-} from "@repo/shared/types/domain/repository/repository.types"
+import type { IngestRepositoryResponse } from "@repo/shared/types/domain/repository/repository.types"
 
 export class RepositoryController {
   private readonly repositoryService = repositoryService
-
-  public connectRepository = async (
-    request: Request<
-      Record<string, never>,
-      ApiResponse<ConnectRepositoryResponse>,
-      ConnectRepositoryDto
-    >,
-    response: Response<ApiResponse<ConnectRepositoryResponse>>,
-    next: NextFunction
-  ): Promise<void> => {
-    try {
-      const userId = request.user?.id
-      if (!userId) {
-        throw new ApiError(401, "Unauthorized")
-      }
-      const result = await this.repositoryService.connectRepository(
-        userId,
-        request.body.githubRepoId
-      )
-      response
-        .status(201)
-        .json(
-          new ApiResponse<ConnectRepositoryResponse>(
-            true,
-            result.alreadyExists
-              ? "Repository already connected"
-              : "Repository connected successfully",
-            result
-          )
-        )
-    } catch (error) {
-      next(error)
-    }
-  }
 
   public ingestRepository = async (
     request: Request<RepositoryParamsDto>,

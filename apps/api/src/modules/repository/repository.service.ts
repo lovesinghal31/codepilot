@@ -1,5 +1,4 @@
 import { prisma } from "@repo/db"
-import { githubRepositoryProvider } from "./providers/github-repository.provider.js"
 import { REPOSITORY_ERRORS } from "./repository.constants.js"
 import { ApiError } from "@repo/shared/types/ApiError"
 import { queueModule } from "@/queue/queue.module.js"
@@ -14,64 +13,8 @@ import {
 import { safeJson } from "@repo/shared/utils/serialize"
 
 class RepositoryService {
-  private readonly githubRepositoryProvider = githubRepositoryProvider
   private readonly cache = Cache.getInstance()
   private readonly cacheKeys = cacheKeys
-
-  async connectRepository(userId: string, githubRepoId: number) {
-    /**
-     * fetch repo from github
-     */
-
-    const githubRepo = await this.githubRepositoryProvider.getRepository(
-      userId,
-      githubRepoId
-    )
-    /**
-     * idempotent
-     */
-    const existing = await prisma.repository.findFirst({
-      where: {
-        userId,
-        githubRepoId: BigInt(githubRepo.id),
-      },
-    })
-    if (existing) {
-      return {
-        repositoryId: existing.id,
-        connected: true,
-        alreadyExists: true,
-      }
-    }
-    /**
-     * create repo
-     */
-    const repository = await prisma.repository.create({
-      data: {
-        userId,
-        githubRepoId: BigInt(githubRepo.id),
-        name: githubRepo.name,
-        fullName: githubRepo.full_name,
-        owner: githubRepo.owner.login,
-        description: githubRepo.description,
-        url: githubRepo.html_url,
-        cloneUrl: githubRepo.clone_url,
-        defaultBranch: githubRepo.default_branch,
-        isPrivate: githubRepo.private,
-        visibility: githubRepo.private ? "PRIVATE" : "PUBLIC",
-        status: "PENDING",
-      },
-      select: {
-        id: true,
-        name: true,
-      },
-    })
-    return {
-      repositoryId: repository.id,
-      connected: true,
-      alreadyExists: false,
-    }
-  }
 
   public async ingestRepository(userId: string, repositoryId: string) {
     /**
