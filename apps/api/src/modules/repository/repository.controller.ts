@@ -7,7 +7,6 @@ import {
 } from "@repo/shared/schemas/dto/repository.validation"
 import { ApiError } from "@repo/shared/types/ApiError"
 import { ApiResponse } from "@repo/shared/types/ApiResponse"
-import { GithubRepository } from "@repo/shared/schemas/github"
 import { safeJson } from "@repo/shared/utils/serialize"
 import type {
   DbRepositoryWithIngestion,
@@ -22,32 +21,6 @@ import type {
 
 export class RepositoryController {
   private readonly repositoryService = repositoryService
-
-  public getGithubRepositories = async (
-    request: Request,
-    response: Response,
-    next: NextFunction
-  ): Promise<void> => {
-    try {
-      const userId = request.user?.id
-      if (!userId) {
-        throw new ApiError(401, "Unauthorized")
-      }
-      const repositories =
-        await this.repositoryService.getGithubRepositories(userId)
-      response
-        .status(200)
-        .json(
-          new ApiResponse<GithubRepository[]>(
-            true,
-            "Fetched GitHub repositories successfully",
-            repositories
-          )
-        )
-    } catch (error) {
-      next(error)
-    }
-  }
 
   public connectRepository = async (
     request: Request<

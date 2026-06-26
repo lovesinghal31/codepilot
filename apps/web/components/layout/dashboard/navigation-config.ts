@@ -44,11 +44,6 @@ export const DASHBOARD_NAV_ITEMS: readonly NavItem[] = [
     icon: RiGitRepositoryLine,
   },
   {
-    label: "Connected Repositories",
-    href: ROUTES.DASHBOARD.CONNECTED_REPOSITORIES,
-    icon: RiGitRepositoryLine,
-  },
-  {
     label: "Settings",
     href: ROUTES.DASHBOARD.SETTINGS,
     icon: RiSettings3Line,

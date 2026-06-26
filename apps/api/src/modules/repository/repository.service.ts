@@ -18,10 +18,6 @@ class RepositoryService {
   private readonly cache = Cache.getInstance()
   private readonly cacheKeys = cacheKeys
 
-  public async getGithubRepositories(userId: string) {
-    return this.githubRepositoryProvider.getRepositories(userId)
-  }
-
   async connectRepository(userId: string, githubRepoId: number) {
     /**
      * fetch repo from github

@@ -8,17 +8,6 @@ import { connectRepositorySchema } from "@repo/shared/schemas/dto/repository.val
 const router: ExpressRouter = Router()
 const repositoryController = new RepositoryController()
 
-router.get(
-  "/github",
-  rateLimiter.limit({
-    maxRequests: 20,
-    windowSizeInSeconds: 60,
-    endPointName: "/repository/github",
-  }),
-  authMiddleware.authenticate,
-  repositoryController.getGithubRepositories
-)
-
 router.post(
   "/connect",
   rateLimiter.limit({

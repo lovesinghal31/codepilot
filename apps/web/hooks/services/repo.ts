@@ -1,7 +1,6 @@
 import { api } from "@/lib/api/index"
 import type { ApiResponse } from "@repo/shared/types/ApiResponse"
 import { getErrorMessage } from "@/lib/error-handler"
-import type { GithubRepository } from "@repo/shared/schemas/github"
 import type { ConnectRepositoryDto } from "@repo/shared/schemas/dto/repository.validation"
 import type {
   DbRepositoryWithIngestion,
@@ -14,7 +13,6 @@ import type {
 
 export class RepoService {
   private static readonly ENDPOINTS = {
-    DISCOVER_REPOSITORIES: "/repository/github",
     CONNECT_REPOSITORY: "/repository/connect",
     GET_REPOSITORIES: "/repository",
     GET_REPOSITORY_BY_ID: (repositoryId: string) =>
@@ -28,21 +26,6 @@ export class RepoService {
     GET_REPOSITORY_HEALTH: (repositoryId: string) =>
       `/repository/${repositoryId}/health`,
   } as const
-
-  public static async discoverRepositories() {
-    try {
-      const response = await api.get<ApiResponse<GithubRepository[]>>(
-        this.ENDPOINTS.DISCOVER_REPOSITORIES
-      )
-      const repositories = response.data.data
-      if (!repositories) {
-        throw new Error("Failed to fetch repositories")
-      }
-      return repositories
-    } catch (error) {
-      throw new Error(getErrorMessage(error))
-    }
-  }
 
   public static async connectRepository(dto: ConnectRepositoryDto) {
     try {
