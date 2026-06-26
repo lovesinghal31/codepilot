@@ -38,9 +38,3 @@ export interface LatestIngestionStatusResponse {
     error: string | null
   } | null
 }
-
-export interface IngestRepositoryResponse {
-  repositoryId: string
-  ingestionId: string
-  status: string
-}

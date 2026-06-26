@@ -28,17 +28,6 @@ router.get(
   repositoryController.getRepositoryById
 )
 
-router.post(
-  "/:repositoryId/ingest",
-  rateLimiter.limit({
-    maxRequests: 5,
-    windowSizeInSeconds: 60,
-    endPointName: "/repository/:repositoryId/ingest",
-  }),
-  authMiddleware.authenticate,
-  repositoryController.ingestRepository
-)
-
 router.get(
   "/:repositoryId/status",
   rateLimiter.limit({

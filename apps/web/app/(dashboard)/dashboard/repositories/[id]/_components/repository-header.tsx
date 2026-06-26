@@ -7,7 +7,6 @@ import {
   RiArrowLeftLine,
   RiLoader4Line,
   RiRefreshLine,
-  RiPlayLine,
   RiChat1Line,
   RiSparklingLine,
   RiMore2Line,
@@ -30,19 +29,14 @@ export function RepositoryHeader() {
   const router = useRouter()
   const repository = useRepositoryStore((s) => s.repository)
   const repositoryId = useRepositoryStore((s) => s.repositoryId)
-  const isIngesting = useRepositoryStore((s) => s.isIngesting)
   const isLatestStatusLoading = useRepositoryStore(
     (s) => s.isLatestStatusLoading
   )
   const isOverviewLoading = useRepositoryStore((s) => s.isOverviewLoading)
   const isHealthLoading = useRepositoryStore((s) => s.isHealthLoading)
 
-  const {
-    handleIngestRepository,
-    handleFetchLatestStatus,
-    fetchOverview,
-    fetchHealth,
-  } = useRepositoryActions()
+  const { handleFetchLatestStatus, fetchOverview, fetchHealth } =
+    useRepositoryActions()
 
   if (!repository || !repositoryId) return null
 
@@ -89,19 +83,6 @@ export function RepositoryHeader() {
         >
           <RiChat1Line className="size-3.5" />
           Chat with Repository
-        </Button>
-        <Button
-          variant="default"
-          size="sm"
-          onClick={handleIngestRepository}
-          disabled={isIngesting || repository.status === "INGESTING"}
-        >
-          {isIngesting ? (
-            <RiLoader4Line className="size-3.5 animate-spin" />
-          ) : (
-            <RiPlayLine className="size-3.5" />
-          )}
-          {isIngesting ? "Starting…" : "Ingest Repository"}
         </Button>
         <DropdownMenu>
           <DropdownMenuTrigger

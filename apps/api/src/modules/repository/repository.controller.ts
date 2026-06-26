@@ -13,39 +13,9 @@ import type {
   RepositoryOverviewResponse,
   RepositoryHealthResponse,
 } from "@repo/shared/types/domain/repository/repository.types"
-import type { IngestRepositoryResponse } from "@repo/shared/types/domain/repository/repository.types"
 
 export class RepositoryController {
   private readonly repositoryService = repositoryService
-
-  public ingestRepository = async (
-    request: Request<RepositoryParamsDto>,
-    response: Response<ApiResponse<IngestRepositoryResponse>>,
-    next: NextFunction
-  ): Promise<void> => {
-    try {
-      const userId = request.user?.id
-      if (!userId) {
-        throw new ApiError(401, "Unauthorized")
-      }
-      const { repositoryId } = repositoryParamsSchema.parse(request.params)
-      const result = await this.repositoryService.ingestRepository(
-        userId,
-        repositoryId
-      )
-      response
-        .status(202)
-        .json(
-          new ApiResponse<IngestRepositoryResponse>(
-            true,
-            "Repository ingestion started successfully",
-            result
-          )
-        )
-    } catch (error) {
-      next(error)
-    }
-  }
 
   public getRepositoryStatus = async (
     request: Request<RepositoryParamsDto>,

@@ -6,7 +6,6 @@ import type {
   LatestIngestionStatusResponse,
   RepositoryOverviewResponse,
   RepositoryHealthResponse,
-  IngestRepositoryResponse,
 } from "@repo/shared/types/domain/repository/repository.types"
 
 export class RepoService {
@@ -16,8 +15,6 @@ export class RepoService {
       `/repository/${repositoryId}`,
     GET_LATEST_INGESTION_STATUS: (repositoryId: string) =>
       `/repository/${repositoryId}/status`,
-    INGEST_REPOSITORY: (repositoryId: string) =>
-      `/repository/${repositoryId}/ingest`,
     GET_REPOSITORY_OVERVIEW: (repositoryId: string) =>
       `/repository/${repositoryId}/overview`,
     GET_REPOSITORY_HEALTH: (repositoryId: string) =>
@@ -64,21 +61,6 @@ export class RepoService {
         throw new Error("Failed to fetch ingestion status")
       }
       return status
-    } catch (error) {
-      throw new Error(getErrorMessage(error))
-    }
-  }
-
-  public static async ingestRepository(repositoryId: string) {
-    try {
-      const response = await api.post<ApiResponse<IngestRepositoryResponse>>(
-        this.ENDPOINTS.INGEST_REPOSITORY(repositoryId)
-      )
-      const result = response.data.data
-      if (!result) {
-        throw new Error("Failed to start repository ingestion")
-      }
-      return result
     } catch (error) {
       throw new Error(getErrorMessage(error))
     }

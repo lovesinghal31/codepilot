@@ -6,8 +6,6 @@ import { getErrorMessage } from "@/lib/error-handler"
 
 export function useRepositoryActions() {
   const repositoryId = useRepositoryStore((s) => s.repositoryId)
-  const setIsIngesting = useRepositoryStore((s) => s.setIsIngesting)
-  const setIngestResult = useRepositoryStore((s) => s.setIngestResult)
   const setIsLatestStatusLoading = useRepositoryStore(
     (s) => s.setIsLatestStatusLoading
   )
@@ -18,20 +16,6 @@ export function useRepositoryActions() {
   const setOverview = useRepositoryStore((s) => s.setOverview)
   const setIsHealthLoading = useRepositoryStore((s) => s.setIsHealthLoading)
   const setHealth = useRepositoryStore((s) => s.setHealth)
-
-  const handleIngestRepository = useCallback(async () => {
-    if (!repositoryId) return
-    try {
-      setIsIngesting(true)
-      const result = await RepoService.ingestRepository(repositoryId)
-      setIngestResult(result)
-      toast.success("Repository ingestion started successfully")
-    } catch (error) {
-      toast.error(getErrorMessage(error))
-    } finally {
-      setIsIngesting(false)
-    }
-  }, [repositoryId, setIsIngesting, setIngestResult])
 
   const handleFetchLatestStatus = useCallback(async () => {
     if (!repositoryId) return
@@ -75,7 +59,6 @@ export function useRepositoryActions() {
   }, [repositoryId, setIsHealthLoading, setHealth])
 
   return {
-    handleIngestRepository,
     handleFetchLatestStatus,
     fetchOverview,
     fetchHealth,

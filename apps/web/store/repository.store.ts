@@ -13,14 +13,6 @@ type RepositoryState = {
   isLoading: boolean
   error: string | null
 
-  // Ingestion trigger
-  isIngesting: boolean
-  ingestResult: {
-    repositoryId: string
-    ingestionId: string
-    status: string
-  } | null
-
   // Latest status
   isLatestStatusLoading: boolean
   latestIngestionStatus: LatestIngestionStatusResponse | null
@@ -38,8 +30,6 @@ type RepositoryState = {
   setRepository: (repository: DbRepositoryWithIngestion | null) => void
   setIsLoading: (isLoading: boolean) => void
   setError: (error: string | null) => void
-  setIsIngesting: (isIngesting: boolean) => void
-  setIngestResult: (result: RepositoryState["ingestResult"]) => void
   setIsLatestStatusLoading: (isLoading: boolean) => void
   setLatestIngestionStatus: (
     status: LatestIngestionStatusResponse | null
@@ -56,8 +46,6 @@ const initialState = {
   repository: null,
   isLoading: true,
   error: null,
-  isIngesting: false,
-  ingestResult: null,
   isLatestStatusLoading: false,
   latestIngestionStatus: null,
   isOverviewLoading: false,
@@ -73,8 +61,6 @@ export const useRepositoryStore = create<RepositoryState>((set) => ({
   setRepository: (repository) => set({ repository }),
   setIsLoading: (isLoading) => set({ isLoading }),
   setError: (error) => set({ error }),
-  setIsIngesting: (isIngesting) => set({ isIngesting }),
-  setIngestResult: (ingestResult) => set({ ingestResult }),
   setIsLatestStatusLoading: (isLatestStatusLoading) =>
     set({ isLatestStatusLoading }),
   setLatestIngestionStatus: (latestIngestionStatus) =>
