@@ -24,7 +24,7 @@ import { Badge } from "@repo/ui/components/badge"
 import { Skeleton } from "@repo/ui/components/skeleton"
 import { Separator } from "@repo/ui/components/separator"
 import { useRepositoryStore } from "@/store/repository.store"
-import { formatDate } from "./_lib/utils"
+import { formatDate } from "../_lib/utils"
 
 export default function RepositoryOverviewPage() {
   const repository = useRepositoryStore((s) => s.repository)

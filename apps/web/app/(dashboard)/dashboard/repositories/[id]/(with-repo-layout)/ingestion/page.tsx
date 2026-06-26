@@ -2,11 +2,7 @@
 
 import {
   RiTimeLine,
-  RiLoader4Line,
-  RiCheckLine,
-  RiCloseLine,
   RiRefreshLine,
-  RiPlayLine,
   RiFileTextLine,
   RiPuzzleLine,
   RiGitBranchLine,
@@ -15,7 +11,6 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@repo/ui/components/card"
@@ -23,15 +18,24 @@ import { Badge } from "@repo/ui/components/badge"
 import { Skeleton } from "@repo/ui/components/skeleton"
 import { Separator } from "@repo/ui/components/separator"
 import { useRepositoryStore } from "@/store/repository.store"
-import { RepoStatusBadge, IngestionStatusBadge } from "../_components/status-badge"
-import { formatDate, formatDuration, INGESTION_STATUS_CONFIG } from "../_lib/utils"
+import {
+  RepoStatusBadge,
+  IngestionStatusBadge,
+} from "../../_components/status-badge"
+import {
+  formatDate,
+  formatDuration,
+  INGESTION_STATUS_CONFIG,
+} from "../../_lib/utils"
 
 export default function RepositoryIngestionPage() {
   const repository = useRepositoryStore((s) => s.repository)
-  const isIngesting = useRepositoryStore((s) => s.isIngesting)
-  const ingestResult = useRepositoryStore((s) => s.ingestResult)
-  const isLatestStatusLoading = useRepositoryStore((s) => s.isLatestStatusLoading)
-  const latestIngestionStatus = useRepositoryStore((s) => s.latestIngestionStatus)
+  const isLatestStatusLoading = useRepositoryStore(
+    (s) => s.isLatestStatusLoading
+  )
+  const latestIngestionStatus = useRepositoryStore(
+    (s) => s.latestIngestionStatus
+  )
 
   if (!repository) return null
 
@@ -79,7 +83,9 @@ export default function RepositoryIngestionPage() {
                       Repository Status
                     </p>
                     <div className="mt-1">
-                      <RepoStatusBadge status={latestIngestionStatus.repositoryStatus} />
+                      <RepoStatusBadge
+                        status={latestIngestionStatus.repositoryStatus}
+                      />
                     </div>
                   </div>
                   {latestIngestionStatus.ingestion && (
@@ -89,7 +95,9 @@ export default function RepositoryIngestionPage() {
                           Ingestion Status
                         </p>
                         <div className="mt-1">
-                          <IngestionStatusBadge status={latestIngestionStatus.ingestion.status} />
+                          <IngestionStatusBadge
+                            status={latestIngestionStatus.ingestion.status}
+                          />
                         </div>
                       </div>
                       <div>
@@ -183,87 +191,6 @@ export default function RepositoryIngestionPage() {
         </Card>
       )}
 
-      {/* Ingestion Triggered Result */}
-      {(isIngesting || ingestResult) && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <RiPlayLine className="size-4 text-muted-foreground" />
-              Ingestion Triggered
-            </CardTitle>
-            <CardDescription>
-              Result of the latest ingestion request
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {isIngesting ? (
-              <div className="space-y-4">
-                <div className="grid gap-4 sm:grid-cols-3">
-                  {Array.from({ length: 3 }).map((_, i) => (
-                    <div key={i} className="space-y-2">
-                      <Skeleton className="h-3 w-20" />
-                      <Skeleton className="h-5 w-28" />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ) : ingestResult ? (
-              <div className="grid gap-4 sm:grid-cols-3">
-                <div>
-                  <p className="text-xs text-muted-foreground">Status</p>
-                  <div className="mt-1">
-                    <Badge
-                      variant={
-                        ingestResult.status === "QUEUED"
-                          ? "outline"
-                          : ingestResult.status === "RUNNING"
-                            ? "secondary"
-                            : ingestResult.status === "SUCCESS"
-                              ? "default"
-                              : ingestResult.status === "FAILED"
-                                ? "destructive"
-                                : "outline"
-                      }
-                    >
-                      {ingestResult.status === "QUEUED" && (
-                        <RiTimeLine className="size-3" />
-                      )}
-                      {ingestResult.status === "RUNNING" && (
-                        <RiLoader4Line className="size-3 animate-spin" />
-                      )}
-                      {ingestResult.status === "SUCCESS" && (
-                        <RiCheckLine className="size-3" />
-                      )}
-                      {ingestResult.status === "FAILED" && (
-                        <RiCloseLine className="size-3" />
-                      )}
-                      {ingestResult.status}
-                    </Badge>
-                  </div>
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Ingestion ID</p>
-                  <p className="mt-1 font-mono text-xs font-medium">
-                    {ingestResult.ingestionId}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Repository ID</p>
-                  <p className="mt-1 font-mono text-xs font-medium">
-                    {ingestResult.repositoryId}
-                  </p>
-                </div>
-              </div>
-            ) : null}
-          </CardContent>
-          {ingestResult && (
-            <CardFooter className="text-xs text-muted-foreground">
-              Use &ldquo;Fetch Latest Status&rdquo; to track ingestion progress
-            </CardFooter>
-          )}
-        </Card>
-      )}
-
       {/* Ingestion History */}
       <Card>
         <CardHeader>
@@ -300,7 +227,7 @@ export default function RepositoryIngestionPage() {
                     <div className="flex items-center gap-3">
                       <Badge variant={ingestionConfig.variant}>
                         <IngestionIcon
-                          className={`size-3${ingestion.status === "RUNNING" ? " animate-spin" : ""}`}
+                          className={`size-3${ingestion.status === "RUNNING" ? "animate-spin" : ""}`}
                         />
                         {ingestionConfig.label}
                       </Badge>
