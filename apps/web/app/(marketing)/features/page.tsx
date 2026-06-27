@@ -50,32 +50,32 @@ import type { ComponentType } from "react"
 
 type IconComponent = ComponentType<{ className?: string }>
 
-type FeatureCardData = {
+interface FeatureCardData {
   icon: IconComponent
   title: string
   description: string
   status: "live" | "coming-soon"
 }
 
-type CategoryCardData = {
+interface CategoryCardData {
   icon: IconComponent
   title: string
   description: string
   highlights: string[]
 }
 
-type WorkflowStepData = {
+interface WorkflowStepData {
   step: string
   title: string
   description: string
   icon: IconComponent
 }
 
-type ComparisonItem = {
+interface ComparisonItem {
   text: string
 }
 
-type FAQItem = {
+interface FAQItem {
   question: string
   answer: string
 }

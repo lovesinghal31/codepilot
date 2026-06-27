@@ -166,7 +166,7 @@ export default function DashboardPage() {
   )
 }
 
-type InfoCardProps = {
+interface InfoCardProps {
   title: string
   value?: string
   icon: React.ReactNode
@@ -226,7 +226,7 @@ function InfoCard({ title, value, icon, loading, copyValue }: InfoCardProps) {
   )
 }
 
-type ProfileFieldProps = {
+interface ProfileFieldProps {
   label: string
   value?: string
   loading: boolean

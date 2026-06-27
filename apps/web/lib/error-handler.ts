@@ -1,6 +1,6 @@
 import axios, { AxiosError } from "axios"
 
-type ApiErrorResponse = {
+interface ApiErrorResponse {
   success?: false
   message?: string
   code?: string

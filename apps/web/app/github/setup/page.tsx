@@ -43,7 +43,7 @@ type VerificationState =
 export default function GitHubSetupPage({
   searchParams,
 }: {
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
   const { installation_id, setup_action } = use(searchParams)
   const router = useRouter()

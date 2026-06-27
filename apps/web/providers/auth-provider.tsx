@@ -8,7 +8,7 @@ import { ApiResponse } from "@repo/shared/types/ApiResponse"
 import { IUser } from "@repo/shared/types/domain/auth/user.types"
 import { useRouter } from "next/navigation"
 
-type Props = {
+interface Props {
   children: React.ReactNode
 }
 

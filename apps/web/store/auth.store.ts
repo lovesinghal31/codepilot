@@ -1,7 +1,7 @@
 import { create } from "zustand"
 import type { IUser } from "@repo/shared/types/domain/auth/user.types"
 
-type AuthState = {
+interface AuthState {
   user: IUser | null
   isLoading: boolean
   setUser: (user: IUser | null) => void

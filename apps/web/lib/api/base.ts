@@ -10,7 +10,7 @@ if (!API_URL) {
   throw new Error("Missing NEXT_PUBLIC_API_URL environment variable")
 }
 
-type CreateApiClientOptions = {
+interface CreateApiClientOptions {
   timeout?: number
   headers?: Record<string, string>
 }

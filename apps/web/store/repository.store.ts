@@ -6,7 +6,7 @@ import type {
   RepositoryHealthResponse,
 } from "@repo/shared/types/domain/repository/repository.types"
 
-type RepositoryState = {
+interface RepositoryState {
   // Core data
   repositoryId: string | null
   repository: DbRepositoryWithIngestion | null
