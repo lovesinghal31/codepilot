@@ -9,6 +9,7 @@ const TABS = [
   { label: "Search", href: "/search" },
   { label: "Ingestion", href: "/ingestion" },
   { label: "Health", href: "/health" },
+  { label: "Pull Requests", href: "/pull-requests" },
 ] as const
 
 export function RepositoryTabNav() {
