@@ -55,7 +55,7 @@ export class PullRequestReviewGenerator {
         model: env.OLLAMA_OVERVIEW_MODEL,
         temperature: 0,
         maxTokens: 2000,
-        timeoutMs: 120_000,
+        timeoutMs: 150_000,
       })
 
       return this.wrapReview(review)
