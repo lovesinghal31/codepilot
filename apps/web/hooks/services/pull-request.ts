@@ -26,7 +26,7 @@ export class PullRequestService {
     try {
       const response = await api.get<
         ApiResponse<PullRequestsByRepositoryIdResponse>
-      >(this.ENDPOINTS.GET_PULL_REQUESTS_BY_REPOSITORY_ID(repositoryId))
+      >(PullRequestService.ENDPOINTS.GET_PULL_REQUESTS_BY_REPOSITORY_ID(repositoryId))
       const pullRequests = response.data.data
       if (!pullRequests) {
         throw new Error("Failed to fetch pull requests")
@@ -43,7 +43,7 @@ export class PullRequestService {
     try {
       const response = await api.get<
         ApiResponse<PullRequestWithReviewsResponse>
-      >(this.ENDPOINTS.GET_PULL_REQUEST_BY_ID(pullRequestId))
+      >(PullRequestService.ENDPOINTS.GET_PULL_REQUEST_BY_ID(pullRequestId))
       const pullRequest = response.data.data
       if (!pullRequest) {
         throw new Error("Failed to fetch pull request")
@@ -61,7 +61,7 @@ export class PullRequestService {
       const response = await api.get<
         ApiResponse<PullRequestReviewsByPullRequestIdResponse>
       >(
-        this.ENDPOINTS.GET_PULL_REQUEST_REVIEWS_BY_PULL_REQUEST_ID(
+        PullRequestService.ENDPOINTS.GET_PULL_REQUEST_REVIEWS_BY_PULL_REQUEST_ID(
           pullRequestId
         )
       )
@@ -81,7 +81,7 @@ export class PullRequestService {
     try {
       const response = await api.get<
         ApiResponse<PullRequestReviewByIdResponse>
-      >(this.ENDPOINTS.GET_PULL_REQUEST_REVIEW_BY_ID(pullRequestReviewId))
+      >(PullRequestService.ENDPOINTS.GET_PULL_REQUEST_REVIEW_BY_ID(pullRequestReviewId))
       const pullRequestReview = response.data.data
       if (!pullRequestReview) {
         throw new Error("Failed to fetch pull request review")

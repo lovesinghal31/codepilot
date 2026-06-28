@@ -1,7 +1,5 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import { useRouter } from "next/navigation"
 import {
   RiGitPullRequestLine,
   RiGitBranchLine,
@@ -11,7 +9,6 @@ import {
   RiGitMergeLine,
   RiCloseLine,
 } from "@remixicon/react"
-import type { PullRequestsByRepositoryIdResponse } from "@repo/shared/types/domain/pull-request/pull-request-response.types"
 import {
   Card,
   CardContent,
@@ -22,11 +19,12 @@ import {
 } from "@repo/ui/components/card"
 import { Badge } from "@repo/ui/components/badge"
 import { Skeleton } from "@repo/ui/components/skeleton"
-import { toast } from "sonner"
-import { getErrorMessage } from "@/lib/error-handler"
-import { PullRequestService } from "@/hooks/services/pull-request"
 import { formatDate } from "../../_lib/utils"
 import { useCurrentRepository } from "@/hooks/use-current-repository"
+import { getErrorMessage } from "@/lib/error-handler"
+import { usePullRequests } from "@/hooks/use-pull-requests"
+import { usePrefetchPullRequest } from "@/hooks/use-prefetch-pull-request"
+import Link from "next/link"
 
 const TITLE_MAX_LENGTH = 40
 
@@ -67,52 +65,38 @@ function getPrStateConfig(state: string) {
 }
 
 export default function PullRequestsPage() {
-  const router = useRouter()
   const { data: repository } = useCurrentRepository()
+  const repositoryId = repository?.id
+  const {
+    data: pullRequests = [],
+    isPending,
+    isError,
+    error,
+  } = usePullRequests(repositoryId)
 
-  const [isLoading, setIsLoading] = useState(true)
-  const [pullRequests, setPullRequests] =
-    useState<PullRequestsByRepositoryIdResponse>([])
-
-  useEffect(() => {
-    const repositoryId = repository?.id
-
-    if (!repositoryId) {
-      return
-    }
-
-    let isMounted = true
-
-    async function fetchPullRequests() {
-      try {
-        const prs = await PullRequestService.getPullRequestsByRepositoryId(
-          repositoryId ?? ""
-        )
-
-        if (isMounted) {
-          setPullRequests(prs)
-        }
-      } catch (error) {
-        toast.error(getErrorMessage(error))
-      } finally {
-        if (isMounted) {
-          setIsLoading(false)
-        }
-      }
-    }
-
-    void fetchPullRequests()
-
-    return () => {
-      isMounted = false
-    }
-  }, [repository?.id])
+  const prefetchPullRequest = usePrefetchPullRequest()
 
   if (!repository) return null
 
+  if (isError) {
+    return (
+      <Card>
+        <CardContent className="py-12 text-center">
+          <p className="font-medium text-destructive">
+            Failed to load pull requests.
+          </p>
+
+          <p className="mt-2 text-sm text-muted-foreground">
+            {getErrorMessage(error) || "An unexpected error occurred."}
+          </p>
+        </CardContent>
+      </Card>
+    )
+  }
+
   return (
     <>
-      {isLoading ? (
+      {isPending ? (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, i) => (
             <Card key={i} className="flex flex-col">
@@ -160,67 +144,70 @@ export default function PullRequestsPage() {
             const StateIcon = stateConfig.icon
 
             return (
-              <Card
+              <Link
+                href={`/dashboard/repositories/${repository.id}/pull-requests/${pr.id}`}
+                onMouseEnter={() => {
+                  void prefetchPullRequest(pr.id)
+                }}
+                onFocus={() => {
+                  void prefetchPullRequest(pr.id)
+                }}
                 key={pr.id}
-                className="group flex cursor-pointer flex-col transition-shadow hover:ring-2 hover:ring-primary/40"
-                onClick={() =>
-                  router.push(
-                    `/dashboard/repositories/${repository.id}/pull-requests/${pr.id}`
-                  )
-                }
               >
-                <CardHeader>
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="space-y-1">
-                      <CardTitle
-                        className="flex items-center gap-2"
-                        title={pr.title}
+                <Card className="group flex cursor-pointer flex-col transition-shadow hover:ring-2 hover:ring-primary/40">
+                  <CardHeader>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="space-y-1">
+                        <CardTitle
+                          className="flex items-center gap-2"
+                          title={pr.title}
+                        >
+                          <RiGitPullRequestLine className="size-4 shrink-0 text-muted-foreground" />
+                          {truncateTitle(pr.title)}
+                        </CardTitle>
+                        <CardDescription className="text-xs">
+                          #{pr.githubPrNumber}
+                        </CardDescription>
+                      </div>
+                      <Badge
+                        variant={stateConfig.variant}
+                        title={stateConfig.label}
                       >
-                        <RiGitPullRequestLine className="size-4 shrink-0 text-muted-foreground" />
-                        {truncateTitle(pr.title)}
-                      </CardTitle>
-                      <CardDescription className="text-xs">
-                        #{pr.githubPrNumber}
-                      </CardDescription>
+                        <StateIcon className="size-3" />
+                      </Badge>
                     </div>
-                    <Badge
-                      variant={stateConfig.variant}
-                      title={stateConfig.label}
-                    >
-                      <StateIcon className="size-3" />
-                    </Badge>
-                  </div>
-                </CardHeader>
-                <CardContent className="flex-1">
-                  <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
-                    <div
-                      className="flex items-center gap-1"
-                      title={`Author: ${pr.authorLogin}`}
-                    >
-                      <RiUserLine className="size-3.5 shrink-0" />
-                      <span className="max-w-24 truncate">
-                        {pr.authorLogin}
-                      </span>
+                  </CardHeader>
+                  <CardContent className="flex-1">
+                    <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+                      <div
+                        className="flex items-center gap-1"
+                        title={`Author: ${pr.authorLogin}`}
+                      >
+                        <RiUserLine className="size-3.5 shrink-0" />
+                        <span className="max-w-24 truncate">
+                          {pr.authorLogin}
+                        </span>
+                      </div>
+                      <div
+                        className="flex items-center gap-1"
+                        title={`${pr.sourceBranch} → ${pr.targetBranch}`}
+                      >
+                        <RiGitBranchLine className="size-3.5 shrink-0" />
+                        <span className="max-w-32 truncate">
+                          {pr.sourceBranch} → {pr.targetBranch}
+                        </span>
+                      </div>
                     </div>
-                    <div
-                      className="flex items-center gap-1"
-                      title={`${pr.sourceBranch} → ${pr.targetBranch}`}
-                    >
-                      <RiGitBranchLine className="size-3.5 shrink-0" />
-                      <span className="max-w-32 truncate">
-                        {pr.sourceBranch} → {pr.targetBranch}
-                      </span>
+                  </CardContent>
+                  <CardFooter className="flex items-center justify-between text-muted-foreground">
+                    <div className="flex items-center gap-1 text-xs">
+                      <RiTimeLine className="size-3.5 shrink-0" />
+                      <span>{formatDate(pr.openedAt)}</span>
                     </div>
-                  </div>
-                </CardContent>
-                <CardFooter className="flex items-center justify-between text-muted-foreground">
-                  <div className="flex items-center gap-1 text-xs">
-                    <RiTimeLine className="size-3.5 shrink-0" />
-                    <span>{formatDate(pr.openedAt)}</span>
-                  </div>
-                  <RiArrowRightLine className="size-3.5 text-muted-foreground/50 transition-transform duration-200 group-hover:translate-x-0.5" />
-                </CardFooter>
-              </Card>
+                    <RiArrowRightLine className="size-3.5 text-muted-foreground/50 transition-transform duration-200 group-hover:translate-x-0.5" />
+                  </CardFooter>
+                </Card>
+              </Link>
             )
           })}
         </div>
