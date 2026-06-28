@@ -43,15 +43,11 @@ export const queryKeys = {
       [...queryKeys.pullRequestReview.all, pullRequestReviewId] as const,
   },
 
-  semanticSearch: {
-    all: ["semantic-search"] as const,
-    repository: (repositoryId: string, query: string) =>
-      [...queryKeys.semanticSearch.all, repositoryId, query] as const,
-  },
-
   ai: {
     all: ["ai"] as const,
+    semanticSearch: (repositoryId: string, query: string) =>
+      [...queryKeys.ai.all, "semantic-search", repositoryId, query] as const,
     repositoryChat: (repositoryId: string) =>
-      [...queryKeys.ai.all, "repository", repositoryId] as const,
+      [...queryKeys.ai.all, "repository-chat", repositoryId] as const,
   },
 } as const
