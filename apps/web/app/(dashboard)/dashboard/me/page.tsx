@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useState } from "react"
+import { useCallback, useMemo, useState } from "react"
 import {
   Card,
   CardContent,
@@ -18,41 +18,58 @@ import {
   RiFileCopyLine,
   RiCheckLine,
 } from "@remixicon/react"
-import { useAuth } from "@/hooks/use-auth"
+import { useCurrentUser } from "@/hooks/use-current-user"
 
 export default function DashboardPage() {
-  const { user, isLoading } = useAuth()
+  const { data: user, isPending, isError } = useCurrentUser()
 
-  const initials =
-    user?.displayName?.[0]?.toUpperCase() ??
-    user?.username?.[0]?.toUpperCase() ??
-    "U"
+  const initials = useMemo(() => {
+    return (
+      user?.displayName?.[0]?.toUpperCase() ??
+      user?.username?.[0]?.toUpperCase() ??
+      "U"
+    )
+  }, [user])
 
-  const joinedDate = user?.createdAt
-    ? new Date(user.createdAt).toLocaleDateString("en-IN", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      })
-    : "-"
+  const joinedDate = useMemo(() => {
+    if (!user?.createdAt) return "-"
+
+    return new Date(user.createdAt).toLocaleDateString("en-IN", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    })
+  }, [user])
+
+  if (isError) {
+    return (
+      <Card>
+        <CardContent className="p-6">
+          <p className="text-sm text-destructive">
+            Failed to load your profile.
+          </p>
+        </CardContent>
+      </Card>
+    )
+  }
+
+  const { displayName, username, email, avatarUrl, verified, id } = user ?? {}
 
   return (
     <div className="space-y-8">
       {/* Header */}
       <section className="flex flex-col gap-6 xl:flex-row xl:items-start xl:justify-between">
         <div className="min-w-0 flex-1">
-          {isLoading ? (
+          {isPending ? (
             <Skeleton className="h-10 w-72" />
           ) : (
             <h1 className="text-3xl font-bold tracking-tight lg:text-4xl">
               Welcome back,{" "}
-              <span className="text-primary">
-                {user?.displayName ?? user?.username}
-              </span>
+              <span className="text-primary">{displayName ?? username}</span>
             </h1>
           )}
 
-          {isLoading ? (
+          {isPending ? (
             <Skeleton className="mt-3 h-5 w-52" />
           ) : (
             <p className="mt-2 text-muted-foreground">
@@ -64,13 +81,13 @@ export default function DashboardPage() {
         {/* Profile Summary */}
         <Card className="w-full shrink-0 xl:w-90">
           <CardContent className="flex items-center gap-4 p-5">
-            {isLoading ? (
+            {isPending ? (
               <Skeleton className="h-16 w-16 rounded-full" />
             ) : (
               <Avatar className="h-16 w-16 border">
                 <AvatarImage
-                  src={user?.avatarUrl ?? undefined}
-                  alt={user?.displayName ?? user?.username ?? undefined}
+                  src={avatarUrl ?? undefined}
+                  alt={displayName ?? username ?? undefined}
                 />
 
                 <AvatarFallback>{initials}</AvatarFallback>
@@ -80,14 +97,14 @@ export default function DashboardPage() {
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="truncate text-lg font-semibold">
-                  {user?.displayName ?? "No display name"}
+                  {displayName ?? "No display name"}
                 </h2>
 
-                <Badge>{user?.verified ? "Verified" : "Unverified"}</Badge>
+                <Badge>{verified ? "Verified" : "Unverified"}</Badge>
               </div>
 
               <p className="truncate text-sm text-muted-foreground">
-                @{user?.username}
+                @{username}
               </p>
             </div>
           </CardContent>
@@ -98,33 +115,33 @@ export default function DashboardPage() {
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <InfoCard
           title="Email"
-          value={user?.email ?? undefined}
+          value={email ?? undefined}
           icon={<RiMailFill className="size-5" />}
-          loading={isLoading}
-          copyValue={user?.email ?? undefined}
+          loading={isPending}
+          copyValue={email ?? undefined}
         />
 
         <InfoCard
           title="Username"
-          value={user?.username ? `@${user.username}` : undefined}
+          value={username ? `@${username}` : undefined}
           icon={<RiAtLine className="size-5" />}
-          loading={isLoading}
-          copyValue={user?.username ?? undefined}
+          loading={isPending}
+          copyValue={username ?? undefined}
         />
 
         <InfoCard
           title="User ID"
-          value={user?.id ? `${user.id.slice(0, 8)}…` : undefined}
+          value={id ? `${id.slice(0, 8)}…` : undefined}
           icon={<RiUser3Fill className="size-5" />}
-          loading={isLoading}
-          copyValue={user?.id}
+          loading={isPending}
+          copyValue={id}
         />
 
         <InfoCard
           title="Joined"
           value={joinedDate}
           icon={<RiCalendar2Fill className="size-5" />}
-          loading={isLoading}
+          loading={isPending}
         />
       </section>
 
@@ -138,26 +155,26 @@ export default function DashboardPage() {
           <CardContent className="grid gap-8 sm:grid-cols-2">
             <ProfileField
               label="Display Name"
-              value={user?.displayName ?? undefined}
-              loading={isLoading}
+              value={displayName ?? undefined}
+              loading={isPending}
             />
 
             <ProfileField
               label="Username"
-              value={user?.username ? `@${user.username}` : undefined}
-              loading={isLoading}
+              value={username ? `@${username}` : undefined}
+              loading={isPending}
             />
 
             <ProfileField
               label="Email Address"
-              value={user?.email ?? undefined}
-              loading={isLoading}
+              value={email ?? undefined}
+              loading={isPending}
             />
 
             <ProfileField
               label="Account Status"
-              value={user?.verified ? "Verified" : "Unverified"}
-              loading={isLoading}
+              value={verified ? "Verified" : "Unverified"}
+              loading={isPending}
             />
           </CardContent>
         </Card>

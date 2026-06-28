@@ -24,7 +24,6 @@ import { Button } from "@repo/ui/components/button"
 import { toast } from "sonner"
 import { getErrorMessage } from "@/lib/error-handler"
 import { PullRequestService } from "@/hooks/services/pull-request"
-import { useRepositoryStore } from "@/store/repository.store"
 import { formatDate } from "../../../../../_lib/utils"
 import { ChatMarkdown } from "../../../../../chat/_components/chat-markdown"
 
@@ -35,7 +34,6 @@ export default function PullRequestReviewDetailPage() {
     pullRequestId: string
     reviewId: string
   }>()
-  const repositoryId = useRepositoryStore((s) => s.repositoryId)
 
   const [isLoading, setIsLoading] = useState(true)
   const [review, setReview] = useState<PullRequestReviewByIdResponse | null>(
@@ -138,7 +136,7 @@ export default function PullRequestReviewDetailPage() {
                 size="sm"
                 onClick={() =>
                   router.push(
-                    `/dashboard/repositories/${repositoryId}/pull-requests/${params.pullRequestId}`
+                    `/dashboard/repositories/${params.id}/pull-requests/${params.pullRequestId}`
                   )
                 }
               >
@@ -168,7 +166,7 @@ export default function PullRequestReviewDetailPage() {
           size="icon-sm"
           onClick={() =>
             router.push(
-              `/dashboard/repositories/${repositoryId}/pull-requests/${params.pullRequestId}`
+              `/dashboard/repositories/${params.id}/pull-requests/${params.pullRequestId}`
             )
           }
           className="mt-0.5 shrink-0"

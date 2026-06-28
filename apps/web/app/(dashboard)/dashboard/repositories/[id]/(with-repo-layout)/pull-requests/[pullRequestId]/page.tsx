@@ -27,7 +27,6 @@ import { Button } from "@repo/ui/components/button"
 import { toast } from "sonner"
 import { getErrorMessage } from "@/lib/error-handler"
 import { PullRequestService } from "@/hooks/services/pull-request"
-import { useRepositoryStore } from "@/store/repository.store"
 import { formatDate } from "../../../_lib/utils"
 
 const PR_STATE_CONFIG = {
@@ -46,7 +45,7 @@ function getPrStateConfig(state: string) {
 export default function PullRequestDetailPage() {
   const router = useRouter()
   const params = useParams<{ id: string; pullRequestId: string }>()
-  const repositoryId = useRepositoryStore((s) => s.repositoryId)
+  const { id: repositoryId } = useParams<{ id: string }>()
 
   const [isLoading, setIsLoading] = useState(true)
   const [pullRequest, setPullRequest] =
@@ -190,9 +189,7 @@ export default function PullRequestDetailPage() {
           variant="ghost"
           size="icon-sm"
           onClick={() =>
-            router.push(
-              `/dashboard/repositories/${repositoryId}/pull-requests`
-            )
+            router.push(`/dashboard/repositories/${repositoryId}/pull-requests`)
           }
           className="mt-0.5 shrink-0"
         >
@@ -291,7 +288,7 @@ export default function PullRequestDetailPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="whitespace-pre-wrap text-sm leading-relaxed">
+            <p className="text-sm leading-relaxed whitespace-pre-wrap">
               {pullRequest.description}
             </p>
           </CardContent>

@@ -25,8 +25,8 @@ import { Skeleton } from "@repo/ui/components/skeleton"
 import { toast } from "sonner"
 import { getErrorMessage } from "@/lib/error-handler"
 import { PullRequestService } from "@/hooks/services/pull-request"
-import { useRepositoryStore } from "@/store/repository.store"
 import { formatDate } from "../../_lib/utils"
+import { useCurrentRepository } from "@/hooks/use-current-repository"
 
 const TITLE_MAX_LENGTH = 40
 
@@ -36,36 +36,59 @@ function truncateTitle(title: string) {
 }
 
 const PR_STATE_CONFIG = {
-  open: { label: "Open", icon: RiGitPullRequestLine, variant: "default" as const },
-  closed: { label: "Closed", icon: RiCloseLine, variant: "destructive" as const },
-  merged: { label: "Merged", icon: RiGitMergeLine, variant: "secondary" as const },
+  open: {
+    label: "Open",
+    icon: RiGitPullRequestLine,
+    variant: "default" as const,
+  },
+  closed: {
+    label: "Closed",
+    icon: RiCloseLine,
+    variant: "destructive" as const,
+  },
+  merged: {
+    label: "Merged",
+    icon: RiGitMergeLine,
+    variant: "secondary" as const,
+  },
 } as const
 
 type PrState = keyof typeof PR_STATE_CONFIG
 
 function getPrStateConfig(state: string) {
   const key = state.toLowerCase() as PrState
-  return PR_STATE_CONFIG[key] ?? { label: state, icon: RiGitPullRequestLine, variant: "outline" as const }
+  return (
+    PR_STATE_CONFIG[key] ?? {
+      label: state,
+      icon: RiGitPullRequestLine,
+      variant: "outline" as const,
+    }
+  )
 }
 
 export default function PullRequestsPage() {
   const router = useRouter()
-  const repository = useRepositoryStore((s) => s.repository)
-  const repositoryId = useRepositoryStore((s) => s.repositoryId)
+  const { data: repository } = useCurrentRepository()
 
   const [isLoading, setIsLoading] = useState(true)
   const [pullRequests, setPullRequests] =
     useState<PullRequestsByRepositoryIdResponse>([])
 
   useEffect(() => {
-    if (!repositoryId) return
+    const repositoryId = repository?.id
+
+    if (!repositoryId) {
+      return
+    }
 
     let isMounted = true
 
     async function fetchPullRequests() {
       try {
-        const prs =
-          await PullRequestService.getPullRequestsByRepositoryId(repositoryId!)
+        const prs = await PullRequestService.getPullRequestsByRepositoryId(
+          repositoryId ?? ""
+        )
+
         if (isMounted) {
           setPullRequests(prs)
         }
@@ -77,12 +100,13 @@ export default function PullRequestsPage() {
         }
       }
     }
-    fetchPullRequests()
+
+    void fetchPullRequests()
 
     return () => {
       isMounted = false
     }
-  }, [repositoryId])
+  }, [repository?.id])
 
   if (!repository) return null
 
@@ -141,7 +165,7 @@ export default function PullRequestsPage() {
                 className="group flex cursor-pointer flex-col transition-shadow hover:ring-2 hover:ring-primary/40"
                 onClick={() =>
                   router.push(
-                    `/dashboard/repositories/${repositoryId}/pull-requests/${pr.id}`
+                    `/dashboard/repositories/${repository.id}/pull-requests/${pr.id}`
                   )
                 }
               >

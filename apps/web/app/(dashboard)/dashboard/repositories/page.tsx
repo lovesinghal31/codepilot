@@ -13,7 +13,6 @@ import {
   RiCheckLine,
   RiCloseLine,
 } from "@remixicon/react"
-import type { DbRepositoryWithIngestion } from "@repo/shared/types/domain/repository/repository.types"
 import {
   Card,
   CardContent,
@@ -26,10 +25,9 @@ import { Badge } from "@repo/ui/components/badge"
 import { Skeleton } from "@repo/ui/components/skeleton"
 import { Button } from "@repo/ui/components/button"
 import { useRouter } from "next/navigation"
-import { useEffect, useState } from "react"
-import { RepoService } from "@/hooks/services/repo"
-import { toast } from "sonner"
-import { getErrorMessage } from "@/lib/error-handler"
+import { useRepositories } from "@/hooks/use-repositories"
+import { useQueryClient } from "@tanstack/react-query"
+import { repoQueryOptions } from "@/lib/react-query/repository/options"
 
 const STATUS_CONFIG = {
   PENDING: { icon: RiTimeLine, label: "Pending", variant: "outline" as const },
@@ -47,34 +45,38 @@ const STATUS_CONFIG = {
 } as const
 
 export default function RepositoriesPage() {
+  const queryClient = useQueryClient()
   const router = useRouter()
-  const [isLoading, setIsLoading] = useState(true)
-  const [repositories, setRepositories] = useState<DbRepositoryWithIngestion[]>(
-    []
-  )
+  const {
+    data: repositories = [],
+    isPending,
+    isError,
+    error,
+  } = useRepositories()
 
-  useEffect(() => {
-    let isMounted = true
-    async function fetchRepositories() {
-      try {
-        const repos = await RepoService.getRepositories()
-        if (isMounted) {
-          setRepositories(repos)
-        }
-      } catch (error) {
-        toast.error(getErrorMessage(error))
-      } finally {
-        if (isMounted) {
-          setIsLoading(false)
-        }
-      }
-    }
-    fetchRepositories()
+  const prefetchRepository = async (repositoryId: string) => {
+    await Promise.all([
+      queryClient.prefetchQuery(repoQueryOptions.byId(repositoryId)),
+      queryClient.prefetchQuery(repoQueryOptions.overview(repositoryId)),
+      queryClient.prefetchQuery(repoQueryOptions.health(repositoryId)),
+      queryClient.prefetchQuery(repoQueryOptions.ingestionStatus(repositoryId)),
+    ])
+  }
 
-    return () => {
-      isMounted = false
-    }
-  }, [])
+  if (isError) {
+    return (
+      <Card>
+        <CardContent className="py-12 text-center">
+          <p className="font-medium text-destructive">
+            Failed to load repositories.
+          </p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {error instanceof Error ? error.message : "Something went wrong."}
+          </p>
+        </CardContent>
+      </Card>
+    )
+  }
 
   return (
     <div className="space-y-6">
@@ -87,7 +89,7 @@ export default function RepositoriesPage() {
         </p>
       </div>
 
-      {isLoading ? (
+      {isPending ? (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, i) => (
             <Card key={i} className="flex flex-col">
@@ -147,6 +149,8 @@ export default function RepositoriesPage() {
               <Card
                 key={repo.id}
                 className="flex cursor-pointer flex-col transition-shadow hover:ring-2 hover:ring-primary/40"
+                onMouseEnter={() => prefetchRepository(repo.id)}
+                onFocus={() => prefetchRepository(repo.id)}
                 onClick={() =>
                   router.push(`/dashboard/repositories/${repo.id}`)
                 }

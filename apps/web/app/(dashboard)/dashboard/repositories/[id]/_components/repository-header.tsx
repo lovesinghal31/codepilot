@@ -8,9 +8,7 @@ import {
   RiLoader4Line,
   RiRefreshLine,
   RiChat1Line,
-  RiSparklingLine,
   RiMore2Line,
-  RiHeartLine,
 } from "@remixicon/react"
 import { Badge } from "@repo/ui/components/badge"
 import { Button } from "@repo/ui/components/button"
@@ -21,24 +19,33 @@ import {
   DropdownMenuTrigger,
 } from "@repo/ui/components/dropdown-menu"
 import { useRouter } from "next/navigation"
-import { useRepositoryStore } from "@/store/repository.store"
-import { useRepositoryActions } from "@/hooks/use-repository-actions"
 import { RepoStatusBadge } from "./status-badge"
+import { toast } from "sonner"
+import { useRefreshRepositoryData } from "@/lib/react-query/repository/mutations"
+import { useCurrentRepository } from "@/hooks/use-current-repository"
 
 export function RepositoryHeader() {
   const router = useRouter()
-  const repository = useRepositoryStore((s) => s.repository)
-  const repositoryId = useRepositoryStore((s) => s.repositoryId)
-  const isLatestStatusLoading = useRepositoryStore(
-    (s) => s.isLatestStatusLoading
-  )
-  const isOverviewLoading = useRepositoryStore((s) => s.isOverviewLoading)
-  const isHealthLoading = useRepositoryStore((s) => s.isHealthLoading)
 
-  const { handleFetchLatestStatus, fetchOverview, fetchHealth } =
-    useRepositoryActions()
+  const { data: repository, isFetching } = useCurrentRepository()
 
-  if (!repository || !repositoryId) return null
+  const { mutateAsync: refreshRepository } = useRefreshRepositoryData()
+
+  const handleRefresh = async () => {
+    if (!repository) return
+
+    try {
+      await refreshRepository(repository.id)
+
+      toast.success("Repository data refreshed successfully.")
+    } catch {
+      toast.error("Failed to refresh repository data.")
+    }
+  }
+
+  if (!repository) {
+    return null
+  }
 
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -77,7 +84,7 @@ export function RepositoryHeader() {
           variant="outline"
           size="sm"
           onClick={() =>
-            router.push(`/dashboard/repositories/${repositoryId}/chat`)
+            router.push(`/dashboard/repositories/${repository.id}/chat`)
           }
           disabled={repository.status !== "READY"}
         >
@@ -93,35 +100,13 @@ export function RepositoryHeader() {
             }
           />
           <DropdownMenuContent align="end">
-            <DropdownMenuItem
-              onClick={handleFetchLatestStatus}
-              disabled={isLatestStatusLoading}
-            >
-              {isLatestStatusLoading ? (
-                <RiLoader4Line className="size-3.5 animate-spin" />
+            <DropdownMenuItem onClick={handleRefresh} disabled={isFetching}>
+              {isFetching ? (
+                <RiLoader4Line className="size-4 animate-spin" />
               ) : (
-                <RiRefreshLine className="size-3.5" />
+                <RiRefreshLine className="size-4" />
               )}
-              {isLatestStatusLoading ? "Fetching…" : "Fetch Latest Status"}
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={fetchOverview}
-              disabled={isOverviewLoading}
-            >
-              {isOverviewLoading ? (
-                <RiLoader4Line className="size-3.5 animate-spin" />
-              ) : (
-                <RiSparklingLine className="size-3.5" />
-              )}
-              {isOverviewLoading ? "Fetching…" : "Fetch Overview"}
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={fetchHealth} disabled={isHealthLoading}>
-              {isHealthLoading ? (
-                <RiLoader4Line className="size-3.5 animate-spin" />
-              ) : (
-                <RiHeartLine className="size-3.5" />
-              )}
-              {isHealthLoading ? "Fetching…" : "Fetch Health"}
+              Refresh Repository Data
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={() =>

@@ -10,9 +10,7 @@ import {
 import { Button } from "@repo/ui/components/button"
 import { toast } from "sonner"
 
-import type { DbRepositoryWithIngestion } from "@repo/shared/types/domain/repository/repository.types"
 import type { RepositoryChatResponse } from "@repo/shared/types/domain/ai/rag.types"
-import { RepoService } from "@/hooks/services/repo"
 import { getErrorMessage } from "@/lib/error-handler"
 
 import { ChatHeader } from "./_components/chat-header"
@@ -21,48 +19,20 @@ import { ChatMessage, type ChatMessageData } from "./_components/chat-message"
 import { ChatLoading } from "./_components/chat-loading"
 import { ChatInput } from "./_components/chat-input"
 import styles from "./chat.module.css"
+import { useCurrentRepository } from "@/hooks/use-current-repository"
 
 export default function RepositoryChatPage() {
   const router = useRouter()
   const params = useParams<{ id: string }>()
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
-  const [isLoading, setIsLoading] = useState(true)
   const [isChatLoading, setIsChatLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [repository, setRepository] =
-    useState<DbRepositoryWithIngestion | null>(null)
+  const {
+    data: repository,
+    isPending: isLoading,
+    error,
+  } = useCurrentRepository()
   const [messages, setMessages] = useState<ChatMessageData[]>([])
-
-  // Fetch repository on mount
-  useEffect(() => {
-    let isMounted = true
-    async function fetchRepository() {
-      try {
-        setIsLoading(true)
-        setError(null)
-        const repo = await RepoService.getRepositoryById(params.id)
-        if (isMounted) {
-          setRepository(repo)
-        }
-      } catch (err) {
-        const message = getErrorMessage(err)
-        if (isMounted) {
-          setError(message)
-        }
-        toast.error(message)
-      } finally {
-        if (isMounted) {
-          setIsLoading(false)
-        }
-      }
-    }
-    fetchRepository()
-
-    return () => {
-      isMounted = false
-    }
-  }, [params.id])
 
   // Auto-scroll to bottom when messages change
   useEffect(() => {
@@ -251,7 +221,7 @@ export default function RepositoryChatPage() {
         </div>
         <h3 className="text-sm font-semibold">Failed to load repository</h3>
         <p className="max-w-sm text-xs text-muted-foreground">
-          {error || "The repository could not be found."}
+          {getErrorMessage(error) || "The repository could not be found."}
         </p>
         <div className="flex gap-2">
           <Button

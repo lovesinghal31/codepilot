@@ -32,14 +32,15 @@ import { toast } from "sonner"
 import { getErrorMessage } from "@/lib/error-handler"
 import { SearchService } from "@/hooks/services/search"
 import type { SemanticSearchResult } from "@repo/shared/types/domain/ai/semantic-search"
-import { useRepositoryStore } from "@/store/repository.store"
 import { HighlightedCode } from "../../_components/highlighted-code"
 import { ChatMarkdown } from "../../chat/_components/chat-markdown"
 import "../search-highlight.css"
+import { useParams } from "next/navigation"
+import { useCurrentRepository } from "@/hooks/use-current-repository"
 
 export default function RepositorySearchPage() {
-  const repository = useRepositoryStore((s) => s.repository)
-  const repositoryId = useRepositoryStore((s) => s.repositoryId)
+  const { id: repositoryId } = useParams<{ id: string }>()
+  const { data: repository } = useCurrentRepository()
 
   const [searchQuery, setSearchQuery] = useState("")
   const [isSearching, setIsSearching] = useState(false)

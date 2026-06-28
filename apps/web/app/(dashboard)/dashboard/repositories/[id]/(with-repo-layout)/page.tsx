@@ -23,15 +23,22 @@ import {
 import { Badge } from "@repo/ui/components/badge"
 import { Skeleton } from "@repo/ui/components/skeleton"
 import { Separator } from "@repo/ui/components/separator"
-import { useRepositoryStore } from "@/store/repository.store"
+import { useQuery } from "@tanstack/react-query"
+import { useCurrentRepository } from "@/hooks/use-current-repository"
+import { repoQueryOptions } from "@/lib/react-query/repository/options"
 import { formatDate } from "../_lib/utils"
+import { useParams } from "next/navigation"
 
 export default function RepositoryOverviewPage() {
-  const repository = useRepositoryStore((s) => s.repository)
-  const isOverviewLoading = useRepositoryStore((s) => s.isOverviewLoading)
-  const overview = useRepositoryStore((s) => s.overview)
+  const { id } = useParams<{ id: string }>()
+  const { data: repository } = useCurrentRepository()
 
-  if (!repository) return null
+  const { data: overview, isPending: isOverviewPending } = useQuery(
+    repoQueryOptions.overview(id)
+  )
+  if (!repository) {
+    return null
+  }
 
   return (
     <>
@@ -106,7 +113,7 @@ export default function RepositoryOverviewPage() {
       </Card>
 
       {/* AI-Generated Overview */}
-      {(isOverviewLoading || overview) && (
+      {(isOverviewPending || overview) && (
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -118,7 +125,7 @@ export default function RepositoryOverviewPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            {isOverviewLoading ? (
+            {isOverviewPending ? (
               <div className="space-y-6">
                 {/* Summary skeleton */}
                 <div className="space-y-2">
