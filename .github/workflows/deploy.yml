@@ -33,7 +33,7 @@ jobs:
         uses: pnpm/action-setup@v4
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: pnpm
@@ -45,7 +45,7 @@ jobs:
         run: pnpm turbo run lint typecheck build
 
   docker:
-    name: Build & Push ${{ matrix.app }}
+    name: Build & Push ${{ matrix.image }}
     needs: verify
     runs-on: ubuntu-latest
 
@@ -57,11 +57,20 @@ jobs:
 
     strategy:
       fail-fast: false
+
       matrix:
-        app:
-          - api
-          - web
-          - worker
+        include:
+          - image: api
+            dockerfile: apps/api/Dockerfile
+
+          - image: worker
+            dockerfile: apps/worker/Dockerfile
+
+          - image: web
+            dockerfile: apps/web/Dockerfile
+
+          - image: migrate
+            dockerfile: docker/Dockerfile.migrate
 
     steps:
       - name: Checkout repository
@@ -80,7 +89,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ${{ secrets.DOCKER_USERNAME }}/codepilot-${{ matrix.app }}
+          images: ${{ secrets.DOCKER_USERNAME }}/codepilot-${{ matrix.image }}
           tags: |
             type=raw,value=latest
             type=sha,format=short
@@ -89,7 +98,7 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: .
-          file: apps/${{ matrix.app }}/Dockerfile
+          file: ${{ matrix.dockerfile }}
           push: true
 
           build-args: |
