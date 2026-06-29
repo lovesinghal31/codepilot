@@ -18,6 +18,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/codepilot
+      NODE_ENV: production
+      APP_VERSION: ci
+      PORT: 3000
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
@@ -41,6 +47,12 @@ jobs:
     name: Build & Push ${{ matrix.app }}
     needs: verify
     runs-on: ubuntu-latest
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/codepilot
+      NODE_ENV: production
+      APP_VERSION: ci
+      PORT: 3000
 
     strategy:
       fail-fast: false
@@ -72,7 +84,7 @@ jobs:
             type=raw,value=latest
             type=sha,format=short
 
-      - name: Build and Push Docker Image
+      - name: Build and Push Docker image
         uses: docker/build-push-action@v6
         with:
           context: .
