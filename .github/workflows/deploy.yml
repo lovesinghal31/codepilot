@@ -23,6 +23,7 @@ jobs:
       NODE_ENV: production
       APP_VERSION: ci
       PORT: 3000
+      NEXT_PUBLIC_API_URL: http://localhost:8080
 
     steps:
       - name: Checkout repository
