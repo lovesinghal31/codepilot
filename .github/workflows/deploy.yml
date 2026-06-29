@@ -92,6 +92,10 @@ jobs:
           file: apps/${{ matrix.app }}/Dockerfile
           push: true
 
+          build-args: |
+            DATABASE_URL=postgresql://postgres:postgres@localhost:5432/codepilot
+            NEXT_PUBLIC_API_URL=https://api.example.com
+
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
 
