@@ -17,7 +17,6 @@ import {
 import { Badge } from "@repo/ui/components/badge"
 import { Skeleton } from "@repo/ui/components/skeleton"
 import { Separator } from "@repo/ui/components/separator"
-import { useRepositoryStore } from "@/store/repository.store"
 import {
   RepoStatusBadge,
   IngestionStatusBadge,
@@ -27,15 +26,18 @@ import {
   formatDuration,
   INGESTION_STATUS_CONFIG,
 } from "../../_lib/utils"
+import { useParams } from "next/navigation"
+import { useCurrentRepository } from "@/hooks/use-current-repository"
+import { useQuery } from "@tanstack/react-query"
+import { repoQueryOptions } from "@/lib/react-query/repository/options"
 
 export default function RepositoryIngestionPage() {
-  const repository = useRepositoryStore((s) => s.repository)
-  const isLatestStatusLoading = useRepositoryStore(
-    (s) => s.isLatestStatusLoading
-  )
-  const latestIngestionStatus = useRepositoryStore(
-    (s) => s.latestIngestionStatus
-  )
+  const { id } = useParams<{ id: string }>()
+
+  const { data: repository } = useCurrentRepository()
+
+  const { data: latestIngestionStatus, isPending: isLatestStatusLoading } =
+    useQuery(repoQueryOptions.ingestionStatus(id))
 
   if (!repository) return null
 

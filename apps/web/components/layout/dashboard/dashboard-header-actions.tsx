@@ -2,16 +2,13 @@
 
 import { Skeleton } from "@repo/ui/components/skeleton"
 
-import { useAuth } from "@/hooks/use-auth"
-
 import { ThemeToggle } from "@/components/layout/navbar/theme-toggle"
 import {
   ProfileDropdown,
   ProfileDropdownSkeleton,
 } from "@/components/layout/navbar/profile-dropdown"
-import {
-  SearchTrigger,
-} from "@/components/layout/navbar/search-trigger"
+import { SearchTrigger } from "@/components/layout/navbar/search-trigger"
+import { useCurrentUser } from "@/hooks/use-current-user"
 
 /**
  * Right-side actions for the dashboard header.
@@ -19,15 +16,15 @@ import {
  * to maintain consistency across the app.
  */
 export function DashboardHeaderActions() {
-  const { user, isLoading, isAuthenticated } = useAuth()
+  const { data: user, isPending } = useCurrentUser()
 
   return (
     <>
       <SearchTrigger />
       <ThemeToggle />
-      {isLoading ? (
+      {isPending ? (
         <ProfileDropdownSkeleton />
-      ) : isAuthenticated && user ? (
+      ) : user ? (
         <ProfileDropdown user={user} />
       ) : (
         <Skeleton className="size-7 rounded-full" />

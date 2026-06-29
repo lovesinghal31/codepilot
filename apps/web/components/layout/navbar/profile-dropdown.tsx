@@ -29,7 +29,7 @@ import { ROUTES } from "@/constants/routes"
 
 import type { IUser } from "@repo/shared/types/domain/auth/user.types"
 
-type ProfileDropdownProps = {
+interface ProfileDropdownProps {
   user: IUser
 }
 

@@ -12,7 +12,7 @@ export class SearchService {
   public static async semanticSearch(repositoryId: string, query: string) {
     try {
       const response = await aiApi.post<ApiResponse<SemanticSearchResponse>>(
-        this.ENDPOINTS.SEMANTIC_SEARCH(repositoryId),
+        SearchService.ENDPOINTS.SEMANTIC_SEARCH(repositoryId),
         { query }
       )
       const result = response.data.data

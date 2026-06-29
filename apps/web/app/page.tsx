@@ -328,7 +328,7 @@ export default function HomePage() {
   )
 }
 
-type FeatureCardProps = {
+interface FeatureCardProps {
   icon: ComponentType<{
     className?: string
   }>

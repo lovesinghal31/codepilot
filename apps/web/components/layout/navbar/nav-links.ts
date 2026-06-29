@@ -1,4 +1,4 @@
-export type NavLink = {
+interface NavLink {
   readonly label: string
   readonly href: string
 }

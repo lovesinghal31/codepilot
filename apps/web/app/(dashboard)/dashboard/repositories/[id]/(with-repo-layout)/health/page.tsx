@@ -18,8 +18,11 @@ import {
 import { Badge } from "@repo/ui/components/badge"
 import { Skeleton } from "@repo/ui/components/skeleton"
 import { Separator } from "@repo/ui/components/separator"
-import { useRepositoryStore } from "@/store/repository.store"
 import { formatDate } from "../../_lib/utils"
+import { useParams } from "next/navigation"
+import { useCurrentRepository } from "@/hooks/use-current-repository"
+import { useQuery } from "@tanstack/react-query"
+import { repoQueryOptions } from "@/lib/react-query/repository/options"
 
 function getScoreColor(score: number) {
   if (score >= 80) return "text-emerald-500"
@@ -42,9 +45,13 @@ function getScoreBadgeVariant(score: number) {
 }
 
 export default function RepositoryHealthPage() {
-  const repository = useRepositoryStore((s) => s.repository)
-  const isHealthLoading = useRepositoryStore((s) => s.isHealthLoading)
-  const health = useRepositoryStore((s) => s.health)
+  const { id } = useParams<{ id: string }>()
+
+  const { data: repository } = useCurrentRepository()
+
+  const { data: health, isPending: isHealthLoading } = useQuery(
+    repoQueryOptions.health(id)
+  )
 
   if (!repository) return null
 
@@ -125,22 +132,20 @@ export default function RepositoryHealthPage() {
                   {Array.isArray(health.strengths) &&
                     (health.strengths as string[]).length > 0 && (
                       <div className="space-y-3">
-                        <p className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                        <p className="flex items-center gap-1.5 text-xs font-medium tracking-wider text-muted-foreground uppercase">
                           <RiShieldCheckLine className="size-3 text-emerald-500" />
                           Strengths
                         </p>
                         <ul className="space-y-2">
-                          {(health.strengths as string[]).map(
-                            (strength, i) => (
-                              <li
-                                key={i}
-                                className="flex items-start gap-2 text-sm leading-relaxed"
-                              >
-                                <span className="mt-1.5 block size-1.5 shrink-0 rounded-full bg-emerald-500" />
-                                {strength}
-                              </li>
-                            )
-                          )}
+                          {(health.strengths as string[]).map((strength, i) => (
+                            <li
+                              key={i}
+                              className="flex items-start gap-2 text-sm leading-relaxed"
+                            >
+                              <span className="mt-1.5 block size-1.5 shrink-0 rounded-full bg-emerald-500" />
+                              {strength}
+                            </li>
+                          ))}
                         </ul>
                       </div>
                     )}
@@ -149,7 +154,7 @@ export default function RepositoryHealthPage() {
                   {Array.isArray(health.issues) &&
                     (health.issues as string[]).length > 0 && (
                       <div className="space-y-3">
-                        <p className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                        <p className="flex items-center gap-1.5 text-xs font-medium tracking-wider text-muted-foreground uppercase">
                           <RiErrorWarningLine className="size-3 text-red-500" />
                           Issues
                         </p>
@@ -171,7 +176,7 @@ export default function RepositoryHealthPage() {
                   {Array.isArray(health.recommendations) &&
                     (health.recommendations as string[]).length > 0 && (
                       <div className="space-y-3">
-                        <p className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                        <p className="flex items-center gap-1.5 text-xs font-medium tracking-wider text-muted-foreground uppercase">
                           <RiLightbulbLine className="size-3 text-amber-500" />
                           Recommendations
                         </p>

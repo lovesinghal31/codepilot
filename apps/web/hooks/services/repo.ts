@@ -24,7 +24,7 @@ export class RepoService {
   public static async getRepositories() {
     try {
       const response = await api.get<ApiResponse<DbRepositoryWithIngestion[]>>(
-        this.ENDPOINTS.GET_REPOSITORIES
+        RepoService.ENDPOINTS.GET_REPOSITORIES
       )
       const repositories = response.data.data
       if (!repositories) {
@@ -39,7 +39,7 @@ export class RepoService {
   public static async getRepositoryById(repositoryId: string) {
     try {
       const response = await api.get<ApiResponse<DbRepositoryWithIngestion>>(
-        this.ENDPOINTS.GET_REPOSITORY_BY_ID(repositoryId)
+        RepoService.ENDPOINTS.GET_REPOSITORY_BY_ID(repositoryId)
       )
       const repository = response.data.data
       if (!repository) {
@@ -55,7 +55,7 @@ export class RepoService {
     try {
       const response = await api.get<
         ApiResponse<LatestIngestionStatusResponse>
-      >(this.ENDPOINTS.GET_LATEST_INGESTION_STATUS(repositoryId))
+      >(RepoService.ENDPOINTS.GET_LATEST_INGESTION_STATUS(repositoryId))
       const status = response.data.data
       if (!status) {
         throw new Error("Failed to fetch ingestion status")
@@ -69,7 +69,7 @@ export class RepoService {
   public static async getRepositoryOverview(repositoryId: string) {
     try {
       const response = await api.get<ApiResponse<RepositoryOverviewResponse>>(
-        this.ENDPOINTS.GET_REPOSITORY_OVERVIEW(repositoryId)
+        RepoService.ENDPOINTS.GET_REPOSITORY_OVERVIEW(repositoryId)
       )
       const overview = response.data.data
       if (!overview) {
@@ -84,7 +84,7 @@ export class RepoService {
   public static async getRepositoryHealth(repositoryId: string) {
     try {
       const response = await api.get<ApiResponse<RepositoryHealthResponse>>(
-        this.ENDPOINTS.GET_REPOSITORY_HEALTH(repositoryId)
+        RepoService.ENDPOINTS.GET_REPOSITORY_HEALTH(repositoryId)
       )
       const health = response.data.data
       if (!health) {

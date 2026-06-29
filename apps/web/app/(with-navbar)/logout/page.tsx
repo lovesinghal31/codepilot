@@ -1,7 +1,5 @@
 "use client"
 
-import { useState } from "react"
-
 import { Button } from "@repo/ui/components/button"
 import { Badge } from "@repo/ui/components/badge"
 import {
@@ -20,29 +18,23 @@ import {
   RiFlashlightLine,
 } from "@remixicon/react"
 
-import { UserService } from "@/hooks/services/user"
 import { toast } from "sonner"
 import { getErrorMessage } from "@/lib/error-handler"
-import { useAuthStore } from "@/store/auth.store"
 import { ROUTES } from "@/constants/routes"
 import { useRouter } from "next/navigation"
+import { useLogoutMutation } from "@/lib/react-query/auth/mutations"
 
 export default function LogoutPage() {
   const router = useRouter()
-  const [isLoading, setIsLoading] = useState(false)
+  const { mutateAsync: logout, isPending } = useLogoutMutation()
 
   const handleLogout = async () => {
     try {
-      setIsLoading(true)
-      await UserService.logout()
-      useAuthStore.getState().clearUser() // Clear user from Zustand store
-      router.push(ROUTES.LOGIN)
-      // window.location.reload() // Force reload to clear any client-side state
-      toast.success("Logged out successfully")
+      await logout()
+      toast.success("Successfully logged out.")
+      router.replace(ROUTES.LOGIN)
     } catch (error) {
       toast.error(getErrorMessage(error))
-    } finally {
-      setIsLoading(false)
     }
   }
 
@@ -63,8 +55,8 @@ export default function LogoutPage() {
               </h1>
 
               <p className="max-w-lg text-lg leading-8 text-muted-foreground">
-                You&apos;re about to sign out of your workspace. You can log back in
-                at any time using GitHub.
+                You&apos;re about to sign out of your workspace. You can log
+                back in at any time using GitHub.
               </p>
             </div>
           </div>
@@ -147,10 +139,10 @@ export default function LogoutPage() {
                 type="button"
                 size="lg"
                 className="h-12 w-full gap-2"
-                disabled={isLoading}
+                disabled={isPending}
                 onClick={handleLogout}
               >
-                {isLoading ? (
+                {isPending ? (
                   <>
                     <RiLoader4Line className="size-4 animate-spin" />
                     Signing out...

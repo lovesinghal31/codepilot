@@ -13,10 +13,10 @@ import { MobileNav } from "./mobile-nav"
 import { SearchTrigger, SearchTriggerMobile } from "./search-trigger"
 import { ThemeToggle } from "./theme-toggle"
 import { ProfileDropdown, ProfileDropdownSkeleton } from "./profile-dropdown"
-import { useAuth } from "@/hooks/use-auth"
+import { useCurrentUser } from "@/hooks/use-current-user"
 
 export function Navbar() {
-  const { user, isLoading, isAuthenticated } = useAuth()
+  const { data: user, isPending } = useCurrentUser()
 
   return (
     <header
@@ -43,12 +43,12 @@ export function Navbar() {
           </div>
 
           {/* Auth actions */}
-          {isLoading ? (
+          {isPending ? (
             <div className="flex items-center gap-2">
               <Skeleton className="hidden h-7 w-14 lg:block" />
               <ProfileDropdownSkeleton />
             </div>
-          ) : isAuthenticated && user ? (
+          ) : user ? (
             <ProfileDropdown user={user} />
           ) : (
             <div className="hidden items-center gap-2 lg:flex">

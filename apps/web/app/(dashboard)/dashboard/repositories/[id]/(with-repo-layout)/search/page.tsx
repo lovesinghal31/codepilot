@@ -29,48 +29,49 @@ import {
   AccordionContent,
 } from "@repo/ui/components/accordion"
 import { toast } from "sonner"
-import { getErrorMessage } from "@/lib/error-handler"
-import { SearchService } from "@/hooks/services/search"
 import type { SemanticSearchResult } from "@repo/shared/types/domain/ai/semantic-search"
-import { useRepositoryStore } from "@/store/repository.store"
 import { HighlightedCode } from "../../_components/highlighted-code"
 import { ChatMarkdown } from "../../chat/_components/chat-markdown"
 import "../search-highlight.css"
+import { useCurrentRepository } from "@/hooks/use-current-repository"
+import { useSemanticSearch } from "@/lib/react-query/ai/mutations"
 
 export default function RepositorySearchPage() {
-  const repository = useRepositoryStore((s) => s.repository)
-  const repositoryId = useRepositoryStore((s) => s.repositoryId)
+  const { data: repository } = useCurrentRepository()
 
   const [searchQuery, setSearchQuery] = useState("")
-  const [isSearching, setIsSearching] = useState(false)
   const [searchResults, setSearchResults] = useState<SemanticSearchResult[]>([])
   const [hasSearched, setHasSearched] = useState(false)
   const searchResultsRef = useRef<HTMLDivElement>(null)
 
+  const { mutateAsync: semanticSearch, isPending: isSearching } =
+    useSemanticSearch()
+
   const handleSemanticSearch = async (e?: React.FormEvent) => {
-    if (!repositoryId) return
     e?.preventDefault()
+    if (!repository) return
     const trimmed = searchQuery.trim()
     if (!trimmed) return
     try {
-      setIsSearching(true)
       setHasSearched(true)
-      const response = await SearchService.semanticSearch(repositoryId, trimmed)
+      const response = await semanticSearch({
+        repositoryId: repository.id,
+        query: trimmed,
+      })
       setSearchResults(response.results)
       if (response.results.length === 0) {
-        toast.info("No results found for your query")
+        toast.error("No results found. Try rephrasing your query.")
+        return
       }
-      setTimeout(() => {
+      requestAnimationFrame(() => {
         searchResultsRef.current?.scrollIntoView({
           behavior: "smooth",
           block: "start",
         })
-      }, 100)
+      })
     } catch (error) {
-      toast.error(getErrorMessage(error))
+      console.error("Semantic search failed:", error)
       setSearchResults([])
-    } finally {
-      setIsSearching(false)
     }
   }
 
@@ -83,7 +84,7 @@ export default function RepositorySearchPage() {
     }
   }, [])
 
-  if (!repository || !repositoryId) return null
+  if (!repository) return null
 
   return (
     <div ref={searchResultsRef}>

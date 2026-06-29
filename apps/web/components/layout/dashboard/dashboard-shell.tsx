@@ -1,6 +1,6 @@
 import { SidebarInset } from "@repo/ui/components/sidebar"
 
-type DashboardShellProps = {
+interface DashboardShellProps {
   /** Header component (DashboardHeader with actions) */
   header: React.ReactNode
   children: React.ReactNode
@@ -17,7 +17,7 @@ export function DashboardShell({ header, children }: DashboardShellProps) {
   return (
     <SidebarInset className="min-w-0">
       {header}
-      <div className="flex flex-1 flex-col overflow-y-auto overflow-x-hidden">
+      <div className="flex flex-1 flex-col overflow-x-hidden overflow-y-auto">
         <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 md:px-6 lg:px-8">
           {children}
         </div>

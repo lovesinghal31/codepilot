@@ -1,7 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import { useParams, useRouter } from "next/navigation"
+import { useParams } from "next/navigation"
 import {
   RiGitPullRequestLine,
   RiGitBranchLine,
@@ -10,8 +9,9 @@ import {
   RiFileList2Line,
   RiSparklingLine,
   RiArrowRightLine,
+  RiAlertLine,
+  RiRefreshLine,
 } from "@remixicon/react"
-import type { PullRequestWithReviewsResponse } from "@repo/shared/types/domain/pull-request/pull-request-response.types"
 import {
   Card,
   CardContent,
@@ -23,12 +23,16 @@ import {
 import { Badge } from "@repo/ui/components/badge"
 import { Skeleton } from "@repo/ui/components/skeleton"
 import { Separator } from "@repo/ui/components/separator"
-import { Button } from "@repo/ui/components/button"
-import { toast } from "sonner"
-import { getErrorMessage } from "@/lib/error-handler"
-import { PullRequestService } from "@/hooks/services/pull-request"
-import { useRepositoryStore } from "@/store/repository.store"
+import { Button, buttonVariants } from "@repo/ui/components/button"
 import { formatDate } from "../../../_lib/utils"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
+import {
+  pullRequestOptions,
+  pullRequestReviewOptions,
+} from "@/lib/react-query/pull-request/options"
+import { useCallback } from "react"
+import Link from "next/link"
+import { cn } from "@repo/ui/lib/utils"
 
 const PR_STATE_CONFIG = {
   open: { label: "Open", variant: "default" as const },
@@ -44,43 +48,33 @@ function getPrStateConfig(state: string) {
 }
 
 export default function PullRequestDetailPage() {
-  const router = useRouter()
-  const params = useParams<{ id: string; pullRequestId: string }>()
-  const repositoryId = useRepositoryStore((s) => s.repositoryId)
+  const queryClient = useQueryClient()
 
-  const [isLoading, setIsLoading] = useState(true)
-  const [pullRequest, setPullRequest] =
-    useState<PullRequestWithReviewsResponse | null>(null)
+  const { id: repositoryId, pullRequestId } = useParams<{
+    id: string
+    pullRequestId: string
+  }>()
 
-  useEffect(() => {
-    if (!params.pullRequestId) return
+  const {
+    data: pullRequest,
+    isPending,
+    isError,
+    error,
+    refetch,
+    isFetching,
+  } = useQuery({
+    ...pullRequestOptions.byId(pullRequestId),
+    enabled: !!pullRequestId,
+  })
 
-    let isMounted = true
+  const prefetchReview = useCallback(
+    (reviewId: string) => {
+      void queryClient.prefetchQuery(pullRequestReviewOptions.byId(reviewId))
+    },
+    [queryClient]
+  )
 
-    async function fetchPullRequest() {
-      try {
-        const pr = await PullRequestService.getPullRequestById(
-          params.pullRequestId
-        )
-        if (isMounted) {
-          setPullRequest(pr)
-        }
-      } catch (error) {
-        toast.error(getErrorMessage(error))
-      } finally {
-        if (isMounted) {
-          setIsLoading(false)
-        }
-      }
-    }
-    fetchPullRequest()
-
-    return () => {
-      isMounted = false
-    }
-  }, [params.pullRequestId])
-
-  if (isLoading) {
+  if (isPending) {
     return (
       <div className="space-y-6">
         {/* Header skeleton */}
@@ -139,45 +133,46 @@ export default function PullRequestDetailPage() {
     )
   }
 
-  if (!pullRequest) {
+  if (isError) {
     return (
-      <div className="space-y-6">
-        <Card>
-          <CardContent className="flex flex-col items-center justify-center py-16 text-center">
-            <div className="flex size-12 items-center justify-center border bg-destructive/10">
-              <RiGitPullRequestLine className="size-6 text-destructive" />
-            </div>
-            <h3 className="mt-4 text-sm font-semibold">
-              Failed to load pull request
-            </h3>
-            <p className="mt-1 max-w-sm text-xs text-muted-foreground">
-              The pull request could not be found or failed to load.
-            </p>
-            <div className="mt-4 flex gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() =>
-                  router.push(
-                    `/dashboard/repositories/${repositoryId}/pull-requests`
-                  )
-                }
-              >
-                <RiArrowLeftLine className="size-3.5" />
-                Back to Pull Requests
-              </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => window.location.reload()}
-              >
-                Try Again
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+      <Card className="mx-auto max-w-lg">
+        <CardHeader className="items-center text-center">
+          <div className="flex size-12 items-center justify-center rounded-full bg-destructive/10">
+            <RiAlertLine className="size-6 text-destructive" />
+          </div>
+
+          <CardTitle>Failed to load pull request</CardTitle>
+
+          <CardDescription>
+            {error instanceof Error
+              ? error.message
+              : "Something went wrong while loading this pull request."}
+          </CardDescription>
+        </CardHeader>
+
+        <CardContent className="flex justify-center gap-3">
+          <Link
+            href={`/dashboard/repositories/${repositoryId}/pull-requests`}
+            className={buttonVariants({ variant: "outline" })}
+            aria-label="Back to pull requests"
+          >
+            <RiArrowLeftLine className="size-4" />
+            Back
+          </Link>
+
+          <Button onClick={() => void refetch()} disabled={isFetching}>
+            <RiRefreshLine
+              className={cn("size-4", isFetching && "animate-spin")}
+            />
+            {isFetching ? "Retrying..." : "Try Again"}
+          </Button>
+        </CardContent>
+      </Card>
     )
+  }
+
+  if (!pullRequest) {
+    return null
   }
 
   const stateConfig = getPrStateConfig(pullRequest.state)
@@ -185,31 +180,40 @@ export default function PullRequestDetailPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-start gap-3">
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          onClick={() =>
-            router.push(
-              `/dashboard/repositories/${repositoryId}/pull-requests`
-            )
-          }
-          className="mt-0.5 shrink-0"
-        >
-          <RiArrowLeftLine className="size-4" />
-        </Button>
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight">
-              {pullRequest.title}
-            </h1>
-            <Badge variant={stateConfig.variant}>{stateConfig.label}</Badge>
-          </div>
-          <p className="mt-1 text-sm text-muted-foreground">
-            #{pullRequest.githubPrNumber} · by {pullRequest.authorLogin}
-          </p>
-        </div>
-      </div>
+      <Card>
+          <CardHeader>
+            <div className="flex items-start gap-3">
+              <Link
+                href={`/dashboard/repositories/${repositoryId}/pull-requests`}
+                className={cn(
+                  buttonVariants({ variant: "ghost", size: "icon-sm" }),
+                  "mt-0.5 shrink-0"
+                )}
+                aria-label="Back to pull requests"
+              >
+                <RiArrowLeftLine className="size-4" />
+              </Link>
+
+              <div className="flex flex-1 flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+                <div className="space-y-2">
+                  <CardTitle className="text-2xl leading-tight">
+                    {pullRequest.title}
+                  </CardTitle>
+
+                  <CardDescription className="flex flex-wrap items-center gap-2">
+                    <span>#{pullRequest.githubPrNumber}</span>
+                    <span>•</span>
+                    <span>by {pullRequest.authorLogin}</span>
+                  </CardDescription>
+                </div>
+
+                <Badge variant={stateConfig.variant} className="w-fit shrink-0">
+                  {stateConfig.label}
+                </Badge>
+              </div>
+            </div>
+          </CardHeader>
+        </Card>
 
       {/* Details Card */}
       <Card>
@@ -291,7 +295,7 @@ export default function PullRequestDetailPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="whitespace-pre-wrap text-sm leading-relaxed">
+            <p className="text-sm leading-relaxed whitespace-pre-wrap">
               {pullRequest.description}
             </p>
           </CardContent>
@@ -326,29 +330,54 @@ export default function PullRequestDetailPage() {
           ) : (
             <div className="space-y-2">
               {pullRequest.reviews.map((review) => (
-                <div
+                <Link
                   key={review.id}
-                  className="flex cursor-pointer flex-col gap-3 border p-4 transition-colors hover:bg-muted/30 sm:flex-row sm:items-center sm:justify-between"
-                  onClick={() =>
-                    router.push(
-                      `/dashboard/repositories/${repositoryId}/pull-requests/${pullRequest.id}/reviews/${review.id}`
-                    )
-                  }
+                  href={`/dashboard/repositories/${repositoryId}/pull-requests/${pullRequest.id}/reviews/${review.id}`}
+                  className="block"
+                  onMouseEnter={() => void prefetchReview(review.id)}
+                  onFocus={() => void prefetchReview(review.id)}
+                  aria-label={`View ${review.model ?? "AI"} review generated ${formatDate(review.generatedAt)}`}
                 >
-                  <div className="flex items-center gap-3">
-                    <Badge variant="secondary">
-                      <RiSparklingLine className="size-3" />
-                      {review.model ?? "AI"}
-                    </Badge>
-                    <span className="text-xs text-muted-foreground">
-                      {formatDate(review.generatedAt)}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <span>View review</span>
-                    <RiArrowRightLine className="size-3.5" />
-                  </div>
-                </div>
+                  <Card className="group cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-muted/30 hover:shadow-md hover:ring-2 hover:ring-primary/20">
+                    <CardHeader className="space-y-2">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <CardTitle className="flex items-center gap-2 text-base">
+                            <Badge variant="secondary" className="gap-1">
+                              <RiSparklingLine className="size-3" />
+                              {review.model ?? "AI"}
+                            </Badge>
+                          </CardTitle>
+
+                          <CardDescription className="mt-2">
+                            Generated {formatDate(review.generatedAt)}
+                          </CardDescription>
+                        </div>
+
+                        <RiArrowRightLine className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-1" />
+                      </div>
+                    </CardHeader>
+
+                    <CardContent>
+                      <p className="text-sm text-muted-foreground">
+                        View the complete AI-generated review, including
+                        summary, detected issues, suggestions, and overall
+                        analysis.
+                      </p>
+                    </CardContent>
+
+                    <CardFooter className="justify-between border-t">
+                      <span className="text-muted-foreground">
+                        AI Code Review
+                      </span>
+
+                      <div className="flex items-center gap-1 text-primary">
+                        <span>View Review</span>
+                        <RiArrowRightLine className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
+                      </div>
+                    </CardFooter>
+                  </Card>
+                </Link>
               ))}
             </div>
           )}

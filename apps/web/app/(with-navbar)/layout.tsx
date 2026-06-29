@@ -1,5 +1,4 @@
 import { Navbar } from "@/components/layout/navbar/navbar"
-import { AuthProvider } from "@/providers/auth-provider"
 
 export default function NavbarLayout({
   children,
@@ -8,10 +7,8 @@ export default function NavbarLayout({
 }) {
   return (
     <>
-      <AuthProvider>
-        <Navbar />
-        <main>{children}</main>
-      </AuthProvider>
+      <Navbar />
+      <main>{children}</main>
     </>
   )
 }

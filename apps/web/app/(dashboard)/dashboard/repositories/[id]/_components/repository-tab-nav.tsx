@@ -1,8 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { usePathname } from "next/navigation"
-import { useRepositoryStore } from "@/store/repository.store"
+import { useParams, usePathname } from "next/navigation"
 
 const TABS = [
   { label: "Overview", href: "" },
@@ -14,7 +13,7 @@ const TABS = [
 
 export function RepositoryTabNav() {
   const pathname = usePathname()
-  const repositoryId = useRepositoryStore((s) => s.repositoryId)
+  const { id: repositoryId } = useParams<{ id: string }>()
 
   if (!repositoryId) return null
 

@@ -11,7 +11,7 @@ import { ROUTES } from "@/constants/routes"
 
 /** Use the actual type of a Remixicon component for type-safe icon references */
 type RemixIconComponent = typeof RiDashboardLine
-export type NavItem = {
+export interface NavItem {
   readonly label: string
   readonly href: string
   readonly icon: RemixIconComponent
@@ -19,7 +19,7 @@ export type NavItem = {
   readonly badge?: string
 }
 
-export type NavGroup = {
+export interface NavGroup {
   readonly label?: string
   readonly items: readonly NavItem[]
 }
