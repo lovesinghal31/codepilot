@@ -1,14 +1,12 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import { useParams, useRouter } from "next/navigation"
+import { useParams } from "next/navigation"
 import {
   RiSparklingLine,
   RiArrowLeftLine,
   RiTimeLine,
   RiCpuLine,
 } from "@remixicon/react"
-import type { PullRequestReviewByIdResponse } from "@repo/shared/types/domain/pull-request/pull-request-response.types"
 import {
   Card,
   CardContent,
@@ -20,55 +18,34 @@ import {
 import { Badge } from "@repo/ui/components/badge"
 import { Skeleton } from "@repo/ui/components/skeleton"
 import { Separator } from "@repo/ui/components/separator"
-import { Button } from "@repo/ui/components/button"
-import { toast } from "sonner"
-import { getErrorMessage } from "@/lib/error-handler"
-import { PullRequestService } from "@/hooks/services/pull-request"
+import { Button, buttonVariants } from "@repo/ui/components/button"
 import { formatDate } from "../../../../../_lib/utils"
 import { ChatMarkdown } from "../../../../../chat/_components/chat-markdown"
+import Link from "next/link"
+import { useQuery } from "@tanstack/react-query"
+import { pullRequestReviewOptions } from "@/lib/react-query/pull-request/options"
+import { cn } from "@repo/ui/lib/utils"
 
 export default function PullRequestReviewDetailPage() {
-  const router = useRouter()
   const params = useParams<{
     id: string
     pullRequestId: string
     reviewId: string
   }>()
 
-  const [isLoading, setIsLoading] = useState(true)
-  const [review, setReview] = useState<PullRequestReviewByIdResponse | null>(
-    null
-  )
+  const {
+    data: review,
+    isPending,
+    isError,
+    error,
+    refetch,
+    isFetching,
+  } = useQuery({
+    ...pullRequestReviewOptions.byId(params.reviewId),
+    enabled: !!params.reviewId,
+  })
 
-  useEffect(() => {
-    if (!params.reviewId) return
-
-    let isMounted = true
-
-    async function fetchReview() {
-      try {
-        const data = await PullRequestService.getPullRequestReviewById(
-          params.reviewId
-        )
-        if (isMounted) {
-          setReview(data)
-        }
-      } catch (error) {
-        toast.error(getErrorMessage(error))
-      } finally {
-        if (isMounted) {
-          setIsLoading(false)
-        }
-      }
-    }
-    fetchReview()
-
-    return () => {
-      isMounted = false
-    }
-  }, [params.reviewId])
-
-  if (isLoading) {
+  if (isPending) {
     return (
       <div className="space-y-6">
         {/* Header skeleton */}
@@ -116,63 +93,66 @@ export default function PullRequestReviewDetailPage() {
     )
   }
 
-  if (!review) {
+  if (isError) {
     return (
-      <div className="space-y-6">
-        <Card>
-          <CardContent className="flex flex-col items-center justify-center py-16 text-center">
-            <div className="flex size-12 items-center justify-center border bg-destructive/10">
-              <RiSparklingLine className="size-6 text-destructive" />
-            </div>
-            <h3 className="mt-4 text-sm font-semibold">
-              Failed to load review
-            </h3>
-            <p className="mt-1 max-w-sm text-xs text-muted-foreground">
-              The review could not be found or failed to load.
-            </p>
-            <div className="mt-4 flex gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() =>
-                  router.push(
-                    `/dashboard/repositories/${params.id}/pull-requests/${params.pullRequestId}`
-                  )
-                }
-              >
-                <RiArrowLeftLine className="size-3.5" />
-                Back to Pull Request
-              </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => window.location.reload()}
-              >
-                Try Again
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+      <Card className="mx-auto max-w-lg">
+        <CardHeader className="items-center text-center">
+          <div className="flex size-12 items-center justify-center rounded-full bg-destructive/10">
+            <RiSparklingLine className="size-6 text-destructive" />
+          </div>
+
+          <CardTitle>Failed to load review</CardTitle>
+
+          <CardDescription>
+            {error instanceof Error
+              ? error.message
+              : "Something went wrong while loading this review."}
+          </CardDescription>
+        </CardHeader>
+
+        <CardContent className="flex justify-center gap-3">
+          <Link
+            href={`/dashboard/repositories/${params.id}/pull-requests/${params.pullRequestId}`}
+            className={buttonVariants({
+              variant: "outline",
+            })}
+          >
+            <RiArrowLeftLine className="size-4" />
+            Back
+          </Link>
+
+          <Button onClick={() => void refetch()} disabled={isFetching}>
+            <RiSparklingLine
+              className={`size-4 ${isFetching ? "animate-spin" : ""}`}
+            />
+
+            {isFetching ? "Retrying..." : "Try Again"}
+          </Button>
+        </CardContent>
+      </Card>
     )
+  }
+
+  if (!review) {
+    return null
   }
 
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-start gap-3">
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          onClick={() =>
-            router.push(
-              `/dashboard/repositories/${params.id}/pull-requests/${params.pullRequestId}`
-            )
-          }
-          className="mt-0.5 shrink-0"
+        <Link
+          href={`/dashboard/repositories/${params.id}/pull-requests/${params.pullRequestId}`}
+          className={cn(
+            buttonVariants({
+              variant: "ghost",
+              size: "icon-sm",
+            }),
+            "mt-0.5 shrink-0"
+          )}
         >
           <RiArrowLeftLine className="size-4" />
-        </Button>
+        </Link>
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-2xl font-bold tracking-tight">Review</h1>

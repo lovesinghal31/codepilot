@@ -26,12 +26,6 @@ import { usePullRequests } from "@/hooks/use-pull-requests"
 import { usePrefetchPullRequest } from "@/hooks/use-prefetch-pull-request"
 import Link from "next/link"
 
-const TITLE_MAX_LENGTH = 40
-
-function truncateTitle(title: string) {
-  if (title.length <= TITLE_MAX_LENGTH) return title
-  return title.slice(0, TITLE_MAX_LENGTH) + "…"
-}
 
 const PR_STATE_CONFIG = {
   open: {
@@ -154,28 +148,24 @@ export default function PullRequestsPage() {
                 }}
                 key={pr.id}
               >
-                <Card className="group flex cursor-pointer flex-col transition-shadow hover:ring-2 hover:ring-primary/40">
-                  <CardHeader>
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="space-y-1">
-                        <CardTitle
-                          className="flex items-center gap-2"
-                          title={pr.title}
-                        >
-                          <RiGitPullRequestLine className="size-4 shrink-0 text-muted-foreground" />
-                          {truncateTitle(pr.title)}
-                        </CardTitle>
-                        <CardDescription className="text-xs">
-                          #{pr.githubPrNumber}
-                        </CardDescription>
-                      </div>
-                      <Badge
-                        variant={stateConfig.variant}
-                        title={stateConfig.label}
-                      >
-                        <StateIcon className="size-3" />
-                      </Badge>
-                    </div>
+                <Card className="group relative flex h-full cursor-pointer flex-col transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:ring-2 hover:ring-primary/40">
+                  <Badge
+                    className="absolute right-3 top-3 shrink-0"
+                    variant={stateConfig.variant}
+                    title={stateConfig.label}
+                  >
+                    <StateIcon className="size-3" />
+                  </Badge>
+                  <CardHeader className="pr-12">
+                    <CardTitle
+                      className="line-clamp-2 text-sm"
+                      title={pr.title}
+                    >
+                      {pr.title}
+                    </CardTitle>
+                    <CardDescription className="text-xs">
+                      #{pr.githubPrNumber}
+                    </CardDescription>
                   </CardHeader>
                   <CardContent className="flex-1">
                     <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
