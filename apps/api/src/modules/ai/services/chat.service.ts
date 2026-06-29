@@ -1,4 +1,4 @@
-import type { GenerateOptions } from "@repo/shared/ai/types/ai.types"
+import type { GenerateOptions } from "@repo/shared/types/domain/ai/llm.types"
 import type { ILLMProvider } from "@repo/shared/ai/interfaces/llm.interface"
 import { ApiError } from "@repo/shared/types/ApiError"
 import { logger } from "@repo/shared/logger/index"

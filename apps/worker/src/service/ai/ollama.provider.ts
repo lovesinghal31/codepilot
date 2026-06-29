@@ -2,7 +2,7 @@ import {
   ollamaEmbeddingSchema,
   OllamaGenerateResponse,
 } from "@repo/shared/ai/schemas/ollama.schema"
-import { GenerateOptions } from "@repo/shared/ai/types/ai.types"
+import { GenerateOptions } from "@repo/shared/types/domain/ai/llm.types"
 import { env } from "@repo/shared/config/env"
 import { logger } from "@repo/shared/logger/index"
 
