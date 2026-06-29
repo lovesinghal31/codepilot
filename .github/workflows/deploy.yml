@@ -24,8 +24,6 @@ jobs:
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
-        with:
-          version: 10
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -40,7 +38,7 @@ jobs:
         run: pnpm turbo run lint typecheck build
 
   docker:
-    name: Build & Push Images
+    name: Build & Push ${{ matrix.app }}
     needs: verify
     runs-on: ubuntu-latest
 
@@ -74,7 +72,7 @@ jobs:
             type=raw,value=latest
             type=sha,format=short
 
-      - name: Build & Push Docker image
+      - name: Build and Push Docker Image
         uses: docker/build-push-action@v6
         with:
           context: .
