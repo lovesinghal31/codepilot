@@ -16,8 +16,7 @@ RUN pnpm dlx turbo prune worker --docker
 # =========================
 FROM node:22-alpine AS builder
 
-ARG DATABASE_URL
-ENV DATABASE_URL=$DATABASE_URL
+ENV DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres?schema=public
 
 RUN apk add --no-cache git
 
@@ -52,6 +51,9 @@ RUN addgroup -S nodejs
 RUN adduser -S workeruser -G nodejs
 
 COPY --from=builder /app .
+
+# Create logs directory for pino file transport (production mode)
+RUN mkdir -p /app/logs && chown workeruser:nodejs /app/logs
 
 USER workeruser
 

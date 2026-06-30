@@ -16,10 +16,8 @@ RUN pnpm dlx turbo prune web --docker
 # =========================
 FROM node:22-alpine AS builder
 
-ARG DATABASE_URL
-ENV DATABASE_URL=$DATABASE_URL
-ARG NEXT_PUBLIC_API_URL
-ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+ENV DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres?schema=public
+ENV NEXT_PUBLIC_API_URL=http://localhost:8080/api
 
 RUN corepack enable
 

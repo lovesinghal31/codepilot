@@ -48,13 +48,6 @@ jobs:
     name: Build & Push ${{ matrix.image }}
     needs: verify
     runs-on: ubuntu-latest
-
-    env:
-      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/codepilot
-      NODE_ENV: production
-      APP_VERSION: ci
-      PORT: 3000
-
     strategy:
       fail-fast: false
 
@@ -100,10 +93,6 @@ jobs:
           context: .
           file: ${{ matrix.dockerfile }}
           push: true
-
-          build-args: |
-            DATABASE_URL=postgresql://postgres:postgres@localhost:5432/codepilot
-            NEXT_PUBLIC_API_URL=https://api.example.com
 
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
