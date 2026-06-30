@@ -62,9 +62,6 @@ jobs:
           - image: web
             dockerfile: apps/web/Dockerfile
 
-          - image: migrate
-            dockerfile: docker/Dockerfile.migrate
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
