@@ -1,0 +1,153 @@
+---
+title: Development
+description: Local development workflow, hot reload, and debugging for CodePilot.
+icon: Code
+---
+
+This page covers the local development workflow for CodePilot, including how to run services, make changes, and debug issues.
+
+## Starting Development
+
+<Steps>
+
+<Step>
+### Start Infrastructure
+
+Start PostgreSQL and Redis:
+
+```bash
+docker compose up -d
+```
+</Step>
+
+<Step>
+### Start All Services
+
+Run all applications with hot reload via Turborepo:
+
+```bash
+pnpm dev
+```
+
+This starts:
+- **Web** on [http://localhost:3000](http://localhost:3000)
+- **API** on [http://localhost:8080](http://localhost:8080)
+- **Worker** (background)
+- **Docs** on [http://localhost:3001](http://localhost:3001)
+</Step>
+
+</Steps>
+
+## Running Individual Services
+
+You can run individual services independently:
+
+```bash
+# API only
+pnpm --filter api run dev
+
+# Frontend only
+pnpm --filter web run dev
+
+# Worker only
+pnpm --filter worker run dev
+
+# Docs only
+pnpm --filter docs run dev
+```
+
+## Available Commands
+
+```bash
+# Development
+pnpm dev                          # Start all apps
+pnpm build                        # Build all packages and apps
+pnpm lint                         # Lint all packages
+pnpm format                       # Format with Prettier
+pnpm typecheck                    # TypeScript type checking
+
+# Database
+pnpm --filter @repo/db run db:generate   # Generate Prisma client
+pnpm --filter @repo/db run db:migrate    # Create + apply migrations
+pnpm --filter @repo/db run db:studio     # Open Prisma Studio
+```
+
+## Making Schema Changes
+
+When modifying the Prisma schema:
+
+<Steps>
+
+<Step>
+### Edit the Schema
+
+Modify `packages/database/prisma/schema.prisma`.
+</Step>
+
+<Step>
+### Create a Migration
+
+```bash
+pnpm --filter @repo/db run db:migrate
+```
+
+This creates a new migration file and applies it.
+</Step>
+
+<Step>
+### Regenerate the Client
+
+```bash
+pnpm --filter @repo/db run db:generate
+```
+
+The updated Prisma client is now available to all apps.
+</Step>
+
+</Steps>
+
+## Code Quality
+
+Before committing, ensure code quality:
+
+```bash
+# Type checking
+pnpm typecheck
+
+# Linting
+pnpm lint
+
+# Formatting
+pnpm format
+```
+
+## Debugging
+
+### API Server
+
+The Express API uses Pino for structured logging. Log output is available in the terminal where `pnpm dev` is running.
+
+### Worker
+
+Worker job processing logs are output to stdout. Failed jobs can be inspected in Redis via RedisInsight at [http://localhost:8001](http://localhost:8001).
+
+### Database
+
+Use Prisma Studio for visual database inspection:
+
+```bash
+pnpm --filter @repo/db run db:studio
+```
+
+This opens a web UI at [http://localhost:5555](http://localhost:5555) for browsing and editing database records.
+
+## Environment Configuration
+
+For local development, host-based services use `localhost`:
+
+```bash title=".env.api"
+DATABASE_URL=postgresql://codepilot:codepilot@localhost:5432/codepilot
+REDIS_HOST=localhost
+OLLAMA_URL=http://localhost:11434
+FRONTEND_URL=http://localhost:3000
+```

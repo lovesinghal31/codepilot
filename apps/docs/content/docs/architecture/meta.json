@@ -1,0 +1,12 @@
+{
+  "title": "Architecture",
+  "icon": "Building2",
+  "pages": [
+    "how-it-works",
+    "repository-ingestion",
+    "file-parsing",
+    "chunking-strategy",
+    "embeddings",
+    "vector-database"
+  ]
+}

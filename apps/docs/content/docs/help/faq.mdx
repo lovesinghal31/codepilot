@@ -1,0 +1,90 @@
+---
+title: FAQ
+description: Frequently asked questions about CodePilot.
+icon: HelpCircle
+---
+
+<Accordions>
+
+<Accordion title="What is CodePilot?">
+CodePilot is an AI-powered GitHub repository analysis platform. It clones repositories, parses source code using AST analysis, generates vector embeddings, and enables AI-powered chat over codebases using Retrieval-Augmented Generation (RAG).
+</Accordion>
+
+<Accordion title="Do I need an API key for AI features?">
+No. CodePilot uses Ollama to run AI models locally on your machine. There are no external API keys, no cloud dependencies, and no usage fees. Everything runs locally, keeping your code private.
+</Accordion>
+
+<Accordion title="What programming languages are supported?">
+Currently, CodePilot has first-class support for:
+- **TypeScript** (`.ts`, `.tsx`) — Full AST parsing with ts-morph
+- **JavaScript** (`.js`, `.jsx`) — Full AST parsing with ts-morph
+- **Markdown** (`.md`, `.mdx`) — Section-based chunking
+- **JSON** — Full-file indexing
+
+Other file types are processed using a fallback line-based chunker. Multi-language AST parsing (Python, Go, Rust) is on the [roadmap](/docs/community/roadmap).
+</Accordion>
+
+<Accordion title="How much disk space does CodePilot need?">
+The main disk usage comes from:
+- **Ollama models**: ~6.5 GB for all three models
+- **Docker volumes**: PostgreSQL and Redis data (~1-5 GB depending on usage)
+- **Cloned repositories**: Temporary, cleaned up after ingestion
+
+Plan for at least 20 GB of free disk space.
+</Accordion>
+
+<Accordion title="How much RAM is required?">
+Minimum 8 GB, recommended 16 GB or more. Ollama loads AI models into memory:
+- `nomic-embed-text`: ~274 MB
+- `qwen2.5-coder:3b`: ~1.9 GB
+- `qwen2.5:7b`: ~4.4 GB
+</Accordion>
+
+<Accordion title="Can I use a different embedding model?">
+Yes. Change the `OLLAMA_EMBED_MODEL` environment variable to any Ollama-supported embedding model. Note that changing models requires re-ingesting all repositories since embeddings from different models are not compatible.
+</Accordion>
+
+<Accordion title="Can I use a different chat model?">
+Yes. Change the `OLLAMA_CHAT_MODEL` environment variable to any Ollama-supported chat model. Popular alternatives include `llama3.2`, `codellama`, and `deepseek-coder`.
+</Accordion>
+
+<Accordion title="Is my code sent to any external service?">
+No. All AI processing happens locally via Ollama. Your code never leaves your machine. The only external communication is with GitHub's API for authentication and repository access.
+</Accordion>
+
+<Accordion title="Can I use CodePilot with private repositories?">
+Yes. After installing the CodePilot GitHub App on your account or organization, you can grant access to specific private repositories. The app uses GitHub App installation tokens for secure, scoped access.
+</Accordion>
+
+<Accordion title="How long does repository ingestion take?">
+It depends on the repository size:
+- **Small repos** (< 100 files): 1-3 minutes
+- **Medium repos** (100-500 files): 3-10 minutes
+- **Large repos** (500+ files): 10-30 minutes
+
+The main bottleneck is embedding generation, which is CPU-bound when using Ollama. A GPU significantly speeds up this process.
+</Accordion>
+
+<Accordion title="Does CodePilot support GitLab or Bitbucket?">
+Not yet. GitLab and Bitbucket support is on the [roadmap](/docs/community/roadmap). Currently, only GitHub is supported.
+</Accordion>
+
+<Accordion title="How do I update CodePilot?">
+Pull the latest changes and rebuild:
+
+```bash
+git pull origin main
+pnpm install
+pnpm --filter @repo/db run db:migrate
+pnpm build
+```
+
+For Docker deployments:
+
+```bash
+git pull origin main
+docker compose -f docker-compose.prod.yml up -d --build
+```
+</Accordion>
+
+</Accordions>

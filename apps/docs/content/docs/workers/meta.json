@@ -1,0 +1,5 @@
+{
+  "title": "Background Workers",
+  "icon": "Cog",
+  "pages": ["queues", "bullmq", "redis"]
+}

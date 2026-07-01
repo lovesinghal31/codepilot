@@ -1,0 +1,12 @@
+{
+  "title": "Deployment",
+  "icon": "Rocket",
+  "pages": [
+    "docker",
+    "docker-compose",
+    "development",
+    "production",
+    "github-actions",
+    "ci-cd"
+  ]
+}

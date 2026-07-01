@@ -1,0 +1,116 @@
+---
+title: Queues
+description: How CodePilot uses job queues to process repository ingestion and AI tasks asynchronously.
+icon: ListOrdered
+---
+
+CodePilot uses a producer-consumer queue architecture to handle long-running tasks like repository ingestion, embedding generation, and AI code review asynchronously.
+
+## Architecture
+
+```
+┌──────────────┐         ┌──────────────┐         ┌──────────────┐
+│   Express    │  enqueue │    Redis     │  dequeue │    Worker    │
+│   API        │────────▶│   (BullMQ)   │────────▶│  (BullMQ)    │
+│  (Producer)  │         │    Queue     │         │  (Consumer)  │
+└──────────────┘         └──────────────┘         └──────────────┘
+```
+
+The API server acts as a **producer**, enqueueing jobs when users connect repositories or GitHub webhooks fire. The worker service acts as a **consumer**, processing jobs from the queue.
+
+## Job Types
+
+| Job Type | Trigger | Description |
+| --- | --- | --- |
+| `INGEST` | User connects a repository | Full repository clone, parse, chunk, embed, and store |
+| `INCREMENTAL_INGEST` | GitHub `push` webhook | Re-process only changed files |
+
+## Producer (API)
+
+The API enqueues jobs via producer classes:
+
+```typescript
+// Full ingestion
+await GithubRepositoryProducer.ingest({
+  repositoryId: repo.id,
+  installationId: installation.id,
+  repoFullName: "owner/repo-name",
+  defaultBranch: "main",
+});
+
+// Incremental ingestion (webhook-triggered)
+await GithubRepositoryProducer.incrementalIngest({
+  repositoryId: repo.id,
+  installationId: installation.id,
+  repoFullName: "owner/repo-name",
+  commitSha: "abc123",
+});
+
+// Bulk ingestion (multi-repo onboarding)
+await GithubRepositoryProducer.ingestBulk(repositories);
+```
+
+## Consumer (Worker)
+
+The worker processes jobs with concurrency control and error handling:
+
+```typescript
+const worker = new Worker(
+  QUEUE_NAME,
+  async (job) => {
+    switch (job.name) {
+      case "INGEST":
+        await processIngestion(job.data);
+        break;
+      case "INCREMENTAL_INGEST":
+        await processIncrementalIngestion(job.data);
+        break;
+    }
+  },
+  {
+    connection: redisConnection,
+    concurrency: 1, // Process one job at a time
+  }
+);
+```
+
+<Callout type="info" title="Concurrency">
+Ingestion jobs run with `concurrency: 1` to avoid overwhelming Ollama with parallel embedding requests. This ensures stable memory usage and consistent throughput.
+</Callout>
+
+## Job Lifecycle
+
+1. **Waiting** — Job is in the queue, waiting to be picked up
+2. **Active** — Worker is processing the job
+3. **Completed** — Job finished successfully
+4. **Failed** — Job encountered an error (may be retried)
+5. **Delayed** — Job is scheduled for retry after a delay
+
+## Error Handling
+
+Jobs include built-in retry logic:
+
+```typescript
+await queue.add("INGEST", jobData, {
+  attempts: 3,
+  backoff: {
+    type: "exponential",
+    delay: 5000, // 5s, 10s, 20s
+  },
+  removeOnComplete: true,
+  removeOnFail: false,
+});
+```
+
+Failed jobs are preserved for debugging and can be retried manually.
+
+## Next Steps
+
+<Cards>
+  <Card title="BullMQ" href="/docs/workers/bullmq">
+    Learn about BullMQ configuration and features.
+  </Card>
+  <Card title="Redis" href="/docs/workers/redis">
+    Redis configuration for job queues.
+  </Card>
+</Cards>

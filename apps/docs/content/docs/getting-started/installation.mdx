@@ -1,0 +1,166 @@
+---
+title: Installation
+description: Set up CodePilot locally with step-by-step instructions for cloning, installing dependencies, configuring Docker, and starting all services.
+icon: Download
+---
+
+This guide walks you through setting up CodePilot on your local machine. By the end, you will have the full stack running — frontend, API, worker, PostgreSQL, Redis, and Ollama.
+
+## Prerequisites
+
+Before you begin, make sure you have the following installed:
+
+- **Node.js** ≥ 20 ([download](https://nodejs.org/))
+- **pnpm** ≥ 10 ([install guide](https://pnpm.io/installation))
+- **Docker** & **Docker Compose** ([download](https://docs.docker.com/get-docker/))
+- **Ollama** ([download](https://ollama.ai/download))
+- **Git**
+
+<Callout type="info" title="Why Ollama?">
+CodePilot uses Ollama to run AI models locally. No external API keys or cloud services are required — everything runs on your machine.
+</Callout>
+
+## Step-by-Step Setup
+
+<Steps>
+
+<Step>
+### Clone the Repository
+
+```bash
+git clone https://github.com/lovesinghal31/codepilot.git
+cd codepilot
+```
+</Step>
+
+<Step>
+### Install Dependencies
+
+CodePilot uses pnpm workspaces to manage the monorepo. Install all dependencies from the root:
+
+<Tabs items={["pnpm", "npm", "yarn", "bun"]}>
+<Tab value="pnpm">
+```bash
+pnpm install
+```
+</Tab>
+<Tab value="npm">
+```bash
+npm install
+```
+</Tab>
+<Tab value="yarn">
+```bash
+yarn install
+```
+</Tab>
+<Tab value="bun">
+```bash
+bun install
+```
+</Tab>
+</Tabs>
+
+<Callout type="warn" title="Use pnpm">
+CodePilot is configured as a pnpm workspace. Using npm or yarn may cause dependency resolution issues. We strongly recommend pnpm.
+</Callout>
+</Step>
+
+<Step>
+### Start Infrastructure Services
+
+Start PostgreSQL (with pgvector) and Redis using Docker Compose:
+
+```bash
+docker compose up -d
+```
+
+This starts:
+- **PostgreSQL** (`pgvector/pgvector:pg18`) on port `5432`
+- **Redis Stack** on port `6379` (with RedisInsight on port `8001`)
+</Step>
+
+<Step>
+### Start Ollama and Pull Models
+
+Start Ollama, then pull the required AI models:
+
+```bash
+ollama pull nomic-embed-text
+ollama pull qwen2.5-coder:3b
+ollama pull qwen2.5:7b
+```
+
+| Model | Purpose | Size |
+| --- | --- | --- |
+| `nomic-embed-text` | Generating 768-dimensional vector embeddings | ~274 MB |
+| `qwen2.5-coder:3b` | Code chat and PR review responses | ~1.9 GB |
+| `qwen2.5:7b` | Repository overview and health analysis | ~4.4 GB |
+</Step>
+
+<Step>
+### Configure Environment Variables
+
+Copy the environment files and update them with your configuration:
+
+```bash
+cp .env.example .env
+cp .env.api.example .env.api
+cp .env.worker.example .env.worker
+cp .env.web.example .env.web
+```
+
+See the [Environment Variables](/docs/database/environment-variables) page for a complete reference of all required variables.
+
+<Callout type="warn" title="GitHub App Required">
+For GitHub OAuth and webhook functionality, you need to create a GitHub App. See [Authentication](/docs/configuration/authentication) for setup instructions.
+</Callout>
+</Step>
+
+<Step>
+### Run Database Migrations
+
+Generate the Prisma client and apply migrations:
+
+```bash
+pnpm --filter @repo/db run db:generate
+pnpm --filter @repo/db run db:migrate
+```
+</Step>
+
+<Step>
+### Start All Services
+
+Start the entire development stack with a single command:
+
+```bash
+pnpm dev
+```
+
+This starts all services concurrently via Turborepo:
+- **Web** — Next.js frontend on [http://localhost:3000](http://localhost:3000)
+- **API** — Express server on [http://localhost:8080](http://localhost:8080)
+- **Worker** — BullMQ job processor
+- **Docs** — Documentation on [http://localhost:3001](http://localhost:3001)
+</Step>
+
+</Steps>
+
+## Verify Installation
+
+Once everything is running, verify the setup:
+
+1. Open [http://localhost:3000](http://localhost:3000) — you should see the CodePilot dashboard
+2. Open [http://localhost:8080/api/health](http://localhost:8080/api/health) — the API health check should return `200 OK`
+3. Open [http://localhost:8001](http://localhost:8001) — RedisInsight should show the connected Redis instance
+
+## Next Steps
+
+<Cards>
+  <Card title="Quick Start" href="/docs/getting-started/quick-start">
+    Connect your first repository and start chatting with code.
+  </Card>
+  <Card title="Project Structure" href="/docs/getting-started/project-structure">
+    Understand the monorepo layout and package organization.
+  </Card>
+</Cards>

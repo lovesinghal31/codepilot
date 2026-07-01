@@ -1,0 +1,5 @@
+{
+  "title": "Community",
+  "icon": "Users",
+  "pages": ["contributing", "roadmap", "changelog"]
+}

@@ -1,0 +1,199 @@
+---
+title: Prisma
+description: How CodePilot uses Prisma ORM for database schema management, migrations, and data access.
+icon: Database
+---
+
+CodePilot uses [Prisma 7](https://www.prisma.io/) as its ORM. The Prisma schema, migrations, and generated client live in the `packages/database` package (`@repo/db`), shared across all applications.
+
+## Schema Location
+
+```
+packages/database/
+├── prisma/
+│   ├── schema.prisma    # Database schema definition
+│   └── migrations/      # Migration history
+├── src/
+│   └── index.ts         # Re-exports Prisma client
+└── package.json
+```
+
+## Key Models
+
+The Prisma schema defines the following core models:
+
+### User & Authentication
+
+```prisma
+model User {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  name      String?
+  avatar    String?
+  accounts  Account[]
+  sessions  Session[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  user              User    @relation(fields: [userId], references: [id])
+  provider          String  // "github"
+  providerAccountId String
+  accessToken       String?
+  refreshToken      String?
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  token     String   @unique
+  expiresAt DateTime
+}
+```
+
+### Repository & Ingestion
+
+```prisma
+model Repository {
+  id              String              @id @default(cuid())
+  name            String
+  fullName        String              @unique  // "owner/repo"
+  defaultBranch   String              @default("main")
+  language        String?
+  description     String?
+  ingestions      RepositoryIngestion[]
+  files           RepositoryFile[]
+  chunks          CodeChunk[]
+  embeddings      CodeEmbedding[]
+  overview        RepositoryOverview?
+  health          RepositoryHealth?
+}
+
+model RepositoryIngestion {
+  id            String     @id @default(cuid())
+  repositoryId  String
+  repository    Repository @relation(fields: [repositoryId], references: [id])
+  status        String     // "pending", "processing", "completed", "failed"
+  startedAt     DateTime?
+  completedAt   DateTime?
+  error         String?
+}
+```
+
+### Code Analysis
+
+```prisma
+model CodeChunk {
+  id            String        @id @default(cuid())
+  repositoryId  String
+  repository    Repository    @relation(fields: [repositoryId], references: [id])
+  filePath      String
+  content       String
+  startLine     Int
+  endLine       Int
+  type          String        // "function", "class", "component", etc.
+  name          String?
+  language      String
+  embedding     CodeEmbedding?
+}
+
+model CodeEmbedding {
+  id            String     @id @default(cuid())
+  chunkId       String     @unique
+  chunk         CodeChunk  @relation(fields: [chunkId], references: [id])
+  embedding     Unsupported("vector(768)")
+  repositoryId  String
+  repository    Repository @relation(fields: [repositoryId], references: [id])
+}
+```
+
+### GitHub Integration
+
+```prisma
+model GithubInstallation {
+  id               String @id @default(cuid())
+  installationId   Int    @unique
+  accountLogin     String
+  accountType      String // "User" or "Organization"
+}
+
+model PullRequest {
+  id            String            @id @default(cuid())
+  repositoryId  String
+  number        Int
+  title         String
+  reviews       PullRequestReview[]
+}
+```
+
+## Database Commands
+
+<Tabs items={["Generate", "Migrate", "Deploy", "Studio"]}>
+<Tab value="Generate">
+Generate the Prisma client after schema changes:
+
+```bash
+pnpm --filter @repo/db run db:generate
+```
+</Tab>
+<Tab value="Migrate">
+Create and apply a new migration during development:
+
+```bash
+pnpm --filter @repo/db run db:migrate
+```
+</Tab>
+<Tab value="Deploy">
+Apply pending migrations in production (no prompts):
+
+```bash
+pnpm --filter @repo/db run db:deploy
+```
+</Tab>
+<Tab value="Studio">
+Open Prisma Studio for visual database browsing:
+
+```bash
+pnpm --filter @repo/db run db:studio
+```
+</Tab>
+</Tabs>
+
+## Usage Across Apps
+
+All applications import the Prisma client from `@repo/db`:
+
+```typescript
+import { prisma } from "@repo/db";
+
+// Use in API routes
+const repositories = await prisma.repository.findMany({
+  where: { userId: user.id },
+  include: { ingestions: true },
+});
+```
+
+<Callout type="info" title="Workspace Package">
+The `@repo/db` package is defined in `packages/database/package.json` and referenced via pnpm workspace protocol (`workspace:*`) in consuming apps.
+</Callout>
+
+## pgvector Integration
+
+Since Prisma doesn't natively support pgvector types, vector operations use raw SQL:
+
+```typescript
+// Similarity search
+const results = await prisma.$queryRaw`
+  SELECT ce."id", cc."content", cc."filePath",
+         ce."embedding" <=> ${queryVector}::vector AS distance
+  FROM "CodeEmbedding" ce
+  JOIN "CodeChunk" cc ON cc."id" = ce."chunkId"
+  WHERE ce."repositoryId" = ${repositoryId}
+  ORDER BY ce."embedding" <=> ${queryVector}::vector
+  LIMIT 10
+`;
+```

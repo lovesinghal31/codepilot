@@ -1,0 +1,127 @@
+---
+title: How CodePilot Works
+description: End-to-end architecture overview — from repository connection to AI-powered answers.
+icon: Workflow
+---
+
+CodePilot follows a pipeline architecture with three main stages: **ingestion**, **indexing**, and **retrieval**. This page provides a high-level view of the entire system.
+
+## System Architecture
+
+```
+┌──────────────┐     ┌──────────────┐     ┌──────────────┐
+│   Next.js    │────▶│  Express API │────▶│   Worker     │
+│   Frontend   │     │   (REST)     │     │  (BullMQ)    │
+└──────────────┘     └──────┬───────┘     └──────┬───────┘
+                           │                     │
+                    ┌──────┴───────┐      ┌──────┴───────┐
+                    │  PostgreSQL  │      │    Ollama     │
+                    │  + pgvector  │      │   (LLM)      │
+                    └──────────────┘      └──────────────┘
+                    ┌──────────────┐
+                    │    Redis     │
+                    │  (BullMQ)    │
+                    └──────────────┘
+```
+
+## Request Flow
+
+<Steps>
+
+<Step>
+### User Connects a Repository
+
+A user authenticates via GitHub OAuth, installs the CodePilot GitHub App, and selects a repository to analyze. The frontend sends this request to the Express API.
+</Step>
+
+<Step>
+### API Enqueues an Ingestion Job
+
+The API creates a repository record in PostgreSQL and enqueues an `INGEST` job to BullMQ via Redis. The job contains the repository metadata and GitHub installation token.
+
+```typescript
+// API enqueues the job
+GithubRepositoryProducer.ingest({
+  repositoryId: repo.id,
+  installationId: installation.id,
+  repoFullName: "owner/repo-name",
+  defaultBranch: "main",
+});
+```
+</Step>
+
+<Step>
+### Worker Processes the Job
+
+The BullMQ worker picks up the job and begins the ingestion pipeline:
+
+1. **Clone** — Uses `simple-git` with a GitHub installation token
+2. **Scan** — Walks the file tree, filtering by supported languages
+3. **Parse** — Uses `ts-morph` for AST analysis on TypeScript/JavaScript files
+4. **Chunk** — Splits code into semantic chunks (functions, classes, components, hooks, exports)
+5. **Embed** — Generates 768-dimensional vectors via Ollama's `nomic-embed-text`
+6. **Store** — Inserts vectors into PostgreSQL using pgvector with HNSW indexing
+</Step>
+
+<Step>
+### User Queries the Codebase
+
+When a user asks a question in the chat interface:
+
+1. The query text is embedded using the same `nomic-embed-text` model
+2. pgvector performs cosine similarity search against all stored code chunks
+3. The top-k most relevant chunks are retrieved
+4. Retrieved chunks + the original query are composed into a prompt
+5. The prompt is sent to `qwen2.5-coder:3b` via Ollama
+6. The LLM generates a context-aware response grounded in the actual code
+</Step>
+
+</Steps>
+
+## Ingestion Pipeline Detail
+
+```
+GitHub Repo → Clone → Scan Files → Parse AST → Chunk Code → Embed → Store in pgvector
+```
+
+| Stage | Tool | Output |
+| --- | --- | --- |
+| Clone | `simple-git` + GitHub App token | Local repository copy |
+| Scan | Custom file walker | Filtered file list (TS, JS, MD, JSON) |
+| Parse | `ts-morph` (AST analysis) | Structured code elements |
+| Chunk | AST-aware chunker + fallback chunker | Semantic code segments |
+| Embed | Ollama `nomic-embed-text` | 768-dimensional float vectors |
+| Store | Prisma + pgvector | Indexed vectors in PostgreSQL |
+
+## Incremental Sync
+
+When a `push` webhook event is received from GitHub, CodePilot performs incremental ingestion — only re-processing files that changed in the commit:
+
+1. GitHub sends a `push` webhook to the API
+2. The API compares the commit diff to identify changed files
+3. An `INCREMENTAL_INGEST` job is enqueued
+4. The worker re-processes only the changed files, updating their chunks and embeddings
+5. Deleted files have their chunks and embeddings removed
+
+This keeps the vector index up to date without re-ingesting the entire repository.
+
+## Repository Intelligence
+
+Beyond chat, CodePilot generates structured intelligence about repositories:
+
+- **Overview** — Auto-generated summary, architecture description, tech stack, main modules, design patterns, and entry points (via `qwen2.5:7b`)
+- **Health Score** — AI-generated analysis of code quality, including strengths, issues, and scored recommendations
+
+## Next Steps
+
+<Cards>
+  <Card title="Repository Ingestion" href="/docs/architecture/repository-ingestion">
+    Deep dive into the clone and ingestion process.
+  </Card>
+  <Card title="Embeddings" href="/docs/architecture/embeddings">
+    How vectors are generated and stored.
+  </Card>
+  <Card title="Repository Chat" href="/docs/ai-pipeline/repository-chat">
+    How the RAG pipeline works.
+  </Card>
+</Cards>

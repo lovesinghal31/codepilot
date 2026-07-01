@@ -1,0 +1,205 @@
+---
+title: Troubleshooting
+description: Common issues and solutions when running CodePilot.
+icon: Bug
+---
+
+This page covers common issues you may encounter when setting up or running CodePilot, with solutions for each.
+
+## Installation Issues
+
+<Accordions>
+
+<Accordion title="pnpm install fails with workspace errors">
+**Symptom**: `pnpm install` fails with errors about missing workspace packages.
+
+**Solution**: Ensure you are running pnpm 10 or later and that `pnpm-workspace.yaml` exists in the root:
+
+```yaml title="pnpm-workspace.yaml"
+packages:
+  - "apps/*"
+  - "packages/*"
+```
+
+Run `corepack enable` to ensure pnpm is managed by corepack, then try again:
+
+```bash
+corepack enable
+pnpm install
+```
+</Accordion>
+
+<Accordion title="Node.js version mismatch">
+**Symptom**: Build errors or syntax errors related to newer JavaScript features.
+
+**Solution**: Verify you're running Node.js 20+:
+
+```bash
+node --version  # Should be v20.x or later
+```
+
+Use a version manager (nvm, fnm, or Volta) to install the correct version.
+</Accordion>
+
+<Accordion title="Prisma generate fails">
+**Symptom**: `pnpm --filter @repo/db run db:generate` fails.
+
+**Solution**: Ensure PostgreSQL is running and `DATABASE_URL` is correctly set:
+
+```bash
+docker compose up -d postgres
+pnpm --filter @repo/db run db:generate
+```
+</Accordion>
+
+</Accordions>
+
+## Docker Issues
+
+<Accordions>
+
+<Accordion title="Port already in use">
+**Symptom**: Docker fails to start with "port is already allocated" error.
+
+**Solution**: Stop any services using the conflicting ports:
+
+```bash
+# Check what's using port 5432
+lsof -i :5432  # macOS/Linux
+netstat -ano | findstr :5432  # Windows
+
+# Or change ports in .env
+POSTGRES_PORT=5433
+REDIS_PORT=6380
+```
+</Accordion>
+
+<Accordion title="PostgreSQL container won't start">
+**Symptom**: The postgres container exits immediately or shows health check failures.
+
+**Solution**: Check the container logs:
+
+```bash
+docker logs codepilot_postgres
+```
+
+Common causes:
+- Incorrect `POSTGRES_USER` or `POSTGRES_PASSWORD` in `.env`
+- Corrupted volume — try removing and recreating:
+
+```bash
+docker compose down -v
+docker compose up -d
+```
+</Accordion>
+
+<Accordion title="Redis connection refused">
+**Symptom**: API or worker fails with "ECONNREFUSED" to Redis.
+
+**Solution**: Verify Redis is running and check your `REDIS_HOST`:
+
+```bash
+docker compose ps  # Check redis-stack is running
+redis-cli ping     # Should return PONG
+```
+
+For local development, `REDIS_HOST` should be `localhost`. For Docker, use the service name `redis-stack`.
+</Accordion>
+
+</Accordions>
+
+## Ollama Issues
+
+<Accordions>
+
+<Accordion title="Ollama not responding">
+**Symptom**: Embedding generation or chat fails with connection errors.
+
+**Solution**: Verify Ollama is running:
+
+```bash
+ollama list  # Should show installed models
+curl http://localhost:11434/api/tags  # Should return JSON
+```
+
+If Ollama isn't running, start it:
+
+```bash
+ollama serve
+```
+</Accordion>
+
+<Accordion title="Model not found">
+**Symptom**: Error about missing models.
+
+**Solution**: Pull the required models:
+
+```bash
+ollama pull nomic-embed-text
+ollama pull qwen2.5-coder:3b
+ollama pull qwen2.5:7b
+```
+</Accordion>
+
+<Accordion title="Ollama out of memory">
+**Symptom**: Ollama crashes or returns errors during embedding generation.
+
+**Solution**: Ollama loads models into RAM. Ensure you have enough memory:
+- `nomic-embed-text`: ~274 MB
+- `qwen2.5-coder:3b`: ~1.9 GB
+- `qwen2.5:7b`: ~4.4 GB
+
+If memory is limited, use smaller models or process one model at a time.
+</Accordion>
+
+</Accordions>
+
+## Application Issues
+
+<Accordions>
+
+<Accordion title="GitHub OAuth redirect fails">
+**Symptom**: After clicking "Login with GitHub", the redirect fails or loops.
+
+**Solution**: Verify your GitHub OAuth App configuration:
+1. Check `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` in `.env.api`
+2. Ensure the callback URL in your GitHub App matches your actual URL
+3. Verify `FRONTEND_URL` is set correctly for CORS
+</Accordion>
+
+<Accordion title="Ingestion stuck in 'processing'">
+**Symptom**: Repository shows "processing" status indefinitely.
+
+**Solution**: Check if the worker is running:
+
+```bash
+pnpm --filter worker run dev
+```
+
+Check for failed jobs in Redis using RedisInsight at [http://localhost:8001](http://localhost:8001).
+
+Check worker logs for errors.
+</Accordion>
+
+<Accordion title="Search returns no results">
+**Symptom**: Chat or search returns empty results for an ingested repository.
+
+**Solution**: Verify ingestion completed:
+1. Check the repository's ingestion status in the dashboard
+2. Verify embeddings exist in the database via Prisma Studio
+3. Ensure the query is relevant to the repository's content
+</Accordion>
+
+</Accordions>
+
+## Getting Help
+
+If you can't resolve an issue:
+
+1. Check the [FAQ](/docs/help/faq) for common questions
+2. Search [GitHub Issues](https://github.com/lovesinghal31/codepilot/issues) for similar problems
+3. Open a new issue with:
+   - Steps to reproduce
+   - Expected vs. actual behavior
+   - Relevant logs and error messages
+   - Environment details (OS, Node.js version, Docker version)
