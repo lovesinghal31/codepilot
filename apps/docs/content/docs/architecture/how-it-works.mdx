@@ -8,21 +8,7 @@ CodePilot follows a pipeline architecture with three main stages: **ingestion**,
 
 ## System Architecture
 
-```
-┌──────────────┐     ┌──────────────┐     ┌──────────────┐
-│   Next.js    │────▶│  Express API │────▶│   Worker     │
-│   Frontend   │     │   (REST)     │     │  (BullMQ)    │
-└──────────────┘     └──────┬───────┘     └──────┬───────┘
-                           │                     │
-                    ┌──────┴───────┐      ┌──────┴───────┐
-                    │  PostgreSQL  │      │    Ollama     │
-                    │  + pgvector  │      │   (LLM)      │
-                    └──────────────┘      └──────────────┘
-                    ┌──────────────┐
-                    │    Redis     │
-                    │  (BullMQ)    │
-                    └──────────────┘
-```
+<ArchitectureExplorer />
 
 ## Request Flow
 

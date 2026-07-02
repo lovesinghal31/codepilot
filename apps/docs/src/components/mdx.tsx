@@ -6,6 +6,7 @@ import { Files, File, Folder } from 'fumadocs-ui/components/files';
 import { Callout } from 'fumadocs-ui/components/callout';
 import { Banner } from 'fumadocs-ui/components/banner';
 import { InlineTOC } from 'fumadocs-ui/components/inline-toc';
+import { ArchitectureExplorer } from '@/components/architecture-explorer';
 import type { MDXComponents } from 'mdx/types';
 
 export function getMDXComponents(components?: MDXComponents) {
@@ -23,6 +24,7 @@ export function getMDXComponents(components?: MDXComponents) {
     Callout,
     Banner,
     InlineTOC,
+    ArchitectureExplorer,
     ...components,
   } satisfies MDXComponents;
 }

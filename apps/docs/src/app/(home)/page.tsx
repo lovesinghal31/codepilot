@@ -16,10 +16,10 @@ import {
   Copy,
   Check,
   Zap,
-  ChevronDown,
   ExternalLink,
 } from 'lucide-react';
 import { useState } from 'react';
+import { ArchitectureExplorer } from '@/components/architecture-explorer';
 
 function GithubIcon({ className }: { className?: string }) {
   return (
@@ -96,17 +96,7 @@ const features = [
   },
 ];
 
-const pipelineSteps = [
-  { label: 'GitHub Repo', color: 'from-slate-500 to-slate-600' },
-  { label: 'Clone', color: 'from-blue-500 to-blue-600' },
-  { label: 'Parser', color: 'from-cyan-500 to-cyan-600' },
-  { label: 'Chunking', color: 'from-teal-500 to-teal-600' },
-  { label: 'Embeddings', color: 'from-indigo-500 to-indigo-600' },
-  { label: 'pgvector', color: 'from-violet-500 to-violet-600' },
-  { label: 'Retriever', color: 'from-purple-500 to-purple-600' },
-  { label: 'LLM', color: 'from-fuchsia-500 to-fuchsia-600' },
-  { label: 'Answer', color: 'from-pink-500 to-pink-600' },
-];
+
 
 const installSteps = [
   { cmd: 'git clone https://github.com/lovesinghal31/codepilot.git', comment: '# Clone the repository' },
@@ -235,7 +225,7 @@ export default function HomePage() {
       {/* ── Architecture ──────────────────────────── */}
       <section className="px-6 py-20 md:py-28 bg-fd-muted/30">
         <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-16">
+          <div className="text-center mb-12">
             <h2 className="text-3xl md:text-4xl font-bold text-fd-foreground mb-4">
               Architecture Preview
             </h2>
@@ -244,25 +234,7 @@ export default function HomePage() {
               retrieval pipeline.
             </p>
           </div>
-
-          <div className="flex flex-col items-center">
-            {pipelineSteps.map((step, i) => (
-              <div key={step.label} className="flex flex-col items-center">
-                <div className="pipeline-step">
-                  <div
-                    className={`px-6 py-3 rounded-lg bg-gradient-to-r ${step.color} text-white text-sm font-medium shadow-sm min-w-[140px] text-center`}
-                  >
-                    {step.label}
-                  </div>
-                </div>
-                {i < pipelineSteps.length - 1 && (
-                  <div className="flex flex-col items-center my-1">
-                    <ChevronDown className="size-4 text-fd-muted-foreground" />
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
+          <ArchitectureExplorer />
         </div>
       </section>
 
