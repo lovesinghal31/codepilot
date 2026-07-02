@@ -25,7 +25,12 @@
   "pnpm": {
     "overrides": {
       "ioredis": "5.11.0",
-      "zod": "4.4.3"
+      "zod": "4.4.3",
+      "next": "16.2.9",
+      "react": "19.2.7",
+      "react-dom": "19.2.7",
+      "@types/react": "19.2.17",
+      "@types/react-dom": "19.2.3"
     }
   }
 }

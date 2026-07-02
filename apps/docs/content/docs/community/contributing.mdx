@@ -1,0 +1,120 @@
+---
+title: Contributing
+description: How to contribute to CodePilot — from bug reports to pull requests.
+icon: GitPullRequest
+---
+
+We welcome contributions to CodePilot! Whether it's a bug fix, feature addition, documentation improvement, or a simple typo correction — every contribution matters.
+
+## Getting Started
+
+<Steps>
+
+<Step>
+### Fork the Repository
+
+Fork [codepilot](https://github.com/lovesinghal31/codepilot) on GitHub.
+</Step>
+
+<Step>
+### Clone Your Fork
+
+```bash
+git clone https://github.com/YOUR_USERNAME/codepilot.git
+cd codepilot
+pnpm install
+```
+</Step>
+
+<Step>
+### Create a Branch
+
+Use a descriptive branch name with a conventional prefix:
+
+```bash
+git checkout -b feat/streaming-chat
+git checkout -b fix/ingestion-timeout
+git checkout -b docs/update-readme
+```
+</Step>
+
+<Step>
+### Make Changes
+
+Follow the [development setup](/docs/deployment/development) to run CodePilot locally.
+</Step>
+
+<Step>
+### Verify Your Changes
+
+Before committing, ensure quality checks pass:
+
+```bash
+pnpm lint
+pnpm typecheck
+pnpm build
+```
+</Step>
+
+<Step>
+### Commit with Conventional Commits
+
+Use [Conventional Commits](https://www.conventionalcommits.org/) format:
+
+```bash
+git commit -m "feat: add streaming chat responses"
+git commit -m "fix: handle timeout in ingestion worker"
+git commit -m "docs: update environment variables reference"
+```
+
+| Prefix | Purpose |
+| --- | --- |
+| `feat:` | New feature |
+| `fix:` | Bug fix |
+| `docs:` | Documentation changes |
+| `chore:` | Maintenance, tooling |
+| `refactor:` | Code restructuring |
+| `test:` | Adding tests |
+</Step>
+
+<Step>
+### Open a Pull Request
+
+Push your branch and open a PR against `main`:
+
+```bash
+git push origin feat/streaming-chat
+```
+
+In the PR description, include:
+- What the change does
+- Why it's needed
+- How to test it
+- Screenshots (for UI changes)
+</Step>
+
+</Steps>
+
+## Code Style
+
+- **TypeScript** — Strict mode enabled across all packages
+- **ESLint** — Shared configuration in `packages/eslint-config`
+- **Prettier** — Formatting rules in `.prettierrc`
+- **Naming** — Use camelCase for variables/functions, PascalCase for types/components
+
+## Project Structure
+
+See [Project Structure](/docs/getting-started/project-structure) for a complete guide to the monorepo layout.
+
+## Reporting Bugs
+
+Open a [GitHub Issue](https://github.com/lovesinghal31/codepilot/issues/new) with:
+
+- Steps to reproduce
+- Expected vs. actual behavior
+- Error logs and stack traces
+- Environment details (OS, Node.js version, Docker version)
+
+## Feature Requests
+
+We track feature requests as GitHub Issues. Check the [roadmap](/docs/community/roadmap) to see if your request is already planned.

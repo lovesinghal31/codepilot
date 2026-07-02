@@ -1,0 +1,120 @@
+---
+title: Quick Start
+description: Get CodePilot running and connect your first repository in five minutes.
+icon: Play
+---
+
+This guide gets you from zero to chatting with a codebase in the shortest path possible. For detailed setup, see [Installation](/docs/getting-started/installation).
+
+## Five-Minute Quickstart
+
+<Steps>
+
+<Step>
+### Clone and Install
+
+```bash
+git clone https://github.com/lovesinghal31/codepilot.git
+cd codepilot
+pnpm install
+```
+</Step>
+
+<Step>
+### Start Services
+
+Start the database and cache infrastructure:
+
+```bash
+docker compose up -d
+```
+
+Start Ollama and pull the embedding model:
+
+```bash
+ollama pull nomic-embed-text
+ollama pull qwen2.5-coder:3b
+```
+</Step>
+
+<Step>
+### Configure Environment
+
+Copy the environment files and set minimum required values:
+
+```bash
+cp .env.example .env
+cp .env.api.example .env.api
+cp .env.worker.example .env.worker
+cp .env.web.example .env.web
+```
+
+At minimum, ensure `DATABASE_URL` and `REDIS_HOST` are set correctly in `.env.api` and `.env.worker`.
+</Step>
+
+<Step>
+### Run Migrations and Start
+
+```bash
+pnpm --filter @repo/db run db:generate
+pnpm --filter @repo/db run db:migrate
+pnpm dev
+```
+
+The dashboard is now available at [http://localhost:3000](http://localhost:3000).
+</Step>
+
+<Step>
+### Connect a Repository
+
+1. Log in via GitHub OAuth on the dashboard
+2. Install the CodePilot GitHub App on your account
+3. Select a repository to connect
+4. CodePilot will automatically begin ingesting the repository
+
+The worker will clone the repository, parse files, generate embeddings, and store vectors. You can monitor progress in the dashboard.
+</Step>
+
+<Step>
+### Chat with Your Code
+
+Once ingestion is complete, navigate to the repository page and start asking questions:
+
+- *"What does the main API handler do?"*
+- *"How is authentication implemented?"*
+- *"Show me the database schema"*
+- *"What design patterns are used in this codebase?"*
+
+CodePilot retrieves relevant code chunks via semantic search and generates context-aware answers using the local LLM.
+</Step>
+
+</Steps>
+
+## What Happens Under the Hood
+
+When you connect a repository, CodePilot performs the following pipeline:
+
+1. **Clone** — The worker clones the repo using a GitHub installation token via `simple-git`
+2. **Scan** — Files are scanned and filtered by language (TypeScript, JavaScript, Markdown, JSON)
+3. **Parse** — `ts-morph` performs AST-aware analysis to identify functions, classes, and components
+4. **Chunk** — Code is split into meaningful chunks (function bodies, class definitions, component trees)
+5. **Embed** — Each chunk is embedded using `nomic-embed-text` (768-dimensional vectors)
+6. **Store** — Vectors are stored in PostgreSQL via pgvector with HNSW indexing for fast retrieval
+
+When you ask a question:
+
+1. Your query is embedded using the same model
+2. pgvector performs cosine similarity search to find relevant chunks
+3. The top-matching chunks are fed to `qwen2.5-coder:3b` as context
+4. The LLM generates a response grounded in your actual code
+
+## Next Steps
+
+<Cards>
+  <Card title="Project Structure" href="/docs/getting-started/project-structure">
+    Understand how the monorepo is organized.
+  </Card>
+  <Card title="How It Works" href="/docs/architecture/how-it-works">
+    Deep dive into the architecture.
+  </Card>
+</Cards>

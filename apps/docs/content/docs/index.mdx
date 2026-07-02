@@ -1,0 +1,73 @@
+---
+title: Introduction
+description: CodePilot is an AI-powered GitHub repository analysis platform that uses embeddings, semantic search, and Retrieval-Augmented Generation to let you chat with any codebase.
+icon: Zap
+---
+
+CodePilot is an AI-powered GitHub repository analysis platform. Connect a GitHub repository and CodePilot will clone it, parse the source code, intelligently chunk files, generate vector embeddings, and store them in PostgreSQL using pgvector — enabling AI-powered chat over any codebase through Retrieval-Augmented Generation (RAG).
+
+## What CodePilot Does
+
+<Steps>
+
+<Step>
+### Connect a Repository
+
+A developer connects a GitHub repository through the dashboard. CodePilot uses GitHub OAuth and GitHub App installations to securely access repository contents.
+</Step>
+
+<Step>
+### Ingest and Index
+
+CodePilot clones the repository, parses source files using AST analysis (ts-morph), chunks code into meaningful segments (functions, classes, components), generates 768-dimensional vector embeddings via Ollama's `nomic-embed-text` model, and stores everything in PostgreSQL with pgvector using HNSW indexing.
+</Step>
+
+<Step>
+### Chat with Your Code
+
+Ask natural-language questions about the codebase. CodePilot embeds your query, performs cosine similarity search against stored vectors, retrieves the most relevant code chunks, and feeds them to a local LLM (Ollama) for context-aware answers.
+</Step>
+
+</Steps>
+
+## Key Features
+
+<Cards>
+  <Card title="AI Repository Chat" href="/docs/ai-pipeline/repository-chat" icon={<span>💬</span>}>
+    Ask questions about any codebase in natural language and get contextual, AI-generated answers.
+  </Card>
+  <Card title="Semantic Search" href="/docs/architecture/vector-database" icon={<span>🔍</span>}>
+    Search code by meaning using pgvector similarity search — not just keyword matching.
+  </Card>
+  <Card title="Background Workers" href="/docs/workers/queues" icon={<span>⚙️</span>}>
+    BullMQ-powered async processing for repository ingestion, embedding generation, and AI review.
+  </Card>
+  <Card title="GitHub Integration" href="/docs/configuration/authentication" icon={<span>🔗</span>}>
+    OAuth login, webhook-driven PR reviews, installation management, and incremental sync.
+  </Card>
+</Cards>
+
+## Tech Stack
+
+| Layer | Technology |
+| --- | --- |
+| Frontend | Next.js 16, React 19, Tailwind CSS, shadcn/ui |
+| API Server | Express 5, TypeScript, Zod validation |
+| Database | PostgreSQL 18 + pgvector, Prisma 7 ORM |
+| Queue | BullMQ + Redis |
+| AI / Embeddings | Ollama (qwen2.5-coder, nomic-embed-text) |
+| GitHub | Octokit, GitHub App (webhooks, OAuth, REST API) |
+| Worker | BullMQ consumers, ts-morph (AST parsing) |
+| Monorepo | Turborepo, pnpm workspaces |
+| Containerization | Docker, Docker Compose |
+
+## Next Steps
+
+<Cards>
+  <Card title="Installation" href="/docs/getting-started/installation">
+    Set up CodePilot locally in under five minutes.
+  </Card>
+  <Card title="How It Works" href="/docs/architecture/how-it-works">
+    Understand the end-to-end architecture and data flow.
+  </Card>
+</Cards>

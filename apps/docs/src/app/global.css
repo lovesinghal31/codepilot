@@ -1,0 +1,247 @@
+@import 'tailwindcss';
+@import 'fumadocs-ui/css/neutral.css';
+@import 'fumadocs-ui/css/preset.css';
+
+/* ── Base ──────────────────────────────────────────── */
+
+html {
+  scrollbar-gutter: stable;
+  scroll-behavior: smooth;
+}
+
+html > body[data-scroll-locked] {
+  margin-right: 0px !important;
+  --removed-body-scroll-bar-size: 0px !important;
+}
+
+/* ── Custom accent palette (blue-violet) ──────────── */
+
+:root {
+  --color-fd-primary: hsl(221, 83%, 53%);
+  --color-fd-primary-foreground: hsl(0, 0%, 100%);
+  --color-fd-background: hsl(0, 0%, 100%);
+  --color-fd-foreground: hsl(240, 10%, 3.9%);
+  --color-fd-muted: hsl(240, 4.8%, 95.9%);
+  --color-fd-muted-foreground: hsl(240, 3.8%, 46.1%);
+  --color-fd-card: hsl(0, 0%, 100%);
+  --color-fd-card-foreground: hsl(240, 10%, 3.9%);
+  --color-fd-border: hsl(240, 5.9%, 90%);
+  --color-fd-ring: hsl(221, 83%, 53%);
+
+  --cp-accent: hsl(221, 83%, 53%);
+  --cp-accent-light: hsl(221, 83%, 65%);
+  --cp-accent-muted: hsl(221, 83%, 96%);
+  --cp-gradient-from: hsl(221, 83%, 53%);
+  --cp-gradient-to: hsl(200, 90%, 50%);
+
+  /* Overrides for full-width layout */
+  --fd-layout-width: 100%;
+}
+
+@theme {
+  --container-max-width: 100%;
+}
+
+.dark {
+  --color-fd-primary: hsl(217, 91%, 60%);
+  --color-fd-primary-foreground: hsl(0, 0%, 100%);
+  --color-fd-background: hsl(240, 10%, 3.9%);
+  --color-fd-foreground: hsl(0, 0%, 98%);
+  --color-fd-muted: hsl(240, 3.7%, 15.9%);
+  --color-fd-muted-foreground: hsl(240, 5%, 64.9%);
+  --color-fd-card: hsl(240, 6%, 10%);
+  --color-fd-card-foreground: hsl(0, 0%, 98%);
+  --color-fd-border: hsl(240, 3.7%, 15.9%);
+  --color-fd-ring: hsl(217, 91%, 60%);
+
+  --cp-accent: hsl(217, 91%, 60%);
+  --cp-accent-light: hsl(217, 91%, 75%);
+  --cp-accent-muted: hsl(217, 30%, 15%);
+  --cp-gradient-from: hsl(217, 91%, 60%);
+  --cp-gradient-to: hsl(200, 90%, 55%);
+}
+
+.dark #nd-sidebar {
+  --color-fd-muted: hsl(240, 5%, 13%);
+  --color-fd-secondary: hsl(240, 5%, 16%);
+  --color-fd-muted-foreground: hsl(0, 0%, 72%);
+}
+
+/* ── Reading progress bar ─────────────────────────── */
+
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--cp-gradient-from),
+    var(--cp-gradient-to)
+  );
+  z-index: 9999;
+  transition: width 50ms ease-out;
+}
+
+/* ── Premium typography ───────────────────────────── */
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* ── Smooth theme transition ──────────────────────── */
+
+html.transition-colors,
+html.transition-colors *,
+html.transition-colors *::before,
+html.transition-colors *::after {
+  transition:
+    color 300ms ease,
+    background-color 300ms ease,
+    border-color 300ms ease !important;
+}
+
+/* ── Focus rings ──────────────────────────────────── */
+
+:focus-visible {
+  outline: 2px solid var(--cp-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ── Code block enhancements ──────────────────────── */
+
+[data-rehype-pretty-code-figure] pre {
+  border-radius: 0.75rem;
+}
+
+/* ── Homepage-specific styles ─────────────────────── */
+
+.hero-gradient {
+  background: radial-gradient(
+    ellipse 80% 50% at 50% -20%,
+    hsla(243, 75%, 59%, 0.15),
+    transparent
+  );
+}
+
+.dark .hero-gradient {
+  background: radial-gradient(
+    ellipse 80% 50% at 50% -20%,
+    hsla(243, 75%, 65%, 0.12),
+    transparent
+  );
+}
+
+.feature-card {
+  transition:
+    transform 200ms ease,
+    box-shadow 200ms ease,
+    border-color 200ms ease;
+}
+
+.feature-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+  border-color: var(--cp-accent-light);
+}
+
+.dark .feature-card:hover {
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+}
+
+/* ── Architecture explorer ────────────────────────── */
+
+@keyframes arch-flow-idle {
+  0% {
+    cy: 0;
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.4;
+  }
+  90% {
+    opacity: 0.4;
+  }
+  100% {
+    cy: var(--particle-height);
+    opacity: 0;
+  }
+}
+
+@keyframes arch-flow-active {
+  0% {
+    cy: 0;
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.8;
+  }
+  90% {
+    opacity: 0.8;
+  }
+  100% {
+    cy: var(--particle-height);
+    opacity: 0;
+  }
+}
+
+.arch-particle--idle {
+  animation: arch-flow-idle 2.5s ease-in-out infinite;
+  animation-delay: var(--particle-delay, 0s);
+}
+
+.arch-particle--active {
+  animation: arch-flow-active 1.4s ease-in-out infinite;
+  animation-delay: var(--particle-delay, 0s);
+}
+
+.arch-panel-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.arch-panel-scroll::-webkit-scrollbar-thumb {
+  background: hsl(240, 5%, 75%);
+  border-radius: 999px;
+}
+
+.dark .arch-panel-scroll::-webkit-scrollbar-thumb {
+  background: hsl(240, 5%, 30%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arch-particle--idle,
+  .arch-particle--active {
+    animation: none;
+  }
+}
+
+/* ── Smooth scrollbar ─────────────────────────────── */
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(240, 5%, 75%);
+  border-radius: 999px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: hsl(240, 5%, 30%);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(240, 5%, 60%);
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: hsl(240, 5%, 45%);
+}

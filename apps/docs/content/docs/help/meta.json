@@ -1,0 +1,5 @@
+{
+  "title": "Help",
+  "icon": "HelpCircle",
+  "pages": ["troubleshooting", "faq"]
+}

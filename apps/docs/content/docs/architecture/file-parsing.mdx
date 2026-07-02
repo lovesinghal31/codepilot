@@ -1,0 +1,147 @@
+---
+title: File Parsing
+description: How CodePilot uses ts-morph AST analysis to parse TypeScript and JavaScript files into structured code elements.
+icon: FileCode
+---
+
+File parsing is the stage where raw source files are transformed into structured code elements that can be meaningfully chunked and embedded. CodePilot uses different parsing strategies depending on the file type.
+
+## Parsing Strategies
+
+| File Type | Parser | Output |
+| --- | --- | --- |
+| TypeScript (`.ts`, `.tsx`) | `ts-morph` (AST) | Functions, classes, components, hooks, types, exports |
+| JavaScript (`.js`, `.jsx`) | `ts-morph` (AST) | Functions, classes, components, exports |
+| Markdown (`.md`, `.mdx`) | Section-based | Heading-delimited sections |
+| JSON (`.json`) | Full-file | Complete file content |
+
+## AST Parsing with ts-morph
+
+For TypeScript and JavaScript files, CodePilot creates a `ts-morph` `Project` and analyzes the AST to extract meaningful code elements:
+
+```typescript
+import { Project, SyntaxKind } from "ts-morph";
+
+const project = new Project({
+  compilerOptions: {
+    allowJs: true,
+    jsx: 1, // JsxEmit.Preserve
+  },
+});
+
+const sourceFile = project.addSourceFileAtPath(filePath);
+```
+
+### Extracted Elements
+
+<Accordions>
+
+<Accordion title="Functions and Arrow Functions">
+Named functions, arrow functions, and function expressions are extracted with their full body:
+
+```typescript
+// Named function
+function calculateScore(repo: Repository): number {
+  // ... full body is captured
+}
+
+// Arrow function (exported)
+export const processChunk = (chunk: CodeChunk) => {
+  // ... full body is captured
+};
+```
+</Accordion>
+
+<Accordion title="Classes and Methods">
+Class declarations are extracted as complete units, including all methods, properties, and decorators:
+
+```typescript
+class RepositoryService {
+  constructor(private db: PrismaClient) {}
+
+  async ingest(repoId: string) {
+    // ... entire class body is captured
+  }
+}
+```
+</Accordion>
+
+<Accordion title="React Components">
+React components (both function and arrow function) are identified and extracted:
+
+```typescript
+export function RepositoryCard({ repo }: { repo: Repository }) {
+  return (
+    <div>
+      <h3>{repo.name}</h3>
+      {/* ... full JSX tree is captured */}
+    </div>
+  );
+}
+```
+</Accordion>
+
+<Accordion title="Custom Hooks">
+Functions prefixed with `use` are identified as React hooks:
+
+```typescript
+export function useRepository(id: string) {
+  const { data } = useQuery({
+    queryKey: ["repository", id],
+    queryFn: () => fetchRepository(id),
+  });
+  return data;
+}
+```
+</Accordion>
+
+<Accordion title="Type Definitions">
+TypeScript interfaces, types, and enums are captured:
+
+```typescript
+interface CodeChunk {
+  id: string;
+  content: string;
+  filePath: string;
+  startLine: number;
+  endLine: number;
+  type: ChunkType;
+}
+```
+</Accordion>
+
+<Accordion title="Module Exports">
+Top-level exports that don't fall into other categories:
+
+```typescript
+export const DEFAULT_CHUNK_SIZE = 1000;
+export const SUPPORTED_LANGUAGES = ["ts", "tsx", "js", "jsx"];
+```
+</Accordion>
+
+</Accordions>
+
+## Markdown Parsing
+
+Markdown files are parsed using a section-based strategy. Content is split at heading boundaries:
+
+```markdown
+# Introduction          ← Section 1
+Some content here...
+
+## Installation         ← Section 2
+Step-by-step guide...
+
+### Prerequisites       ← Section 3
+List of requirements...
+```
+
+Each section becomes a separate chunk, preserving the heading hierarchy for context.
+
+## JSON Parsing
+
+JSON files (like `package.json`, `tsconfig.json`) are captured as complete files since they are typically small and meaningful as whole units.
+
+## Fallback Parsing
+
+Files that don't match any specific parser use a line-based fallback chunker that splits content into fixed-size segments with overlapping context windows. See [Chunking Strategy](/docs/architecture/chunking-strategy) for details.
