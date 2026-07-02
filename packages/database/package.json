@@ -9,8 +9,8 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
-    "typecheck": "tsc --noEmit",
-    "lint": "eslint ."
+    "typecheck": "pnpm run db:generate && tsc --noEmit",
+    "lint": "pnpm run db:generate && eslint ."
   },
   "devDependencies": {
     "@repo/eslint-config": "workspace:^",
