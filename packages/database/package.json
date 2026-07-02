@@ -8,11 +8,15 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint ."
   },
   "devDependencies": {
+    "@repo/eslint-config": "workspace:^",
     "@repo/typescript-config": "workspace:*",
     "@types/node": "^22.15.3",
+    "eslint": "^10.6.0",
     "prisma": "^7.8.0"
   },
   "dependencies": {
@@ -24,6 +28,13 @@
   "types": "./dist/index.d.ts",
   "main": "./dist/index.js",
   "exports": {
-    ".": "./dist/index.js"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./repository/*": {
+      "types": "./dist/repository/*.d.ts",
+      "import": "./dist/repository/*.js"
+    }
   }
 }

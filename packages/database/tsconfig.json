@@ -1,15 +1,45 @@
 {
   "extends": "@repo/typescript-config/base.json",
+
   "compilerOptions": {
+    "ignoreDeprecations": "6.0",
+    "rootDir": "./src",
+    "outDir": "./dist",
+
     "target": "ES2022",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
+
+    "lib": ["ES2022"],
     "types": ["node"],
+
     "declaration": true,
     "declarationMap": true,
-    "rootDir": "./src",
-    "outDir": "./dist",
-    "strict": true
+
+    "sourceMap": true,
+
+    "incremental": true,
+    "tsBuildInfoFile": "./node_modules/.cache/tsbuildinfo",
+
+    "verbatimModuleSyntax": true,
+
+    "strict": true,
+    "noImplicitOverride": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noFallthroughCasesInSwitch": true,
+
+    "isolatedModules": true,
+
+    "esModuleInterop": false,
+    "skipLibCheck": true,
+
+    "resolveJsonModule": true,
+
+    "noEmitOnError": true
   },
-  "include": ["src", "generated"]
+
+  "include": ["src", "generated"],
+
+  "exclude": ["dist", "node_modules"]
 }
