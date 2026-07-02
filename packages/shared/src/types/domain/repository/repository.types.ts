@@ -5,17 +5,7 @@ import {
   type RepositoryOverview,
   type RepositoryHealth,
 } from "@repo/db"
-
-const repositoryQuery = {
-  include: {
-    ingestion: {
-      orderBy: {
-        createdAt: "desc",
-      },
-      take: 5,
-    },
-  },
-} satisfies Prisma.RepositoryDefaultArgs
+import type { repositoryQuery } from "./repository.args.js"
 
 export type DbRepositoryWithIngestion = Prisma.RepositoryGetPayload<
   typeof repositoryQuery
