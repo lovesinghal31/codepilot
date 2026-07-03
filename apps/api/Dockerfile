@@ -29,7 +29,7 @@ RUN pnpm install --frozen-lockfile
 COPY --from=pruner /app/out/full/ .
 
 # Generate Prisma Client
-# RUN pnpm --filter=@repo/db db:generate
+RUN pnpm --filter=@repo/db db:generate
 
 # Build API and dependencies
 RUN pnpm build --filter=api

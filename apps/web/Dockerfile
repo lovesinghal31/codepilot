@@ -30,7 +30,7 @@ RUN pnpm install --frozen-lockfile
 COPY --from=pruner /app/out/full/ .
 
 # Prisma generation
-# RUN pnpm --filter=@repo/database db:generate
+RUN pnpm --filter=@repo/db db:generate
 
 # Build Next.js
 RUN pnpm build --filter=web
