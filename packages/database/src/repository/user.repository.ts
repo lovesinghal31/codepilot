@@ -1,10 +1,8 @@
-import { prisma } from "@repo/db"
-import type {
-  DbUserCreateInput,
-  DbUserUpdateInput,
-} from "@repo/shared/types/database/user"
+import { prisma } from "../client.js"
+import { Prisma } from "../generated/prisma/client.js"
+import { normalizeNullable } from "../helpers/utils.js"
 
-export class UserRepository {
+class UserRepository {
   public async findById(id: string) {
     return prisma.user.findUnique({
       where: { id },
@@ -27,17 +25,17 @@ export class UserRepository {
     })
   }
 
-  public async create(data: DbUserCreateInput) {
+  public async create(data: Prisma.UserCreateInput) {
     return prisma.user.create({
       data: {
         ...data,
-        email: data.email?.toLowerCase(),
-        username: data.username?.toLowerCase(),
+        email: normalizeNullable(data.email),
+        username: normalizeNullable(data.username),
       },
     })
   }
 
-  public async update(id: string, data: DbUserUpdateInput) {
+  public async update(id: string, data: Prisma.UserUpdateInput) {
     return prisma.user.update({
       where: { id },
       data,
@@ -79,3 +77,5 @@ export class UserRepository {
     return Boolean(user)
   }
 }
+
+export const userRepository = new UserRepository()
