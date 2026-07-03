@@ -2,8 +2,11 @@ import { prisma } from "@repo/db"
 import { logger } from "@repo/shared/logger/index"
 import { InstallationEvent } from "@repo/shared/types/domain/github/github-events.types"
 import { queueModule } from "@/queue/queue.module.js"
+import { accountRepository } from "@repo/db/repository/account.repository"
 
 export class GithubInstallationService {
+  private readonly accountRepository = accountRepository
+
   async handle(payload: InstallationEvent) {
     switch (payload.action) {
       case "created":
@@ -33,14 +36,9 @@ export class GithubInstallationService {
       "Handling installation created event"
     )
 
-    const account = await prisma.account.findFirst({
-      where: {
-        providerAccountId: String(payload.installation.account.id),
-      },
-      select: {
-        userId: true,
-      },
-    })
+    const account = await this.accountRepository.findAccountByProviderAccountId(
+      payload.installation.account.id.toString()
+    )
 
     if (!account) {
       logger.error(

@@ -3,7 +3,7 @@ import { OAuthProvider } from "@repo/db"
 import { logger } from "@repo/shared/logger/index"
 import { GithubProvider } from "@/modules/auth/providers/github.provider.js"
 import { userRepository } from "@repo/db/repository/user.repository"
-import { AuthRepository } from "@/modules/auth/auth.repository.js"
+import { accountRepository} from "@repo/db/repository/account.repository"
 import { CryptoService } from "@repo/shared/lib/crypto"
 import { queueModule } from "@/queue/queue.module.js"
 import { OauthStateService } from "@/modules/auth/services/oauth-state.service.js"
@@ -11,13 +11,12 @@ import { OauthStateService } from "@/modules/auth/services/oauth-state.service.j
 export class OAuthService {
   private readonly githubProvider: GithubProvider
   private readonly userRepository = userRepository
-  private readonly authRepository: AuthRepository
+  private readonly accountRepository = accountRepository
   private readonly cryptoService = CryptoService.getInstance()
   private readonly oauthStateService: OauthStateService
 
   constructor() {
     this.githubProvider = new GithubProvider()
-    this.authRepository = new AuthRepository()
     this.oauthStateService = new OauthStateService()
   }
 
@@ -57,7 +56,7 @@ export class OAuthService {
     avatarUrl: string | null
     accessToken: string
   }): Promise<DbUser> {
-    const existingAccount = await this.authRepository.findAccountByProvider({
+    const existingAccount = await this.accountRepository.findAccountByProvider({
       provider: OAuthProvider.GITHUB,
       providerAccountId: data.providerAccountId,
     })
@@ -75,12 +74,12 @@ export class OAuthService {
       existingUser = await this.userRepository.findByEmail(data.email)
     }
     if (existingUser) {
-      await this.authRepository.createAccount({
+      await this.accountRepository.createAccount({
         userId: existingUser.id,
         provider: OAuthProvider.GITHUB,
         providerAccountId: data.providerAccountId,
         username: data.username,
-        accessToken: data.accessToken,
+        accessTokenEncrypted: this.encryptIfExists(data.accessToken),
       })
       logger.info({ userId: existingUser.id }, "GitHub account linked: userId")
       return existingUser
@@ -93,12 +92,12 @@ export class OAuthService {
       avatarUrl: data.avatarUrl,
       verified: true,
     })
-    await this.authRepository.createAccount({
+    await this.accountRepository.createAccount({
       userId: createdUser.id,
       provider: OAuthProvider.GITHUB,
       providerAccountId: data.providerAccountId,
       username: createdUser.username,
-      accessToken: data.accessToken,
+      accessTokenEncrypted: this.encryptIfExists(data.accessToken),
     })
     logger.info(
       { userId: createdUser.id },
@@ -122,5 +121,10 @@ export class OAuthService {
     }
     const suffix = this.cryptoService.generateRandomInt(1000, 9999)
     return `${normalizedUsername}_${suffix}`
+  }
+
+  private encryptIfExists(value?: string | null): string | null {
+    if (!value) return null
+    return this.cryptoService.encrypt(value)
   }
 }
