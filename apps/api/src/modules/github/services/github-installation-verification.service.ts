@@ -1,15 +1,14 @@
 import { GithubAppVerificationDto } from "@repo/shared/schemas/dto/github-app-verification.dto"
-import { AccountRepository } from "@/modules/user/account.repository.js"
+import { accountRepository} from "@repo/db/repository/account.repository"
 import { ApiError } from "@repo/shared/types/ApiError"
 import { GithubInstallationRepository } from "../repository/github-installation.repository.js"
 import { VerifyInstallationResponse } from "@repo/shared/types/domain/github/github.types"
 import { logger } from "@repo/shared/logger/index"
 
 export class GithubInstallationVerificationService {
-  private readonly accountRepository: AccountRepository
+  private readonly accountRepository = accountRepository
   private readonly githubInstallationRepository: GithubInstallationRepository
   constructor() {
-    this.accountRepository = new AccountRepository()
     this.githubInstallationRepository = new GithubInstallationRepository()
   }
 

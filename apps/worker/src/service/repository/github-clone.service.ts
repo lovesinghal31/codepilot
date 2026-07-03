@@ -5,9 +5,11 @@ import { prisma } from "@repo/db"
 import { simpleGit } from "simple-git"
 import { logger } from "@repo/shared/logger/index"
 import { CryptoService } from "@repo/shared/lib/crypto"
+import {accountRepository} from "@repo/db/repository/account.repository"
 
 class GithubCloneService {
   private readonly cryptoService = CryptoService.getInstance()
+  private readonly accountRepository = accountRepository
 
   async clone(repositoryId: string): Promise<string> {
     const repository = await prisma.repository.findUnique({
@@ -25,15 +27,7 @@ class GithubCloneService {
       logger.error({ repositoryId }, "Repository not found")
       throw new Error(`Repository with id ${repositoryId} not found`)
     }
-    const userAccount = await prisma.account.findFirst({
-      where: {
-        userId: repository.userId,
-        provider: "GITHUB",
-      },
-      select: {
-        accessTokenEncrypted: true,
-      },
-    })
+    const userAccount = await this.accountRepository.findGithubAccountByUserId(repository.userId)
     if (!userAccount) {
       logger.error({ userId: repository.userId }, "User account not found")
       throw new Error(`User account for user ${repository.userId} not found`)
