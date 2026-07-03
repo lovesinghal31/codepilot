@@ -3,7 +3,7 @@ import { Cache } from "@repo/shared/lib/cache"
 import { SessionStatus } from "@repo/db"
 import type { DbUser } from "@repo/shared/types/database/user"
 import { ApiError } from "@repo/shared/types/ApiError"
-import { SessionRepository } from "@/modules/auth/session/session.repository.js"
+import { sessionRepository } from "@repo/db/repository/session.repository"
 import type {
   CreateSessionInput,
   SessionCache,
@@ -13,13 +13,12 @@ import { cacheKeys } from "@repo/shared/utils/cache-keys"
 const SESSION_TTL = 60 * 60 * 24 * 30 // 7 days
 
 export class SessionService {
-  private readonly sessionRepository: SessionRepository
+  private readonly sessionRepository = sessionRepository
   private readonly cryptoService: CryptoService
   private readonly cache: Cache
   private readonly getSessionKey = cacheKeys.sessionkey
 
   constructor() {
-    this.sessionRepository = new SessionRepository()
     this.cryptoService = CryptoService.getInstance()
     this.cache = Cache.getInstance()
   }

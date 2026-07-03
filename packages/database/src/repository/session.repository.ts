@@ -1,6 +1,8 @@
-import { prisma, SessionStatus } from "@repo/db"
+import { prisma } from "../client.js"
+import { SessionStatus } from "../generated/prisma/enums.js"
+import { undefinedToNull } from "../helpers/utils.js"
 
-export class SessionRepository {
+class SessionRepository {
   public async create(data: {
     userId: string
     tokenHash: string
@@ -12,8 +14,8 @@ export class SessionRepository {
       data: {
         userId: data.userId,
         tokenHash: data.tokenHash,
-        userAgent: data.userAgent,
-        ipAddress: data.ipAddress,
+        userAgent: undefinedToNull(data.userAgent),
+        ipAddress: undefinedToNull(data.ipAddress),
         expiresAt: data.expiresAt,
       },
     })
@@ -38,7 +40,7 @@ export class SessionRepository {
       data: {
         status: SessionStatus.REVOKED,
         revokedAt: new Date(),
-        revokedReason: reason,
+        revokedReason: undefinedToNull(reason),
       },
     })
   }
@@ -72,3 +74,5 @@ export class SessionRepository {
     return result.count
   }
 }
+
+export const sessionRepository = new SessionRepository()
