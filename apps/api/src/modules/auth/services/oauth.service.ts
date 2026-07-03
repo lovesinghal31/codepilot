@@ -2,7 +2,7 @@ import type { DbUser } from "@repo/shared/types/database/user"
 import { OAuthProvider } from "@repo/db"
 import { logger } from "@repo/shared/logger/index"
 import { GithubProvider } from "@/modules/auth/providers/github.provider.js"
-import { UserRepository } from "@/modules/user/user.repository.js"
+import { userRepository } from "@repo/db/repository/user.repository"
 import { AuthRepository } from "@/modules/auth/auth.repository.js"
 import { CryptoService } from "@repo/shared/lib/crypto"
 import { queueModule } from "@/queue/queue.module.js"
@@ -10,14 +10,13 @@ import { OauthStateService } from "@/modules/auth/services/oauth-state.service.j
 
 export class OAuthService {
   private readonly githubProvider: GithubProvider
-  private readonly userRepository: UserRepository
+  private readonly userRepository = userRepository
   private readonly authRepository: AuthRepository
   private readonly cryptoService = CryptoService.getInstance()
   private readonly oauthStateService: OauthStateService
 
   constructor() {
     this.githubProvider = new GithubProvider()
-    this.userRepository = new UserRepository()
     this.authRepository = new AuthRepository()
     this.oauthStateService = new OauthStateService()
   }

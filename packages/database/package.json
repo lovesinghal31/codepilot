@@ -36,6 +36,10 @@
     "./repository/*": {
       "types": "./dist/repository/*.d.ts",
       "import": "./dist/repository/*.js"
+    },
+    "./helpers/*": {
+      "types": "./dist/helpers/*.d.ts",
+      "import": "./dist/helpers/*.js"
     }
   }
 }
