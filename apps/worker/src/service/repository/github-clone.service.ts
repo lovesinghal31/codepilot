@@ -1,33 +1,26 @@
 import fs from "node:fs/promises"
 import os from "node:os"
 import path from "node:path"
-import { prisma } from "@repo/db"
 import { simpleGit } from "simple-git"
 import { logger } from "@repo/shared/logger/index"
 import { CryptoService } from "@repo/shared/lib/crypto"
-import {accountRepository} from "@repo/db/repository/account.repository"
+import { accountRepository } from "@repo/db/repository/account.repository"
+import { repositoryRepository } from "@repo/db/repository/repository.repository"
 
 class GithubCloneService {
   private readonly cryptoService = CryptoService.getInstance()
   private readonly accountRepository = accountRepository
+  private readonly repositoryRepository = repositoryRepository
 
   async clone(repositoryId: string): Promise<string> {
-    const repository = await prisma.repository.findUnique({
-      where: {
-        id: repositoryId,
-      },
-      select: {
-        id: true,
-        cloneUrl: true,
-        defaultBranch: true,
-        userId: true,
-      },
-    })
+    const repository = await this.repositoryRepository.findById(repositoryId)
     if (!repository) {
       logger.error({ repositoryId }, "Repository not found")
       throw new Error(`Repository with id ${repositoryId} not found`)
     }
-    const userAccount = await this.accountRepository.findGithubAccountByUserId(repository.userId)
+    const userAccount = await this.accountRepository.findGithubAccountByUserId(
+      repository.userId
+    )
     if (!userAccount) {
       logger.error({ userId: repository.userId }, "User account not found")
       throw new Error(`User account for user ${repository.userId} not found`)

@@ -1,10 +1,10 @@
 import { queueModule } from "@/queue/queue.module.js"
 import { PushEvent } from "@repo/shared/types/domain/github/github-events.types"
 import { logger } from "@repo/shared/logger/index"
-import { RepositoryRepository } from "../repository/repository.repository.js"
+import { repositoryRepository } from "@repo/db/repository/repository.repository"
 
 export class GithubPushService {
-  private readonly repositoryRepository = new RepositoryRepository()
+  private readonly repositoryRepository = repositoryRepository
 
   async handle(payload: PushEvent): Promise<void> {
     logger.info(

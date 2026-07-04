@@ -1,9 +1,10 @@
-import { prisma } from "@repo/db"
 import { logger } from "@repo/shared/logger/index"
 import { queueModule } from "@/queue/queue.module.js"
 import { InstallationRepositoriesEvent } from "@repo/shared/types/domain/github/github-events.types"
+import { repositoryRepository } from "@repo/db/repository/repository.repository"
 
 export class GithubRepositorySyncService {
+  private readonly repositoryRepository = repositoryRepository
   async handle(payload: InstallationRepositoriesEvent) {
     await this.addRepositories(payload)
     await this.removeRepositories(payload)
@@ -29,12 +30,6 @@ export class GithubRepositorySyncService {
 
   private async removeRepositories(payload: InstallationRepositoriesEvent) {
     const ids = payload.repositories_removed.map((repo) => BigInt(repo.id))
-    await prisma.repository.deleteMany({
-      where: {
-        githubRepoId: {
-          in: ids,
-        },
-      },
-    })
+    await this.repositoryRepository.deleteRepositories(ids)
   }
 }

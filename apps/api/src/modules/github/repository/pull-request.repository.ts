@@ -1,17 +1,6 @@
 import { prisma } from "@repo/db"
 
 export class PullRequestRepository {
-  public async findRepositoryByGithubRepoId(githubRepoId: bigint) {
-    return prisma.repository.findFirst({
-      where: {
-        githubRepoId,
-      },
-      select: {
-        id: true,
-      },
-    })
-  }
-
   public async upsert(
     repositoryId: string,
     payload: {

@@ -1,10 +1,12 @@
 import type { PullRequestEvent } from "@repo/shared/types/domain/github/github-events.types"
 import { PullRequestRepository } from "../repository/pull-request.repository.js"
+import { repositoryRepository } from "@repo/db/repository/repository.repository"
 import { logger } from "@repo/shared/logger/index"
 import { queueModule } from "@/queue/queue.module.js"
 
 export class GithubPrService {
   private readonly pullRequestRepository = new PullRequestRepository()
+  private readonly repositoryRepository = repositoryRepository
 
   public async handle(payload: PullRequestEvent): Promise<void> {
     switch (payload.action) {
@@ -25,10 +27,9 @@ export class GithubPrService {
   }
 
   private async handleOpened(payload: PullRequestEvent): Promise<void> {
-    const repository =
-      await this.pullRequestRepository.findRepositoryByGithubRepoId(
-        BigInt(payload.repository.id)
-      )
+    const repository = await this.repositoryRepository.findByGithubRepoId(
+      BigInt(payload.repository.id)
+    )
     if (!repository) {
       logger.warn(
         {
@@ -80,10 +81,9 @@ export class GithubPrService {
   }
 
   private async handleClosed(payload: PullRequestEvent): Promise<void> {
-    const repository =
-      await this.pullRequestRepository.findRepositoryByGithubRepoId(
-        BigInt(payload.repository.id)
-      )
+    const repository = await this.repositoryRepository.findByGithubRepoId(
+      BigInt(payload.repository.id)
+    )
     if (!repository) {
       return
     }
