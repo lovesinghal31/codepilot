@@ -12,9 +12,12 @@ import { env } from "@repo/shared/config/env"
 import { telemetryService } from "@repo/shared/telemetry/telemetry.service"
 import { TELEMETRY_OPERATIONS } from "@repo/shared/telemetry/telemetry.constants"
 import { Stopwatch } from "@repo/shared/telemetry/stopwatch"
+import { repositoryOverviewRepository } from "@repo/db/repository/repository-overview.repository"
 
 export class HealthService {
   private readonly MAX_HEALTH_CHARS = 7500
+  private readonly repositoryOverviewRepository = repositoryOverviewRepository
+
   constructor(
     private readonly ollamaProvider = new OllamaProvider(),
     private readonly retrievalService = new RetrievalService()
@@ -22,11 +25,18 @@ export class HealthService {
 
   async generateHealth(data: GenerateHealthDto) {
     const timer = new Stopwatch()
-    const overview = await prisma.repositoryOverview.findUniqueOrThrow({
-      where: {
-        repositoryId: data.repositoryId,
-      },
-    })
+    const overview = await this.repositoryOverviewRepository.findByRepositoryId(
+      data.repositoryId
+    )
+    if (!overview) {
+      logger.error(
+        {
+          repositoryId: data.repositoryId,
+        },
+        "Repository overview not found"
+      )
+      throw new Error("Repository overview not found")
+    }
     const context = await this.retrievalService.retrieveContext({
       repositoryId: data.repositoryId,
       query: "architecture code quality technical debt complexity",

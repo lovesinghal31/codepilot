@@ -11,11 +11,13 @@ import {
 } from "@repo/shared/types/domain/repository/repository.types"
 import { safeJson } from "@repo/shared/utils/serialize"
 import { repositoryRepository } from "@repo/db/repository/repository.repository"
+import { repositoryOverviewRepository } from "@repo/db/repository/repository-overview.repository"
 
 class RepositoryService {
   private readonly cache = Cache.getInstance()
   private readonly cacheKeys = cacheKeys
   private readonly repositoryRepository = repositoryRepository
+  private readonly repositoryOverviewRepository = repositoryOverviewRepository
 
   public async getRepositoryStatus(
     userId: string,
@@ -101,11 +103,8 @@ class RepositoryService {
       return cached
     }
 
-    const overview = await prisma.repositoryOverview.findFirst({
-      where: {
-        repositoryId,
-      },
-    })
+    const overview =
+      await this.repositoryOverviewRepository.findByRepositoryId(repositoryId)
     if (!overview) {
       throw new ApiError(404, REPOSITORY_ERRORS.REPOSITORY_OVERVIEW_NOT_FOUND)
     }
