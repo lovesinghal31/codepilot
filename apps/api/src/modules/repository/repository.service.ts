@@ -1,4 +1,3 @@
-import { prisma } from "@repo/db"
 import { REPOSITORY_ERRORS } from "./repository.constants.js"
 import { ApiError } from "@repo/shared/types/ApiError"
 import { Cache } from "@repo/shared/lib/cache"
