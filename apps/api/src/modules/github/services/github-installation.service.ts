@@ -1,11 +1,12 @@
-import { prisma } from "@repo/db"
 import { logger } from "@repo/shared/logger/index"
 import { InstallationEvent } from "@repo/shared/types/domain/github/github-events.types"
 import { queueModule } from "@/queue/queue.module.js"
 import { accountRepository } from "@repo/db/repository/account.repository"
+import { githubInstallationRepository } from "@repo/db/repository/github-installation.repository"
 
 export class GithubInstallationService {
   private readonly accountRepository = accountRepository
+  private readonly githubInstallationRepository = githubInstallationRepository
 
   async handle(payload: InstallationEvent) {
     switch (payload.action) {
@@ -50,22 +51,15 @@ export class GithubInstallationService {
       return
     }
 
-    await prisma.githubInstallation.upsert({
-      where: {
-        githubInstallationId: BigInt(payload.installation.id),
-      },
-      create: {
-        githubInstallationId: BigInt(payload.installation.id),
+    await this.githubInstallationRepository.upsert(
+      BigInt(payload.installation.id),
+      {
         accountId: payload.installation.account.id,
         accountType: payload.installation.account.type,
         accountLogin: payload.installation.account.login,
-        installedByUserId: account.userId,
-      },
-      update: {
-        accountType: payload.installation.account.type,
-        suspendedAt: null,
-      },
-    })
+        userId: account.userId,
+      }
+    )
 
     const repositories = payload.repositories
     if (repositories) {
@@ -96,14 +90,9 @@ export class GithubInstallationService {
       },
       "Handling installation suspended event"
     )
-    await prisma.githubInstallation.update({
-      where: {
-        githubInstallationId: BigInt(payload.installation.id),
-      },
-      data: {
-        suspendedAt: new Date(),
-      },
-    })
+    await this.githubInstallationRepository.suspend(
+      BigInt(payload.installation.id)
+    )
   }
 
   private async unsuspended(payload: InstallationEvent) {
@@ -115,14 +104,9 @@ export class GithubInstallationService {
       },
       "Handling installation unsuspended event"
     )
-    await prisma.githubInstallation.update({
-      where: {
-        githubInstallationId: BigInt(payload.installation.id),
-      },
-      data: {
-        suspendedAt: null,
-      },
-    })
+    await this.githubInstallationRepository.unsuspend(
+      BigInt(payload.installation.id)
+    )
   }
 
   private async deleted(payload: InstallationEvent) {
@@ -134,10 +118,8 @@ export class GithubInstallationService {
       },
       "Handling installation deleted event"
     )
-    await prisma.githubInstallation.delete({
-      where: {
-        githubInstallationId: BigInt(payload.installation.id),
-      },
-    })
+    await this.githubInstallationRepository.delete(
+      BigInt(payload.installation.id)
+    )
   }
 }

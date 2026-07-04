@@ -1,10 +1,8 @@
-import { prisma, type RepositoryIngestion } from "@repo/db"
+import { prisma } from "../client.js"
+import { undefinedToNull } from "../helpers/utils.js"
 
-export class RepositoryIngestionRepository {
-  public async createRunning(
-    repositoryId: string,
-    branch: string
-  ): Promise<RepositoryIngestion> {
+class RepositoryIngestionRepository {
+  public async createRunning(repositoryId: string, branch: string) {
     return prisma.repositoryIngestion.create({
       data: {
         repositoryId,
@@ -23,8 +21,8 @@ export class RepositoryIngestionRepository {
       chunksCreated: number
     },
     startedAt: number
-  ): Promise<void> {
-    await prisma.repositoryIngestion.update({
+  ) {
+    return prisma.repositoryIngestion.update({
       where: {
         id: ingestionId,
       },
@@ -44,8 +42,8 @@ export class RepositoryIngestionRepository {
     ingestionId: string,
     error: unknown,
     startedAt: number
-  ): Promise<void> {
-    await prisma.repositoryIngestion.update({
+  ) {
+    return prisma.repositoryIngestion.update({
       where: {
         id: ingestionId,
       },
@@ -53,9 +51,30 @@ export class RepositoryIngestionRepository {
         status: "FAILED",
         completedAt: new Date(),
         error: error instanceof Error ? error.message : "Unknown error",
-        errorStack: error instanceof Error ? error.stack : null,
+        errorStack:
+          error instanceof Error ? undefinedToNull(error.stack) : null,
         durationMs: Date.now() - startedAt,
       },
     })
   }
+
+  public async markRunning(ingestionId: string) {
+    return prisma.repositoryIngestion.update({
+      where: {
+        id: ingestionId,
+      },
+      data: {
+        status: "RUNNING",
+        startedAt: new Date(),
+        completedAt: null,
+        durationMs: null,
+        filesScanned: 0,
+        chunksCreated: 0,
+        error: null,
+        errorStack: null,
+      },
+    })
+  }
 }
+
+export const repositoryIngestionRepository = new RepositoryIngestionRepository()

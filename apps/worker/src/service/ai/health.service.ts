@@ -1,4 +1,3 @@
-import { prisma } from "@repo/db"
 import { logger } from "@repo/shared/logger/index"
 import { OllamaProvider } from "./ollama.provider.js"
 import { RetrievalService } from "./retrieval.service.js"
@@ -12,9 +11,14 @@ import { env } from "@repo/shared/config/env"
 import { telemetryService } from "@repo/shared/telemetry/telemetry.service"
 import { TELEMETRY_OPERATIONS } from "@repo/shared/telemetry/telemetry.constants"
 import { Stopwatch } from "@repo/shared/telemetry/stopwatch"
+import { repositoryOverviewRepository } from "@repo/db/repository/repository-overview.repository"
+import { repositoryHealthRepository } from "@repo/db/repository/repository-health.repository"
 
 export class HealthService {
   private readonly MAX_HEALTH_CHARS = 7500
+  private readonly repositoryOverviewRepository = repositoryOverviewRepository
+  private readonly repositoryHealthRepository = repositoryHealthRepository
+
   constructor(
     private readonly ollamaProvider = new OllamaProvider(),
     private readonly retrievalService = new RetrievalService()
@@ -22,11 +26,18 @@ export class HealthService {
 
   async generateHealth(data: GenerateHealthDto) {
     const timer = new Stopwatch()
-    const overview = await prisma.repositoryOverview.findUniqueOrThrow({
-      where: {
-        repositoryId: data.repositoryId,
-      },
-    })
+    const overview = await this.repositoryOverviewRepository.findByRepositoryId(
+      data.repositoryId
+    )
+    if (!overview) {
+      logger.error(
+        {
+          repositoryId: data.repositoryId,
+        },
+        "Repository overview not found"
+      )
+      throw new Error("Repository overview not found")
+    }
     const context = await this.retrievalService.retrieveContext({
       repositoryId: data.repositoryId,
       query: "architecture code quality technical debt complexity",
@@ -42,24 +53,12 @@ export class HealthService {
       timeoutMs: 180_000,
     })
     const healthResult = this.parseHealthResponse(response)
-    await prisma.repositoryHealth.upsert({
-      where: {
-        repositoryId: data.repositoryId,
-      },
-      update: {
-        score: healthResult.score,
-        strengths: healthResult.strengths,
-        issues: healthResult.issues,
-        recommendations: healthResult.recommendations,
-        generatedAt: new Date(),
-      },
-      create: {
-        repositoryId: data.repositoryId,
-        score: healthResult.score,
-        strengths: healthResult.strengths,
-        issues: healthResult.issues,
-        recommendations: healthResult.recommendations,
-      },
+    await this.repositoryHealthRepository.upsertRepositoryHealth({
+      repositoryId: data.repositoryId,
+      score: healthResult.score,
+      strengths: healthResult.strengths,
+      issues: healthResult.issues,
+      recommendations: healthResult.recommendations,
     })
     telemetryService.track({
       operation: TELEMETRY_OPERATIONS.REPOSITORY_HEALTH,

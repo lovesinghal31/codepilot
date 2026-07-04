@@ -1,4 +1,3 @@
-import { prisma } from "@repo/db"
 import { logger } from "@repo/shared/logger/index"
 import { OllamaProvider } from "./ollama.provider.js"
 import { RetrievalService } from "./retrieval.service.js"
@@ -8,6 +7,7 @@ import { env } from "@repo/shared/config/env"
 import { telemetryService } from "@repo/shared/telemetry/telemetry.service"
 import { TELEMETRY_OPERATIONS } from "@repo/shared/telemetry/telemetry.constants"
 import { Stopwatch } from "@repo/shared/telemetry/stopwatch"
+import { repositoryOverviewRepository } from "@repo/db/repository/repository-overview.repository"
 
 interface OverviewResult {
   summary: string
@@ -20,6 +20,8 @@ interface OverviewResult {
 
 export class OverviewService {
   private readonly MAX_OVERVIEW_CHARS = 8000
+  private readonly repositoryOverviewRepository = repositoryOverviewRepository
+
   constructor(
     private readonly ollamaProvider = new OllamaProvider(),
     private readonly retrievalService = new RetrievalService()
@@ -80,28 +82,14 @@ export class OverviewService {
     })
     const overview = this.parseOverviewResponse(response)
 
-    await prisma.repositoryOverview.upsert({
-      where: {
-        repositoryId: data.repositoryId,
-      },
-      update: {
-        summary: overview.summary,
-        architecture: overview.architecture,
-        techStack: overview.techStack,
-        mainModules: overview.mainModules,
-        patterns: overview.patterns,
-        entryPoints: overview.entryPoints,
-        generatedAt: new Date(),
-      },
-      create: {
-        repositoryId: data.repositoryId,
-        summary: overview.summary,
-        architecture: overview.architecture,
-        techStack: overview.techStack,
-        mainModules: overview.mainModules,
-        patterns: overview.patterns,
-        entryPoints: overview.entryPoints,
-      },
+    await this.repositoryOverviewRepository.upsertRepositoryOverview({
+      repositoryId: data.repositoryId,
+      summary: overview.summary,
+      architecture: overview.architecture,
+      techStack: overview.techStack,
+      mainModules: overview.mainModules,
+      patterns: overview.patterns,
+      entryPoints: overview.entryPoints,
     })
 
     telemetryService.track({

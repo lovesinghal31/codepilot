@@ -5,7 +5,7 @@ import type {
 } from "@repo/shared/schemas/github-repo"
 import { GithubClientFactory } from "../github-client.factory.js"
 import { InstallationRepository } from "../repository/installation.repository.js"
-import { RepositoryIngestionRepository } from "../repository/repository-ingestion.repository.js"
+import { repositoryIngestionRepository } from "@repo/db/repository/repository-ingestion.repository"
 import { repositoryRepository } from "@repo/db/repository/repository.repository"
 import { githubCloneService } from "../services/github-clonse.service.js"
 import { repositoryParserService } from "../../repository/repository-parser.service.js"
@@ -26,8 +26,7 @@ export class GithubRepositoryIngestionService {
   private readonly repositoryStorageService = repositoryStorageService
   private readonly queueModule = queueModule
   private readonly installationRepository = new InstallationRepository()
-  private readonly repositoryIngestionRepository =
-    new RepositoryIngestionRepository()
+  private readonly repositoryIngestionRepository = repositoryIngestionRepository
   private readonly repositoryRepository = repositoryRepository
 
   private constructor() {}

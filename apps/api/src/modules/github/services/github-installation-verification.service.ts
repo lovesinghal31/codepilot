@@ -1,16 +1,13 @@
 import { GithubAppVerificationDto } from "@repo/shared/schemas/dto/github-app-verification.dto"
-import { accountRepository} from "@repo/db/repository/account.repository"
+import { accountRepository } from "@repo/db/repository/account.repository"
 import { ApiError } from "@repo/shared/types/ApiError"
-import { GithubInstallationRepository } from "../repository/github-installation.repository.js"
+import { githubInstallationRepository } from "@repo/db/repository/github-installation.repository"
 import { VerifyInstallationResponse } from "@repo/shared/types/domain/github/github.types"
 import { logger } from "@repo/shared/logger/index"
 
 export class GithubInstallationVerificationService {
   private readonly accountRepository = accountRepository
-  private readonly githubInstallationRepository: GithubInstallationRepository
-  constructor() {
-    this.githubInstallationRepository = new GithubInstallationRepository()
-  }
+  private readonly githubInstallationRepository = githubInstallationRepository
 
   async verifyGithubAppInstallation(
     userId: string,
@@ -24,7 +21,7 @@ export class GithubInstallationVerificationService {
       }
 
       const installation =
-        await this.githubInstallationRepository.findByInstallationId(
+        await this.githubInstallationRepository.findByGithubInstallationId(
           BigInt(dto.installationId)
         )
       if (!installation) {

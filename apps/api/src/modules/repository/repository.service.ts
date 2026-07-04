@@ -1,4 +1,3 @@
-import { prisma } from "@repo/db"
 import { REPOSITORY_ERRORS } from "./repository.constants.js"
 import { ApiError } from "@repo/shared/types/ApiError"
 import { Cache } from "@repo/shared/lib/cache"
@@ -11,11 +10,15 @@ import {
 } from "@repo/shared/types/domain/repository/repository.types"
 import { safeJson } from "@repo/shared/utils/serialize"
 import { repositoryRepository } from "@repo/db/repository/repository.repository"
+import { repositoryOverviewRepository } from "@repo/db/repository/repository-overview.repository"
+import { repositoryHealthRepository } from "@repo/db/repository/repository-health.repository"
 
 class RepositoryService {
   private readonly cache = Cache.getInstance()
   private readonly cacheKeys = cacheKeys
   private readonly repositoryRepository = repositoryRepository
+  private readonly repositoryOverviewRepository = repositoryOverviewRepository
+  private readonly repositoryHealthRepository = repositoryHealthRepository
 
   public async getRepositoryStatus(
     userId: string,
@@ -101,11 +104,8 @@ class RepositoryService {
       return cached
     }
 
-    const overview = await prisma.repositoryOverview.findFirst({
-      where: {
-        repositoryId,
-      },
-    })
+    const overview =
+      await this.repositoryOverviewRepository.findByRepositoryId(repositoryId)
     if (!overview) {
       throw new ApiError(404, REPOSITORY_ERRORS.REPOSITORY_OVERVIEW_NOT_FOUND)
     }
@@ -127,11 +127,8 @@ class RepositoryService {
       return cached
     }
 
-    const health = await prisma.repositoryHealth.findFirst({
-      where: {
-        repositoryId,
-      },
-    })
+    const health =
+      await this.repositoryHealthRepository.findByRepositoryId(repositoryId)
     if (!health) {
       throw new ApiError(404, REPOSITORY_ERRORS.REPOSITORY_HEALTH_NOT_FOUND)
     }
