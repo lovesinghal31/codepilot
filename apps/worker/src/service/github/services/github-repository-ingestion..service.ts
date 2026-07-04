@@ -6,7 +6,7 @@ import type {
 import { GithubClientFactory } from "../github-client.factory.js"
 import { InstallationRepository } from "../repository/installation.repository.js"
 import { RepositoryIngestionRepository } from "../repository/repository-ingestion.repository.js"
-import { RepositoryRepository } from "../repository/repository.repository.js"
+import { repositoryRepository } from "@repo/db/repository/repository.repository"
 import { githubCloneService } from "../services/github-clonse.service.js"
 import { repositoryParserService } from "../../repository/repository-parser.service.js"
 import { chunkingService } from "../../repository/chunking/chunking.service.js"
@@ -28,7 +28,7 @@ export class GithubRepositoryIngestionService {
   private readonly installationRepository = new InstallationRepository()
   private readonly repositoryIngestionRepository =
     new RepositoryIngestionRepository()
-  private readonly repositoryRepository = new RepositoryRepository()
+  private readonly repositoryRepository = repositoryRepository
 
   private constructor() {}
 

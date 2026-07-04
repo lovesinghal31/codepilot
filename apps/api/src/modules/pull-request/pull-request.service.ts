@@ -1,6 +1,6 @@
 import { logger } from "@repo/shared/logger/index"
 import { pullRequestRepository } from "./pull-request.repository.js"
-import { repositoryRepository } from "./repository.repository.js"
+import { repositoryRepository } from "@repo/db/repository/repository.repository"
 import type {
   PullRequestsByRepositoryIdResponse,
   PullRequestWithReviewsResponse,
@@ -17,8 +17,7 @@ class PullRequestService {
     userId: string,
     repositoryId: string
   ): Promise<PullRequestsByRepositoryIdResponse> {
-    const repository =
-      await this.repositoryRepository.findRepositoryById(repositoryId)
+    const repository = await this.repositoryRepository.findById(repositoryId)
 
     if (!repository) {
       logger.error({ repositoryId }, "Repository not found")

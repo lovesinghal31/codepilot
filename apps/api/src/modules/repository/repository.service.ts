@@ -10,10 +10,12 @@ import {
   RepositoryOverviewResponse,
 } from "@repo/shared/types/domain/repository/repository.types"
 import { safeJson } from "@repo/shared/utils/serialize"
+import { repositoryRepository } from "@repo/db/repository/repository.repository"
 
 class RepositoryService {
   private readonly cache = Cache.getInstance()
   private readonly cacheKeys = cacheKeys
+  private readonly repositoryRepository = repositoryRepository
 
   public async getRepositoryStatus(
     userId: string,
@@ -25,20 +27,11 @@ class RepositoryService {
       return cached
     }
 
-    const repository = await prisma.repository.findFirst({
-      where: {
-        id: repositoryId,
-        userId,
-      },
-      include: {
-        ingestion: {
-          orderBy: {
-            createdAt: "desc",
-          },
-          take: 1,
-        },
-      },
-    })
+    const repository =
+      await this.repositoryRepository.findByIdAndUserIdWithIngestion(
+        repositoryId,
+        userId
+      )
     if (!repository) {
       throw new ApiError(404, REPOSITORY_ERRORS.REPOSITORY_NOT_FOUND)
     }
@@ -69,22 +62,7 @@ class RepositoryService {
   }
 
   public async getRepositories(userId: string) {
-    return prisma.repository.findMany({
-      where: {
-        userId,
-      },
-      include: {
-        ingestion: {
-          orderBy: {
-            createdAt: "desc",
-          },
-          take: 1,
-        },
-      },
-      orderBy: {
-        updatedAt: "desc",
-      },
-    })
+    return this.repositoryRepository.findByUserIdWithIngestion(userId)
   }
 
   public async getRepositoryById(
@@ -97,20 +75,11 @@ class RepositoryService {
       return cached
     }
 
-    const repository = await prisma.repository.findFirst({
-      where: {
-        id: repositoryId,
-        userId,
-      },
-      include: {
-        ingestion: {
-          orderBy: {
-            createdAt: "desc",
-          },
-          take: 5,
-        },
-      },
-    })
+    const repository =
+      await this.repositoryRepository.findByIdAndUserIdWithIngestions(
+        repositoryId,
+        userId
+      )
     if (!repository) {
       throw new ApiError(404, REPOSITORY_ERRORS.REPOSITORY_NOT_FOUND)
     }
