@@ -12,12 +12,14 @@ import {
 import { safeJson } from "@repo/shared/utils/serialize"
 import { repositoryRepository } from "@repo/db/repository/repository.repository"
 import { repositoryOverviewRepository } from "@repo/db/repository/repository-overview.repository"
+import { repositoryHealthRepository } from "@repo/db/repository/repository-health.repository"
 
 class RepositoryService {
   private readonly cache = Cache.getInstance()
   private readonly cacheKeys = cacheKeys
   private readonly repositoryRepository = repositoryRepository
   private readonly repositoryOverviewRepository = repositoryOverviewRepository
+  private readonly repositoryHealthRepository = repositoryHealthRepository
 
   public async getRepositoryStatus(
     userId: string,
@@ -126,11 +128,8 @@ class RepositoryService {
       return cached
     }
 
-    const health = await prisma.repositoryHealth.findFirst({
-      where: {
-        repositoryId,
-      },
-    })
+    const health =
+      await this.repositoryHealthRepository.findByRepositoryId(repositoryId)
     if (!health) {
       throw new ApiError(404, REPOSITORY_ERRORS.REPOSITORY_HEALTH_NOT_FOUND)
     }

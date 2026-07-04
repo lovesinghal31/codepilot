@@ -13,10 +13,12 @@ import { telemetryService } from "@repo/shared/telemetry/telemetry.service"
 import { TELEMETRY_OPERATIONS } from "@repo/shared/telemetry/telemetry.constants"
 import { Stopwatch } from "@repo/shared/telemetry/stopwatch"
 import { repositoryOverviewRepository } from "@repo/db/repository/repository-overview.repository"
+import { repositoryHealthRepository } from "@repo/db/repository/repository-health.repository"
 
 export class HealthService {
   private readonly MAX_HEALTH_CHARS = 7500
   private readonly repositoryOverviewRepository = repositoryOverviewRepository
+  private readonly repositoryHealthRepository = repositoryHealthRepository
 
   constructor(
     private readonly ollamaProvider = new OllamaProvider(),
@@ -52,24 +54,12 @@ export class HealthService {
       timeoutMs: 180_000,
     })
     const healthResult = this.parseHealthResponse(response)
-    await prisma.repositoryHealth.upsert({
-      where: {
-        repositoryId: data.repositoryId,
-      },
-      update: {
-        score: healthResult.score,
-        strengths: healthResult.strengths,
-        issues: healthResult.issues,
-        recommendations: healthResult.recommendations,
-        generatedAt: new Date(),
-      },
-      create: {
-        repositoryId: data.repositoryId,
-        score: healthResult.score,
-        strengths: healthResult.strengths,
-        issues: healthResult.issues,
-        recommendations: healthResult.recommendations,
-      },
+    await this.repositoryHealthRepository.upsertRepositoryHealth({
+      repositoryId: data.repositoryId,
+      score: healthResult.score,
+      strengths: healthResult.strengths,
+      issues: healthResult.issues,
+      recommendations: healthResult.recommendations,
     })
     telemetryService.track({
       operation: TELEMETRY_OPERATIONS.REPOSITORY_HEALTH,
