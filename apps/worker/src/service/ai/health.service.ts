@@ -1,4 +1,3 @@
-import { prisma } from "@repo/db"
 import { logger } from "@repo/shared/logger/index"
 import { OllamaProvider } from "./ollama.provider.js"
 import { RetrievalService } from "./retrieval.service.js"

@@ -1,20 +1,16 @@
 import { logger } from "@repo/shared/logger/index"
 import { GithubClientFactory } from "../github-client.factory.js"
-import { GithubInstallationRepository } from "../repository/github-installation.repository.js"
+import { githubInstallationRepository } from "@repo/db/repository/github-installation.repository"
 import { ApiError } from "@repo/shared/types/ApiError"
 import { queueModule } from "@/queue/queue.module.js"
 
 export class GithubRepositoryIngestService {
-  private readonly githubInstallationRepository: GithubInstallationRepository
-
-  constructor() {
-    this.githubInstallationRepository = new GithubInstallationRepository()
-  }
+  private readonly githubInstallationRepository = githubInstallationRepository
 
   public async ingestRepositories(installationId: number): Promise<void> {
     try {
       const installation =
-        await this.githubInstallationRepository.findByInstallationId(
+        await this.githubInstallationRepository.findByGithubInstallationId(
           BigInt(installationId)
         )
 

@@ -1,6 +1,5 @@
 import { logger } from "@repo/shared/logger/index"
 import type { IngestRepositoryDto } from "@repo/shared/schemas/repository"
-import { prisma } from "@repo/db"
 import { githubCloneService } from "./github-clone.service.js"
 import { repositoryParserService } from "./repository-parser.service.js"
 import { chunkingService } from "./chunking/chunking.service.js"
