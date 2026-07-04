@@ -9,6 +9,7 @@ import { queueModule } from "@/internal-queue/queue.module.js"
 import { telemetryService } from "@repo/shared/telemetry/telemetry.service"
 import { TELEMETRY_OPERATIONS } from "@repo/shared/telemetry/telemetry.constants"
 import { Stopwatch } from "@repo/shared/telemetry/stopwatch"
+import { repositoryIngestionRepository } from "@repo/db/repository/repository-ingestion.repository"
 
 class RepositoryIngestionService {
   public static instance: RepositoryIngestionService
@@ -17,6 +18,7 @@ class RepositoryIngestionService {
   private readonly chunkingService = chunkingService
   private readonly repositoryStorageService = repositoryStorageService
   private readonly queueModule = queueModule
+  private readonly repositoryIngestionRepository = repositoryIngestionRepository
   private readonly BATCH_SIZE = 25
 
   private constructor() {}
@@ -34,7 +36,7 @@ class RepositoryIngestionService {
     let repositoryPath: string | null = null
     logger.info({ repository: data }, "Starting repository ingestion")
     try {
-      await this.markRunning(data.ingestionId)
+      await this.repositoryIngestionRepository.markRunning(data.ingestionId)
 
       repositoryPath = await this.githubCloneService.clone(data.repositoryId)
 
@@ -71,7 +73,7 @@ class RepositoryIngestionService {
         repositoryId: data.repositoryId,
       })
 
-      await this.markSuccess(
+      await this.repositoryIngestionRepository.markSuccess(
         data.ingestionId,
         {
           filesScanned: parsedFiles.length,
@@ -93,7 +95,7 @@ class RepositoryIngestionService {
       })
       logger.info({ repository: data }, "Repository ingestion completed")
     } catch (error) {
-      await this.markFailed(data.ingestionId, error, startedAt)
+      await this.repositoryIngestionRepository.markFailed(data.ingestionId, error, startedAt)
       telemetryService.track({
         operation: TELEMETRY_OPERATIONS.REPOSITORY_INGESTION,
         repositoryId: data.repositoryId,
@@ -117,70 +119,6 @@ class RepositoryIngestionService {
         await this.githubCloneService.cleanup(repositoryPath)
       }
     }
-  }
-
-  private async markRunning(ingestionId: IngestRepositoryDto["ingestionId"]) {
-    await prisma.repositoryIngestion.update({
-      where: {
-        id: ingestionId,
-      },
-      data: {
-        status: "RUNNING",
-        startedAt: new Date(),
-        completedAt: null,
-        durationMs: null,
-        filesScanned: 0,
-        filesParsed: 0,
-        chunksCreated: 0,
-        error: null,
-        errorStack: null,
-      },
-    })
-  }
-
-  private async markSuccess(
-    ingestionId: IngestRepositoryDto["ingestionId"],
-    stats: {
-      filesScanned: number
-      filesParsed: number
-      chunksCreated: number
-    },
-    startedAt: number
-  ) {
-    const completedAt = new Date()
-    await prisma.repositoryIngestion.update({
-      where: {
-        id: ingestionId,
-      },
-      data: {
-        status: "SUCCESS",
-        completedAt,
-        filesScanned: stats.filesScanned,
-        filesParsed: stats.filesParsed,
-        chunksCreated: stats.chunksCreated,
-        durationMs: Date.now() - startedAt,
-      },
-    })
-  }
-
-  private async markFailed(
-    ingestionId: IngestRepositoryDto["ingestionId"],
-    error: unknown,
-    startedAt: number
-  ) {
-    const completedAt = new Date()
-    await prisma.repositoryIngestion.update({
-      where: {
-        id: ingestionId,
-      },
-      data: {
-        status: "FAILED",
-        completedAt,
-        durationMs: Date.now() - startedAt,
-        error: error instanceof Error ? error.message : "Unknown error",
-        errorStack: error instanceof Error ? error.stack : null,
-      },
-    })
   }
 }
 
