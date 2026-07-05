@@ -1,5 +1,6 @@
 import { logger } from "@repo/shared/logger/index"
-import { pullRequestRepository } from "./pull-request.repository.js"
+import { pullRequestRepository } from "@repo/db/repository/pull-request.repository"
+import { pullRequestReviewRepository } from "@repo/db/repository/pull-request-review.repository"
 import { repositoryRepository } from "@repo/db/repository/repository.repository"
 import type {
   PullRequestsByRepositoryIdResponse,
@@ -11,6 +12,7 @@ import { ApiError } from "@repo/shared/types/ApiError"
 
 class PullRequestService {
   private readonly pullRequestRepository = pullRequestRepository
+  private readonly pullRequestReviewRepository = pullRequestReviewRepository
   private readonly repositoryRepository = repositoryRepository
 
   public async getPullRequestsByRepositoryId(
@@ -32,9 +34,7 @@ class PullRequestService {
     }
 
     const pullRequests =
-      await this.pullRequestRepository.findPullRequestsByRepositoryId(
-        repositoryId
-      )
+      await this.pullRequestRepository.findByRepositoryId(repositoryId)
 
     return pullRequests
   }
@@ -44,9 +44,12 @@ class PullRequestService {
     pullRequestId: string
   ): Promise<PullRequestWithReviewsResponse> {
     const pullRequest =
-      await this.pullRequestRepository.findPullRequestByIdWithReviews(
-        pullRequestId
-      )
+      await this.pullRequestRepository.findByIdWithReviews(pullRequestId)
+
+    if (!pullRequest) {
+      logger.error({ pullRequestId }, "Pull request not found")
+      throw new ApiError(404, "Pull request not found")
+    }
     if (pullRequest.repository.userId !== userId) {
       logger.error(
         { pullRequestId, userId },
@@ -54,6 +57,7 @@ class PullRequestService {
       )
       throw new ApiError(403, "User does not have access to this pull request")
     }
+
     return pullRequest
   }
 
@@ -61,9 +65,7 @@ class PullRequestService {
     pullRequestId: string
   ): Promise<PullRequestReviewsByPullRequestIdResponse> {
     const pullRequestReviews =
-      await this.pullRequestRepository.findPullRequestReviewsByPullRequestId(
-        pullRequestId
-      )
+      await this.pullRequestReviewRepository.findByPullRequestId(pullRequestId)
     return pullRequestReviews
   }
 
@@ -71,9 +73,13 @@ class PullRequestService {
     pullRequestReviewId: string
   ): Promise<PullRequestReviewByIdResponse> {
     const pullRequestReview =
-      await this.pullRequestRepository.findPullRequestReviewById(
-        pullRequestReviewId
-      )
+      await this.pullRequestReviewRepository.findById(pullRequestReviewId)
+
+    if (!pullRequestReview) {
+      logger.error({ pullRequestReviewId }, "Pull request review not found")
+      throw new ApiError(404, "Pull request review not found")
+    }
+
     return pullRequestReview
   }
 }

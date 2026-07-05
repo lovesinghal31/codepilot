@@ -1,8 +1,7 @@
 import { logger } from "@repo/shared/logger/index"
 import { env } from "@repo/shared/config/env"
 import { ReviewGithubPullRequestDto } from "@repo/shared/schemas/github-pr"
-
-import { PullRequestReviewRepository } from "../repository/pull-reqeust-review.repository.js"
+import { pullRequestReviewRepository } from "@repo/db/repository/pull-request-review.repository"
 import { PullRequestReviewGenerator } from "./github-pull-request-review-generator.service.js"
 import { GithubReviewPublisher } from "./github-review-publisher.service.js"
 import { GithubClientFactory } from "../github-client.factory.js"
@@ -10,7 +9,7 @@ import { GithubClientFactory } from "../github-client.factory.js"
 export class GithubPullRequestService {
   private static instance: GithubPullRequestService
 
-  private readonly reviewRepository = new PullRequestReviewRepository()
+  private readonly reviewRepository = pullRequestReviewRepository
 
   private readonly reviewGenerator = new PullRequestReviewGenerator()
 
