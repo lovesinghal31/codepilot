@@ -1,11 +1,11 @@
 import type { PullRequestEvent } from "@repo/shared/types/domain/github/github-events.types"
-import { PullRequestRepository } from "../repository/pull-request.repository.js"
+import { pullRequestRepository } from "@repo/db/repository/pull-request.repository"
 import { repositoryRepository } from "@repo/db/repository/repository.repository"
 import { logger } from "@repo/shared/logger/index"
 import { queueModule } from "@/queue/queue.module.js"
 
 export class GithubPrService {
-  private readonly pullRequestRepository = new PullRequestRepository()
+  private readonly pullRequestRepository = pullRequestRepository
   private readonly repositoryRepository = repositoryRepository
 
   public async handle(payload: PullRequestEvent): Promise<void> {
@@ -89,7 +89,7 @@ export class GithubPrService {
     }
 
     const pullRequest =
-      await this.pullRequestRepository.findByRepositoryAndNumber(
+      await this.pullRequestRepository.findByRepositoryIdAndGithubPrNumber(
         repository.id,
         payload.pull_request.number
       )

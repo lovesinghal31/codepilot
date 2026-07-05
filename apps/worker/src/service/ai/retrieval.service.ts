@@ -1,6 +1,7 @@
 import { prisma } from "@repo/db"
 import { logger } from "@repo/shared/logger/index"
 import { OllamaProvider } from "./ollama.provider.js"
+import { searchQueryBuilder } from "@repo/db/sql/search.sql"
 import type {
   RetrieveContextInput,
   RetrievalResult,
@@ -12,9 +13,7 @@ import { Stopwatch } from "@repo/shared/telemetry/stopwatch"
 
 export class RetrievalService {
   private readonly ollamaProvider = new OllamaProvider()
-  /**
-   * tuned for qwen2.5-coder:3b
-   */
+  private readonly searchQueryBuilder = searchQueryBuilder
   private readonly MAX_RESULTS = 8
   private readonly MAX_PER_FILE = 2
   private readonly MAX_CONTEXT_CHARS = 8_000
@@ -83,32 +82,9 @@ export class RetrievalService {
     embedding: number[]
   ): Promise<RetrievedChunk[]> {
     const vector = `[${embedding.join(",")}]`
-    const results = await prisma.$queryRaw<RetrievedChunk[]>`
-        SELECT
-          cc.id,
-          cc.path,
-          cc."symbolName",
-          cc.type,
-          cc.content,
-          cc."startLine",
-          cc."endLine",
-          1 - (
-            ce.embedding
-            <=>
-            ${vector}::vector
-          ) AS score
-        FROM code_embeddings ce
-        INNER JOIN code_chunks cc
-          ON cc.id = ce."chunkId"
-        WHERE
-          cc."repositoryId" =
-          ${repositoryId}
-        ORDER BY
-          ce.embedding
-          <=>
-          ${vector}::vector
-        LIMIT 15
-      `
+    const results = await prisma.$queryRaw<RetrievedChunk[]>(
+      this.searchQueryBuilder.semantic(repositoryId, vector, 15)
+    )
     return results
   }
 
@@ -122,55 +98,9 @@ export class RetrievalService {
     }
     const likeConditions = keywords.map((keyword) => `%${keyword}%`)
 
-    const results = await prisma.$queryRaw<RetrievedChunk[]>`
-        SELECT
-          id,
-          path,
-          "symbolName",
-          type,
-          content,
-          "startLine",
-          "endLine",
-          (
-            CASE
-              WHEN LOWER(path)
-                LIKE ANY(
-                  ${likeConditions}
-                )
-              THEN 0.35
-              ELSE 0
-            END
-            +
-            CASE
-              WHEN LOWER(
-                COALESCE(
-                  "symbolName",
-                  ''
-                )
-              )
-              LIKE ANY(
-                ${likeConditions}
-              )
-              THEN 0.5
-              ELSE 0
-            END
-            +
-            CASE
-              WHEN LOWER(content)
-                LIKE ANY(
-                  ${likeConditions}
-                )
-              THEN 0.15
-              ELSE 0
-            END
-          ) AS score
-        FROM code_chunks
-        WHERE
-          "repositoryId" =
-          ${repositoryId}
-        ORDER BY score DESC
-        LIMIT 10
-      `
+    const results = await prisma.$queryRaw<RetrievedChunk[]>(
+      this.searchQueryBuilder.fuzzy(repositoryId, likeConditions, 10)
+    )
     return results
   }
 

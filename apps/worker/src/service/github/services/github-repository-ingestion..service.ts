@@ -4,7 +4,7 @@ import type {
   IncrementalIngestGithubRepositoryDto,
 } from "@repo/shared/schemas/github-repo"
 import { GithubClientFactory } from "../github-client.factory.js"
-import { InstallationRepository } from "../repository/installation.repository.js"
+import { githubInstallationRepository } from "@repo/db/repository/github-installation.repository"
 import { repositoryIngestionRepository } from "@repo/db/repository/repository-ingestion.repository"
 import { repositoryRepository } from "@repo/db/repository/repository.repository"
 import { githubCloneService } from "../services/github-clonse.service.js"
@@ -25,7 +25,7 @@ export class GithubRepositoryIngestionService {
   private readonly chunkingService = chunkingService
   private readonly repositoryStorageService = repositoryStorageService
   private readonly queueModule = queueModule
-  private readonly installationRepository = new InstallationRepository()
+  private readonly githubInstallationRepository = githubInstallationRepository
   private readonly repositoryIngestionRepository = repositoryIngestionRepository
   private readonly repositoryRepository = repositoryRepository
 
@@ -54,8 +54,8 @@ export class GithubRepositoryIngestionService {
       })
       const repoData = repositoryResponse.data
       const installation =
-        await this.installationRepository.findByInstallationId(
-          dto.installationId
+        await this.githubInstallationRepository.findByGithubInstallationId(
+          BigInt(dto.installationId)
         )
       if (!installation) {
         throw new Error("Installation not found")
