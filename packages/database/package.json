@@ -45,6 +45,10 @@
     "./sql/*": {
       "types": "./dist/sql/*.d.ts",
       "import": "./dist/sql/*.js"
+    },
+    "./transaction/*": {
+      "types": "./dist/transaction/*.d.ts",
+      "import": "./dist/transaction/*.js"
     }
   }
 }
