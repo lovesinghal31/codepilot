@@ -10,11 +10,13 @@ import { telemetryService } from "@repo/shared/telemetry/telemetry.service"
 import { TELEMETRY_OPERATIONS } from "@repo/shared/telemetry/telemetry.constants"
 import { Stopwatch } from "@repo/shared/telemetry/stopwatch"
 import { codeChunkRepository } from "@repo/db/repository/code-chunk.repository"
+import { embeddingQueryBuilder } from "@repo/db/sql/embedding.sql"
 
 export class EmbeddingService {
   private readonly BATCH_SIZE = 25
   private readonly MAX_EMBED_CHARS = 4096
   private readonly codeChunkRepository = codeChunkRepository
+  private readonly embeddingQueryBuilder = embeddingQueryBuilder
 
   constructor(private readonly ollamaProvider = new OllamaProvider()) {}
 
@@ -161,31 +163,14 @@ export class EmbeddingService {
     chunkId: string,
     vector: number[]
   ): Promise<void> {
-    await prisma.$executeRaw`
-      INSERT INTO code_embeddings (
-        id,
-        "chunkId",
-        embedding,
-        model,
-        dimensions,
-        "createdAt",
-        "updatedAt"
+    await prisma.$executeRaw(
+      this.embeddingQueryBuilder.upsert(
+        chunkId,
+        vector,
+        "nomic-embed-text",
+        768
       )
-      VALUES (
-        gen_random_uuid(),
-        ${chunkId},
-        ${`[${vector.join(",")}]`}::vector,
-        'nomic-embed-text',
-        768,
-        NOW(),
-        NOW()
-      )
-      ON CONFLICT ("chunkId")
-      DO UPDATE SET
-        embedding = EXCLUDED.embedding,
-        model = EXCLUDED.model,
-        "updatedAt" = NOW()
-    `
+    )
   }
 
   private truncateForEmbedding(text: string): string {
