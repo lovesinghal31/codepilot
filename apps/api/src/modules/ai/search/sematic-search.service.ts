@@ -1,8 +1,8 @@
 import { prisma } from "@repo/db"
 import { logger } from "@repo/shared/logger/index"
 import { OllamaProvider } from "../providers/ollama.provider.js"
-import { vectorSearchQuery } from "./sql/vector-search.sql.js"
-import { keywordSearchQuery } from "./sql/keyword-search.sql.js"
+import { vectorSearchQuery } from "@repo/db/sql/vector-search.sql"
+import { keywordSearchQuery } from "@repo/db/sql/keyword-search.sql"
 import type { SemanticSearchResult } from "@repo/shared/types/domain/ai/semantic-search"
 
 export class SemanticSearchService {

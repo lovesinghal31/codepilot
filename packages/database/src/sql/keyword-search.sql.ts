@@ -1,10 +1,11 @@
-import { Prisma } from "@repo/db"
+import { Prisma } from "../generated/prisma/client.js"
 
 export function keywordSearchQuery(
   repositoryId: string,
   query: string,
   limit = 20
 ): Prisma.Sql {
+  const safeLimit = Math.min(Math.max(limit, 1), 100)
   return Prisma.sql`
     SELECT
       id AS "chunkId",
@@ -36,6 +37,6 @@ export function keywordSearchQuery(
       ${query}
     )
     ORDER BY score DESC
-    LIMIT ${limit}
+    LIMIT ${safeLimit}
   `
 }

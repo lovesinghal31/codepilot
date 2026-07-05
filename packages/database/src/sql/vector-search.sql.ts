@@ -1,10 +1,11 @@
-import { Prisma } from "@repo/db"
+import { Prisma } from "../generated/prisma/client.js"
 
 export function vectorSearchQuery(
   repositoryId: string,
   embedding: number[],
   limit = 20
 ): Prisma.Sql {
+  const safeLimit = Math.min(Math.max(limit, 1), 100)
   return Prisma.sql`
     SELECT
       cc.id AS "chunkId",
@@ -29,6 +30,6 @@ export function vectorSearchQuery(
       ce.embedding
       <=>
       ${`[${embedding.join(",")}]`}::vector
-    LIMIT ${limit}
+    LIMIT ${safeLimit}
   `
 }
