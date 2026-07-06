@@ -12,6 +12,14 @@ class QueueModule {
     this.githubRepositoryProducer = new GithubRepositoryProducer()
     this.githubPullRequestProducer = new GithubPullRequestProducer()
   }
+
+  async close(): Promise<void> {
+    await Promise.all([
+      this.emailProducer.close(),
+      this.githubRepositoryProducer.close(),
+      this.githubPullRequestProducer.close(),
+    ])
+  }
 }
 
 export const queueModule = new QueueModule()

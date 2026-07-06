@@ -3,6 +3,7 @@ import { prisma } from "@repo/db"
 import { logger } from "@repo/shared/logger/index"
 import { redis } from "@repo/shared/config/redis"
 import { SessionCleanupJob } from "@/jobs/session-cleanup.job.js"
+import { queueModule } from "@/queue/queue.module.js"
 
 import { app } from "@/app.js"
 
@@ -49,6 +50,9 @@ const bootstrap = (): void => {
       logger.info("HTTP server closed")
 
       // Cleanup
+      await queueModule.close()
+      logger.info("Queue module closed")
+
       await redis.quit()
       logger.info("Redis disconnected")
 
