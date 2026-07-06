@@ -1,6 +1,5 @@
 import type { z } from "zod"
 import { EMAIL_JOB_NAMES } from "../contracts/email.js"
-import { REPOSITORY_JOB_NAMES } from "../contracts/repository.js"
 import { EMBEDDING_JOB_NAMES } from "../contracts/embedding.js"
 import { OVERVIEW_JOB_NAMES } from "../contracts/overview.js"
 import { HEALTH_JOB_NAMES } from "../contracts/health.js"
@@ -11,7 +10,6 @@ import {
   loginAlertEmailSchema,
   verificationEmailSchema,
 } from "../schemas/email.js"
-import { ingestRepositorySchema } from "../schemas/repository.js"
 import {
   generateEmbeddingsSchema,
   generateChunksEmbeddingsSchema,
@@ -28,7 +26,6 @@ export const QUEUE_REGISTRY = {
   [EMAIL_JOB_NAMES.SEND_WELCOME_EMAIL]: welcomeEmailSchema,
   [EMAIL_JOB_NAMES.SEND_LOGIN_ALERT_EMAIL]: loginAlertEmailSchema,
   [EMAIL_JOB_NAMES.SEND_VERIFICATION_EMAIL]: verificationEmailSchema,
-  [REPOSITORY_JOB_NAMES.INGEST_REPOSITORY]: ingestRepositorySchema,
   [EMBEDDING_JOB_NAMES.GENERATE_EMBEDDINGS]: generateEmbeddingsSchema,
   [EMBEDDING_JOB_NAMES.GENERATE_CHUNKS_EMBEDDINGS]:
     generateChunksEmbeddingsSchema,

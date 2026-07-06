@@ -2,10 +2,10 @@ import dotenv from "dotenv"
 import { logger } from "@repo/shared/logger/index"
 import { redis } from "@repo/shared/config/redis"
 import { queueModule } from "./infrastructure/queue/queue.module.js"
-
+import { queueModule as internalQueueModule } from "./internal-queue/queue.module.js"
 
 dotenv.config({
-  path: './.env'
+  path: "./.env",
 })
 
 logger.info("Starting worker queue service...")
@@ -23,6 +23,7 @@ logger.info("Worker queue service started successfully")
 async function gracefulShutdown(signal: string): Promise<void> {
   try {
     logger.warn({ signal }, "Received shutdown signal")
+    await internalQueueModule.close()
     await queueModule.close()
     await redis.quit()
     logger.info("Worker queue service shut down successfully")
