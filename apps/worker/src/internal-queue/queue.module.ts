@@ -12,6 +12,14 @@ class QueueModule {
     this.overviewProducer = new OverviewProducer()
     this.healthProducer = new HealthProducer()
   }
+
+  async close(): Promise<void> {
+    await Promise.all([
+      this.embeddingProducer.close(),
+      this.overviewProducer.close(),
+      this.healthProducer.close(),
+    ])
+  }
 }
 
 export const queueModule = new QueueModule()
