@@ -1,208 +1,26 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { useParams, useRouter } from "next/navigation"
+import { useRouter } from "next/navigation"
 import {
   RiErrorWarningLine,
   RiArrowLeftLine,
   RiLoader4Line,
 } from "@remixicon/react"
 import { Button } from "@repo/ui/components/button"
-import { toast } from "sonner"
 
-import type { RepositoryChatResponse } from "@repo/shared/types/domain/ai/rag.types"
 import { getErrorMessage } from "@/lib/error-handler"
-
-import { ChatHeader } from "./_components/chat-header"
-import { ChatWelcome } from "./_components/chat-welcome"
-import { ChatMessage, type ChatMessageData } from "./_components/chat-message"
-import { ChatLoading } from "./_components/chat-loading"
-import { ChatInput } from "./_components/chat-input"
-import styles from "./chat.module.css"
 import { useCurrentRepository } from "@/hooks/use-current-repository"
+import { ChatLayout } from "./components/chat-layout"
+import styles from "./chat.module.css"
 
 export default function RepositoryChatPage() {
   const router = useRouter()
-  const params = useParams<{ id: string }>()
-  const messagesEndRef = useRef<HTMLDivElement>(null)
-
-  const [isChatLoading, setIsChatLoading] = useState(false)
   const {
     data: repository,
     isPending: isLoading,
     error,
   } = useCurrentRepository()
-  const [messages, setMessages] = useState<ChatMessageData[]>([])
 
-  // Auto-scroll to bottom when messages change
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
-  }, [messages, isChatLoading])
-
-  const handleChat = useCallback(
-    async (message: string) => {
-      /**
-       * user message
-       */
-      const userMessageId = `user-${Date.now()}`
-      const assistantMessageId = `assistant-${Date.now()}`
-      const userMsg: ChatMessageData = {
-        id: userMessageId,
-        role: "user",
-        content: message,
-      }
-      /**
-       * placeholder assistant
-       */
-      const assistantMsg: ChatMessageData = {
-        id: assistantMessageId,
-        role: "assistant",
-        content: "",
-        response: {
-          answer: "",
-          sources: [],
-        },
-      }
-      setMessages((prev) => [...prev, userMsg, assistantMsg])
-      setIsChatLoading(true)
-      try {
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/ai/repositories/${params.id}/ask/stream`,
-          {
-            method: "POST",
-            credentials: "include",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              message,
-            }),
-          }
-        )
-        if (!response.ok) {
-          throw new Error("Failed to stream response")
-        }
-        const reader = response.body?.getReader()
-        if (!reader) {
-          throw new Error("No stream reader found")
-        }
-        const decoder = new TextDecoder()
-        let buffer = ""
-        let finalAnswer = ""
-        let finalSources: RepositoryChatResponse["sources"] = []
-        while (true) {
-          const { done, value } = await reader.read()
-          if (done) {
-            break
-          }
-          buffer += decoder.decode(value, {
-            stream: true,
-          })
-          const chunks = buffer.split("\n\n")
-          buffer = chunks.pop() ?? ""
-          for (const chunk of chunks) {
-            const lines = chunk.split("\n")
-            const event = lines
-              .find((l) => l.startsWith("event:"))
-              ?.replace("event: ", "")
-            const data = lines
-              .find((l) => l.startsWith("data:"))
-              ?.replace("data: ", "")
-            if (!event || !data) {
-              continue
-            }
-            const parsed = JSON.parse(data)
-            switch (event) {
-              /**
-               * stream token
-               */
-              case "token": {
-                finalAnswer += parsed.content
-                setMessages((prev) =>
-                  prev.map((msg) =>
-                    msg.id === assistantMessageId
-                      ? {
-                          ...msg,
-                          content: finalAnswer,
-                          response: {
-                            answer: finalAnswer,
-                            sources: finalSources,
-                          },
-                        }
-                      : msg
-                  )
-                )
-                break
-              }
-              /**
-               * sources
-               */
-              case "sources": {
-                finalSources = parsed.sources
-                setMessages((prev) =>
-                  prev.map((msg) =>
-                    msg.id === assistantMessageId
-                      ? {
-                          ...msg,
-                          response: {
-                            answer: finalAnswer,
-                            sources: finalSources,
-                          },
-                        }
-                      : msg
-                  )
-                )
-                break
-              }
-              /**
-               * done
-               */
-              case "done":
-                break
-              /**
-               * error
-               */
-              case "error":
-                throw new Error(parsed.message ?? "Streaming failed")
-            }
-          }
-        }
-      } catch (err) {
-        const errMsg = getErrorMessage(err)
-        toast.error(errMsg)
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: `error-${Date.now()}`,
-            role: "assistant",
-            content: `Error: ${errMsg}\n\nPlease try again.`,
-          },
-        ])
-      } finally {
-        setIsChatLoading(false)
-      }
-    },
-    [params.id]
-  )
-
-  /**
-   * Derive streaming state from the messages array:
-   * - The last assistant message is the one being streamed
-   * - If it has no content yet, show the loading dots
-   * - If it has content, show a blinking cursor on that message
-   */
-  const lastAssistantMsg = useMemo(
-    () => [...messages].reverse().find((m) => m.role === "assistant"),
-    [messages]
-  )
-  const isWaitingForFirstToken =
-    isChatLoading && !!lastAssistantMsg && lastAssistantMsg.content === ""
-  const streamingMessageId =
-    isChatLoading && lastAssistantMsg && lastAssistantMsg.content !== ""
-      ? lastAssistantMsg.id
-      : null
-
-  // Loading state
   if (isLoading) {
     return (
       <div className={styles.loadingContainer}>
@@ -212,7 +30,6 @@ export default function RepositoryChatPage() {
     )
   }
 
-  // Error state
   if (error || !repository) {
     return (
       <div className={styles.errorContainer}>
@@ -244,43 +61,5 @@ export default function RepositoryChatPage() {
     )
   }
 
-  return (
-    <div className={styles.chatContainer}>
-      {/* Header — pinned at top */}
-      <ChatHeader repository={repository} />
-
-      {/* Scrollable content area */}
-      {messages.length === 0 && !isChatLoading ? (
-        <ChatWelcome
-          repositoryName={repository.name}
-          onSuggestionClick={handleChat}
-        />
-      ) : (
-        <div className={styles.messagesArea}>
-          <div className={styles.messagesInner}>
-            {messages.map((msg) => {
-              // Hide the empty placeholder while "Thinking…" is shown
-              if (isWaitingForFirstToken && msg.id === lastAssistantMsg?.id) {
-                return null
-              }
-              return (
-                <ChatMessage
-                  key={msg.id}
-                  message={msg}
-                  repositoryUrl={repository.url}
-                  defaultBranch={repository.defaultBranch}
-                  isStreaming={msg.id === streamingMessageId}
-                />
-              )
-            })}
-            {isWaitingForFirstToken && <ChatLoading />}
-            <div ref={messagesEndRef} />
-          </div>
-        </div>
-      )}
-
-      {/* Input — pinned at bottom */}
-      <ChatInput onSend={handleChat} isLoading={isChatLoading} />
-    </div>
-  )
+  return <ChatLayout repository={repository} />
 }
