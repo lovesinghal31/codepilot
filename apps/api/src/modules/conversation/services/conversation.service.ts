@@ -10,10 +10,7 @@ import type {
 class ConversationService {
   private readonly conversationRepository = conversationRepository
 
-  private async ensureRepositoryOwnership(
-    repositoryId: string,
-    userId: string
-  ) {
+  private async getRepositoryOrThrow(repositoryId: string, userId: string) {
     const repository = await this.conversationRepository.findOwnedRepository(
       repositoryId,
       userId
@@ -34,7 +31,7 @@ class ConversationService {
     return repository
   }
 
-  private async ensureConversationOwnership(
+  private async getConversationOrThrow(
     repositoryId: string,
     conversationId: string,
     userId: string
@@ -67,7 +64,7 @@ class ConversationService {
     userId: string,
     data: CreateConversationDto
   ) {
-    await this.ensureRepositoryOwnership(repositoryId, userId)
+    await this.getRepositoryOrThrow(repositoryId, userId)
     const conversation = await this.conversationRepository.createConversation({
       repositoryId,
       userId,
@@ -89,7 +86,7 @@ class ConversationService {
     userId: string,
     query: ListConversationQueryDto
   ) {
-    await this.ensureRepositoryOwnership(repositoryId, userId)
+    await this.getRepositoryOrThrow(repositoryId, userId)
 
     const conversations = await this.conversationRepository.listConversations({
       repositoryId,
@@ -115,7 +112,7 @@ class ConversationService {
     conversationId: string,
     userId: string
   ) {
-    return this.ensureConversationOwnership(
+    return this.getConversationOrThrow(
       repositoryId,
       conversationId,
       userId
@@ -128,7 +125,7 @@ class ConversationService {
     userId: string,
     title: string
   ) {
-    const conversation = await this.ensureConversationOwnership(
+    const conversation = await this.getConversationOrThrow(
       repositoryId,
       conversationId,
       userId
@@ -156,7 +153,7 @@ class ConversationService {
     conversationId: string,
     userId: string
   ) {
-    const conversation = await this.ensureConversationOwnership(
+    const conversation = await this.getConversationOrThrow(
       repositoryId,
       conversationId,
       userId
