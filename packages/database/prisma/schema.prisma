@@ -68,6 +68,17 @@ enum ChunkType {
     FALLBACK
 }
 
+enum ConversationRole {
+    USER
+    ASSISTANT
+    SYSTEM
+}
+
+enum ConversationStatus {
+    ACTIVE
+    ARCHIVED
+}
+
 model User {
     id String @id @default(uuid())
 
@@ -82,10 +93,11 @@ model User {
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
 
-    accounts           Account[]
-    sessions           Session[]
-    repositories       Repository[]
-    githubInstallation GithubInstallation?
+    accounts                Account[]
+    sessions                Session[]
+    repositories            Repository[]
+    githubInstallation      GithubInstallation?
+    repositoryConversations RepositoryConversation[]
 
     @@index([email])
     @@index([username])
@@ -185,9 +197,10 @@ model Repository {
     overview         RepositoryOverview?
     repositoryHealth RepositoryHealth?
 
-    githubInstallationId String?
-    githubInstallation   GithubInstallation? @relation(fields: [githubInstallationId], references: [id], onDelete: Cascade)
-    pullRequests         PullRequest[]
+    githubInstallationId    String?
+    githubInstallation      GithubInstallation?      @relation(fields: [githubInstallationId], references: [id], onDelete: Cascade)
+    pullRequests            PullRequest[]
+    repositoryConversations RepositoryConversation[]
 
     @@unique([userId, githubRepoId])
     @@index([userId])
@@ -438,9 +451,66 @@ model PullRequestReview {
 
     model       String?
     generatedAt DateTime? @default(now())
-    createdAt  DateTime  @default(now())
+    createdAt   DateTime  @default(now())
     updatedAt   DateTime  @updatedAt
 
     @@index([pullRequestId])
     @@map("pull_request_reviews")
+}
+
+model RepositoryConversation {
+    id String @id @default(uuid())
+
+    repositoryId String
+    repository   Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+
+    userId String
+    user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    title String?
+
+    status ConversationStatus @default(ACTIVE)
+
+    summary String? @db.Text
+
+    lastMessageAt DateTime?
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    messages RepositoryConversationMessage[]
+
+    @@index([repositoryId])
+    @@index([userId])
+    @@index([lastMessageAt])
+    @@index([status])
+    @@map("repository_conversations")
+}
+
+model RepositoryConversationMessage {
+    id String @id @default(uuid())
+
+    conversationId String
+    conversation   RepositoryConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+    role ConversationRole
+
+    content String @db.Text
+
+    sources Json?
+
+    retrievalConfidence Float?
+
+    model String?
+
+    promptTokens     Int?
+    completionTokens Int?
+    totalTokens      Int?
+
+    createdAt DateTime @default(now())
+
+    @@index([conversationId])
+    @@index([conversationId, createdAt])
+    @@index([role])
+    @@map("repository_conversation_messages")
 }
