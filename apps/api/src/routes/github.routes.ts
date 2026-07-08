@@ -16,7 +16,9 @@ router.post(
     endPointName: "/github/installation/verify",
   }),
   authMiddleware.authenticate,
-  validate(githubAppVerificationDto),
+  validate({
+    body: githubAppVerificationDto,
+  }),
   githubController.verifyInstallation.bind(githubController)
 )
 

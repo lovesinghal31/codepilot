@@ -15,7 +15,9 @@ router.post(
     maxRequests: 10,
     endPointName: "ask_repository",
   }),
-  validate(askRepositorySchema),
+  validate({
+    body: askRepositorySchema,
+  }),
   aiController.askRepository.bind(aiController)
 )
 
@@ -27,7 +29,9 @@ router.post(
     maxRequests: 10,
     endPointName: "stream_repository_chat",
   }),
-  validate(askRepositorySchema),
+  validate({
+    body: askRepositorySchema,
+  }),
   aiController.streamRepositoryChat.bind(aiController)
 )
 
