@@ -121,6 +121,58 @@ class ConversationService {
       userId
     )
   }
+
+  public async renameConversation(
+    repositoryId: string,
+    conversationId: string,
+    userId: string,
+    title: string
+  ) {
+    const conversation = await this.ensureConversationOwnership(
+      repositoryId,
+      conversationId,
+      userId
+    )
+
+    const updatedConversation =
+      await this.conversationRepository.updateConversation(conversation.id, {
+        title,
+      })
+
+    logger.info(
+      {
+        repositoryId,
+        conversationId: updatedConversation.id,
+        userId,
+      },
+      "Repository conversation renamed"
+    )
+
+    return updatedConversation
+  }
+
+  public async deleteConversation(
+    repositoryId: string,
+    conversationId: string,
+    userId: string
+  ) {
+    const conversation = await this.ensureConversationOwnership(
+      repositoryId,
+      conversationId,
+      userId
+    )
+
+    await this.conversationRepository.deleteConversation(conversation.id)
+
+    logger.info(
+      {
+        repositoryId,
+        conversationId: conversation.id,
+        userId,
+      },
+      "Repository conversation deleted"
+    )
+  }
 }
 
 export const conversationService = new ConversationService()
