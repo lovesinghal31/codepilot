@@ -1,5 +1,11 @@
 import type { ConversationStatus, ConversationRole } from "@repo/db"
 
+export interface Source {
+  path: string
+  symbolName: string | null
+  startLine: number
+  endLine: number
+}
 export interface Conversation {
   id: string
   repositoryId: string
@@ -23,19 +29,18 @@ export interface ConversationMessage {
   content: string
   createdAt: Date
 
-  sources?: {
-    path: string
-    symbolName: string | null
-    startLine: number
-    endLine: number
-  }[]
+  sources: Source[] | null
 
-  retrievalConfidence?: number | null
+  retrievalConfidence: number | null
 
-  model?: string | null
+  model: string | null
+
+  promptTokens: number | null
+  completionTokens: number | null
+  totalTokens: number | null
 }
 
-export interface ConversationMessages {
+export interface ConversationMessageList {
   items: ConversationMessage[]
   nextCursor: string | null
 }

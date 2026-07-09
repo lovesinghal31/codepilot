@@ -78,15 +78,28 @@ between services,
 middleware, queues,
 database, and APIs.
 
+Conversation history:
+
+USER:
+
+${history
+  .filter((h) => h.role === ConversationRole.USER)
+  .map((h) => h.content)
+  .join("\n\n")}
+
+ASSISTANT:
+
+${history
+  .filter((h) => h.role === ConversationRole.ASSISTANT)
+  .map((h) => h.content)
+  .join("\n\n")}
+
 CONFIDENCE:
 ${confidence}
 
 REPOSITORY CONTEXT:
 
 ${context}
-
-HISTORY:
-${history.map((h) => `${h.role}: ${h.content}`).join("\n")}
 
 QUESTION:
 

@@ -5,11 +5,18 @@ import {
   type RepositoryConversationMessage,
 } from "../generated/prisma/client.js"
 
+interface Source {
+  path: string
+  symbolName: string | null
+  startLine: number
+  endLine: number
+}
+
 interface AppendMessageInput {
   conversationId: string
   role: ConversationRole
   content: string
-  sources?: Prisma.InputJsonValue | Prisma.NullableJsonNullValueInput
+  sources?: Source[]
   retrievalConfidence?: number | null
   model?: string | null
   promptTokens?: number | null
@@ -37,7 +44,7 @@ class ConversationMessageRepository {
         role: data.role,
         content: data.content,
         ...(data.sources !== undefined && {
-          sources: data.sources,
+          sources: this.toJsonSources(data.sources),
         }),
         ...(data.retrievalConfidence !== undefined && {
           retrievalConfidence: data.retrievalConfidence,
@@ -81,7 +88,7 @@ class ConversationMessageRepository {
       orderBy: {
         createdAt: "asc",
       },
-      take: data.limit,
+      take: data.limit + 1,
       select: {
         id: true,
         role: true,
@@ -89,6 +96,9 @@ class ConversationMessageRepository {
         sources: true,
         retrievalConfidence: true,
         model: true,
+        promptTokens: true,
+        completionTokens: true,
+        totalTokens: true,
         createdAt: true,
       },
     }
@@ -101,7 +111,31 @@ class ConversationMessageRepository {
       args.skip = 1
     }
 
-    return prisma.repositoryConversationMessage.findMany(args)
+    const messages = await prisma.repositoryConversationMessage.findMany(args)
+
+    const hasNextPage = messages.length > data.limit
+
+    if (hasNextPage) {
+      messages.pop()
+    }
+
+    const items = messages.map((message) => ({
+      id: message.id,
+      role: message.role,
+      content: message.content,
+      sources: message.sources as Source[] | null,
+      retrievalConfidence: message.retrievalConfidence,
+      model: message.model,
+      promptTokens: message.promptTokens,
+      completionTokens: message.completionTokens,
+      totalTokens: message.totalTokens,
+      createdAt: message.createdAt,
+    }))
+
+    return {
+      items,
+      nextCursor: hasNextPage ? (items.at(-1)?.id ?? null) : null,
+    }
   }
 
   public async getRecentMessages(conversationId: string, limit: number) {
@@ -138,6 +172,15 @@ class ConversationMessageRepository {
         conversationId,
       },
     })
+  }
+
+  private toJsonSources(sources: Source[]): Prisma.InputJsonValue {
+    return sources.map((source) => ({
+      path: source.path,
+      symbolName: source.symbolName,
+      startLine: source.startLine,
+      endLine: source.endLine,
+    })) as Prisma.JsonArray
   }
 }
 
