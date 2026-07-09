@@ -1,30 +1,25 @@
-import { Request, Response, NextFunction } from "express"
+import type { RequestHandler } from "express"
 import { z } from "zod"
 
-type ValidationSchemas = {
-  body?: z.ZodType
-  query?: z.ZodType
-  params?: z.ZodType
+interface ValidationSchemas<TBody, TQuery, TParams> {
+  body?: z.ZodType<TBody>
+  query?: z.ZodType<TQuery>
+  params?: z.ZodType<TParams>
 }
 
-export const validate =
-  (schemas: ValidationSchemas) =>
-  (req: Request, _res: Response, next: NextFunction): void => {
+export function validate<TBody = unknown, TQuery = unknown, TParams = unknown>(
+  schemas: ValidationSchemas<TBody, TQuery, TParams>
+): RequestHandler {
+  return (req, _res, next) => {
     try {
-      if (schemas.params) {
-        req.params = schemas.params.parse(req.params) as typeof req.params
+      req.validated = {
+        body: schemas.body ? schemas.body.parse(req.body) : req.body,
+        query: schemas.query ? schemas.query.parse(req.query) : req.query,
+        params: schemas.params ? schemas.params.parse(req.params) : req.params,
       }
-
-      if (schemas.query) {
-        req.query = schemas.query.parse(req.query) as typeof req.query
-      }
-
-      if (schemas.body) {
-        req.body = schemas.body.parse(req.body)
-      }
-
       next()
     } catch (error) {
       next(error)
     }
   }
+}

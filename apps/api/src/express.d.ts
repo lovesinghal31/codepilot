@@ -7,6 +7,11 @@ declare global {
       user?: DbUser
       log: Logger
       id: string
+      validated: {
+        body: unknown
+        query: unknown
+        params: unknown
+      }
     }
   }
 }

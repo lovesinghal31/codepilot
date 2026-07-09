@@ -112,11 +112,7 @@ class ConversationService {
     conversationId: string,
     userId: string
   ) {
-    return this.getConversationOrThrow(
-      repositoryId,
-      conversationId,
-      userId
-    )
+    return this.getConversationOrThrow(repositoryId, conversationId, userId)
   }
 
   public async renameConversation(

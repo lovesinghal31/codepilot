@@ -7,6 +7,7 @@ import { semanticSearchRouter } from "./semantic-search.route.js"
 import { webhooksRouter } from "./webhooks.routes.js"
 import { githubRouter } from "./github.routes.js"
 import { pullRequestRouter } from "./pull-request.routes.js"
+import { conversationRouter } from "./conversation.routes.js"
 
 export const registerRoutes = (app: Express): void => {
   app.use("/", systemRouter)
@@ -17,4 +18,5 @@ export const registerRoutes = (app: Express): void => {
   app.use("/webhooks", webhooksRouter)
   app.use("/api/github", githubRouter)
   app.use("/api/pull-request", pullRequestRouter)
+  app.use("/api/conversations", conversationRouter)
 }
