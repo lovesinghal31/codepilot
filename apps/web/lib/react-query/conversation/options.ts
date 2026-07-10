@@ -1,0 +1,43 @@
+import { queryOptions } from "@tanstack/react-query"
+import { ConversationService } from "@/hooks/services/conversation"
+import { queryKeys } from "../query-keys"
+import { queryGcTimes, queryStaleTimes } from "../constants"
+import type {
+  ConversationMessageParamsDto,
+  ListMessageQueryDto,
+} from "@repo/shared/schemas/dto/conversation-message.dto"
+import type {
+  ConversationParamsDto,
+  ListConversationQueryDto,
+  RepositoryParamsDto,
+} from "@repo/shared/schemas/dto/conversation.dto"
+
+export const conversationOptions = {
+  list: (params: RepositoryParamsDto, query: ListConversationQueryDto) =>
+    queryOptions({
+      queryKey: queryKeys.conversation.list(params, query),
+      queryFn: () => ConversationService.listConversations(query, params),
+      staleTime: queryStaleTimes.MEDIUM,
+      gcTime: queryGcTimes.MEDIUM,
+    }),
+
+  byId: (params: ConversationParamsDto) =>
+    queryOptions({
+      queryKey: queryKeys.conversation.byId(params),
+      queryFn: () => ConversationService.getConversation(params),
+      staleTime: queryStaleTimes.MEDIUM,
+      gcTime: queryGcTimes.LONG,
+    }),
+
+  messages: (
+    params: ConversationMessageParamsDto,
+    query: ListMessageQueryDto
+  ) =>
+    queryOptions({
+      queryKey: queryKeys.conversation.messages(params, query),
+      queryFn: () =>
+        ConversationService.listConversationMessages(query, params),
+      staleTime: queryStaleTimes.MEDIUM,
+      gcTime: queryGcTimes.LONG,
+    }),
+}
