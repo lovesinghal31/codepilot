@@ -1,4 +1,4 @@
-import { queryOptions } from "@tanstack/react-query"
+import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query"
 import { ConversationService } from "@/hooks/services/conversation"
 import { queryKeys } from "../query-keys"
 import { queryGcTimes, queryStaleTimes } from "../constants"
@@ -13,10 +13,22 @@ import type {
 } from "@repo/shared/schemas/dto/conversation.dto"
 
 export const conversationOptions = {
-  list: (params: RepositoryParamsDto, query: ListConversationQueryDto) =>
-    queryOptions({
+  list: (
+    params: RepositoryParamsDto,
+    query: Omit<ListConversationQueryDto, "cursor">
+  ) =>
+    infiniteQueryOptions({
       queryKey: queryKeys.conversation.list(params, query),
-      queryFn: () => ConversationService.listConversations(query, params),
+      queryFn: ({ pageParam }) =>
+        ConversationService.listConversations(
+          {
+            ...query,
+            cursor: pageParam,
+          },
+          params
+        ),
+      initialPageParam: undefined as string | undefined,
+      getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
       staleTime: queryStaleTimes.MEDIUM,
       gcTime: queryGcTimes.MEDIUM,
     }),

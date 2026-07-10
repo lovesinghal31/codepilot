@@ -1,0 +1,424 @@
+"use client"
+
+import { useMemo } from "react"
+import Link from "next/link"
+import { useParams } from "next/navigation"
+import { motion, AnimatePresence } from "framer-motion"
+import type { Variants } from "framer-motion"
+import {
+  RiChat1Line,
+  RiTimeLine,
+  RiArrowRightLine,
+  RiErrorWarningLine,
+  RiRefreshLine,
+  RiArchiveLine,
+  RiLoader4Line,
+} from "@remixicon/react"
+import { useConversations } from "@/hooks/use-conversations"
+import { getErrorMessage } from "@/lib/error-handler"
+import { formatDate } from "../../_lib/utils"
+import { Button } from "@repo/ui/components/button"
+import { Skeleton } from "@repo/ui/components/skeleton"
+import { Badge } from "@repo/ui/components/badge"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@repo/ui/components/card"
+import type { Conversation } from "@repo/shared/types/domain/conversation/conversation.types"
+
+// ---------------------------------------------------------------------------
+// Status presentation helpers
+// ---------------------------------------------------------------------------
+
+const CONVERSATION_STATUS_CONFIG: Record<
+  string,
+  {
+    label: string
+    variant: "default" | "secondary" | "outline" | "destructive"
+    icon: typeof RiChat1Line
+  }
+> = {
+  ACTIVE: {
+    label: "Active",
+    variant: "default",
+    icon: RiChat1Line,
+  },
+  ARCHIVED: {
+    label: "Archived",
+    variant: "outline",
+    icon: RiArchiveLine,
+  },
+}
+
+function getStatusConfig(status: string) {
+  return (
+    CONVERSATION_STATUS_CONFIG[status] ?? {
+      label: status,
+      variant: "outline" as const,
+      icon: RiChat1Line,
+    }
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Relative time helper
+// ---------------------------------------------------------------------------
+
+function formatRelativeTime(date: string | Date | null | undefined): string {
+  if (!date) return "—"
+
+  const now = Date.now()
+  const then = new Date(date).getTime()
+  const diffMs = now - then
+
+  if (Number.isNaN(diffMs)) return "—"
+
+  const seconds = Math.floor(diffMs / 1000)
+  const minutes = Math.floor(seconds / 60)
+  const hours = Math.floor(minutes / 60)
+  const days = Math.floor(hours / 24)
+
+  if (seconds < 60) return "Just now"
+  if (minutes < 60) return `${minutes}m ago`
+  if (hours < 24) return `${hours}h ago`
+  if (days < 7) return `${days}d ago`
+
+  return formatDate(date)
+}
+
+// ---------------------------------------------------------------------------
+// Animation variants
+// ---------------------------------------------------------------------------
+
+const listVariants: Variants = {
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: 0.04,
+    },
+  },
+}
+
+const itemVariants: Variants = {
+  hidden: {
+    opacity: 0,
+    y: 6,
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.25,
+      ease: "easeOut",
+    },
+  },
+}
+
+const fadeVariants: Variants = {
+  hidden: {
+    opacity: 0,
+    y: 8,
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.3,
+      ease: "easeOut",
+    },
+  },
+}
+
+// ---------------------------------------------------------------------------
+// Presentational components
+// ---------------------------------------------------------------------------
+
+function ConversationsSkeleton() {
+  return (
+    <Card>
+      <CardHeader>
+        <div className="flex items-center gap-2">
+          <Skeleton className="size-4" />
+          <Skeleton className="h-5 w-32" />
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-1">
+        {Array.from({ length: 6 }).map((_, index) => (
+          <div
+            key={index}
+            className="flex items-center gap-4 rounded-md px-4 py-3"
+          >
+            <div className="flex-1 space-y-2">
+              <div className="flex items-center gap-2">
+                <Skeleton className="h-4 w-48 max-w-full" />
+                <Skeleton className="h-5 w-14" />
+              </div>
+              <Skeleton className="h-3.5 w-72 max-w-full" />
+            </div>
+            <Skeleton className="hidden h-3.5 w-16 sm:block" />
+          </div>
+        ))}
+      </CardContent>
+    </Card>
+  )
+}
+
+function ConversationsError({
+  error,
+  onRetry,
+}: {
+  error: Error
+  onRetry: () => void
+}) {
+  return (
+    <motion.div
+      variants={fadeVariants}
+      initial="hidden"
+      animate="visible"
+    >
+      <Card>
+        <CardContent className="flex flex-col items-center justify-center py-16 text-center">
+          <div className="flex size-12 items-center justify-center border bg-destructive/10">
+            <RiErrorWarningLine className="size-6 text-destructive" />
+          </div>
+          <h3 className="mt-4 text-sm font-semibold">
+            Unable to load conversations
+          </h3>
+          <p className="mt-1 max-w-sm text-xs text-muted-foreground">
+            {getErrorMessage(error)}
+          </p>
+          <Button
+            variant="outline"
+            size="sm"
+            className="mt-4"
+            onClick={onRetry}
+          >
+            <RiRefreshLine className="size-3.5" />
+            Try again
+          </Button>
+        </CardContent>
+      </Card>
+    </motion.div>
+  )
+}
+
+function ConversationsEmpty() {
+  return (
+    <motion.div
+      variants={fadeVariants}
+      initial="hidden"
+      animate="visible"
+    >
+      <Card>
+        <CardContent className="flex flex-col items-center justify-center py-16 text-center">
+          <div className="flex size-12 items-center justify-center border bg-muted/50">
+            <RiChat1Line className="size-6 text-muted-foreground" />
+          </div>
+          <h3 className="mt-4 text-sm font-semibold">
+            No conversations yet
+          </h3>
+          <p className="mt-1 max-w-sm text-xs text-muted-foreground">
+            Conversations will appear here once they are started for this
+            repository.
+          </p>
+        </CardContent>
+      </Card>
+    </motion.div>
+  )
+}
+
+function ConversationRow({
+  conversation,
+  repositoryId,
+}: {
+  conversation: Conversation
+  repositoryId: string
+}) {
+  const statusConfig = getStatusConfig(conversation.status)
+  const StatusIcon = statusConfig.icon
+  const activityDate = conversation.lastMessageAt ?? conversation.updatedAt
+
+  return (
+    <Link
+      href={`/dashboard/repositories/${repositoryId}/conversations/${conversation.id}`}
+      className="group"
+      aria-label={`${conversation.title ?? "Untitled conversation"} — ${statusConfig.label}`}
+    >
+      <div className="flex items-center gap-4 rounded-md px-4 py-3 transition-all duration-200 hover:bg-accent/50 focus-visible:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-focus-visible:bg-accent/50 group-focus-visible:ring-2 group-focus-visible:ring-ring">
+        <div className="min-w-0 flex-1">
+          {/* Title row */}
+          <div className="flex items-center gap-2">
+            <span
+              className="truncate text-sm font-medium text-foreground group-hover:text-foreground"
+              title={conversation.title ?? "Untitled conversation"}
+            >
+              {conversation.title ?? "Untitled conversation"}
+            </span>
+            <Badge
+              className="shrink-0"
+              variant={statusConfig.variant}
+              title={statusConfig.label}
+            >
+              <StatusIcon className="size-3" />
+              {statusConfig.label}
+            </Badge>
+          </div>
+
+          {/* Summary */}
+          {conversation.summary && (
+            <p
+              className="mt-0.5 truncate text-xs text-muted-foreground"
+              title={conversation.summary}
+            >
+              {conversation.summary}
+            </p>
+          )}
+        </div>
+
+        {/* Activity time */}
+        <div
+          className="hidden shrink-0 items-center gap-1 text-xs text-muted-foreground sm:flex"
+          title={formatDate(activityDate)}
+        >
+          <RiTimeLine className="size-3.5" />
+          <span>{formatRelativeTime(activityDate)}</span>
+        </div>
+
+        {/* Arrow indicator */}
+        <RiArrowRightLine className="size-3.5 shrink-0 text-muted-foreground/40 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-muted-foreground" />
+      </div>
+    </Link>
+  )
+}
+
+function LoadMoreButton({
+  hasNextPage,
+  isFetchingNextPage,
+  onLoadMore,
+}: {
+  hasNextPage: boolean
+  isFetchingNextPage: boolean
+  onLoadMore: () => void
+}) {
+  if (!hasNextPage) return null
+
+  return (
+    <div className="flex justify-center border-t px-4 py-3">
+      <Button
+        variant="ghost"
+        size="sm"
+        disabled={isFetchingNextPage}
+        onClick={onLoadMore}
+        aria-label={isFetchingNextPage ? "Loading more conversations" : "Load more conversations"}
+      >
+        {isFetchingNextPage ? (
+          <>
+            <RiLoader4Line className="size-3.5 animate-spin" />
+            Loading…
+          </>
+        ) : (
+          "Load more"
+        )}
+      </Button>
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Page component
+// ---------------------------------------------------------------------------
+
+export default function ConversationsPage() {
+  const { id } = useParams<{ id: string }>()
+
+  const {
+    data,
+    error,
+    isPending,
+    isError,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+    refetch,
+  } = useConversations({ repositoryId: id })
+
+  // Flatten pages and deduplicate by conversation id
+  const conversations = useMemo(() => {
+    const allItems = data?.pages.flatMap((page) => page.items) ?? []
+    const seen = new Set<string>()
+    return allItems.filter((c) => {
+      if (seen.has(c.id)) return false
+      seen.add(c.id)
+      return true
+    })
+  }, [data?.pages])
+
+  if (isPending) {
+    return <ConversationsSkeleton />
+  }
+
+  if (isError) {
+    return (
+      <ConversationsError
+        error={error}
+        onRetry={() => void refetch()}
+      />
+    )
+  }
+
+  if (conversations.length === 0) {
+    return <ConversationsEmpty />
+  }
+
+  return (
+    <motion.div
+      variants={fadeVariants}
+      initial="hidden"
+      animate="visible"
+    >
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <RiChat1Line className="size-4 text-muted-foreground" />
+            Conversations
+          </CardTitle>
+          <CardDescription>
+            {conversations.length} conversation{conversations.length !== 1 ? "s" : ""}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="p-0">
+          <motion.div
+            className="divide-y divide-border"
+            variants={listVariants}
+            initial="hidden"
+            animate="visible"
+          >
+            <AnimatePresence initial={false}>
+              {conversations.map((conversation) => (
+                <motion.div
+                  key={conversation.id}
+                  variants={itemVariants}
+                  layout
+                >
+                  <ConversationRow
+                    conversation={conversation}
+                    repositoryId={id}
+                  />
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </motion.div>
+
+          <LoadMoreButton
+            hasNextPage={hasNextPage}
+            isFetchingNextPage={isFetchingNextPage}
+            onLoadMore={() => void fetchNextPage()}
+          />
+        </CardContent>
+      </Card>
+    </motion.div>
+  )
+}

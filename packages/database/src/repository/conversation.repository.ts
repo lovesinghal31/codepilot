@@ -80,14 +80,6 @@ class ConversationRepository {
         },
       ],
       take: data.limit,
-      select: {
-        id: true,
-        title: true,
-        status: true,
-        createdAt: true,
-        updatedAt: true,
-        lastMessageAt: true,
-      },
     }
 
     if (data.cursor) {

@@ -65,7 +65,10 @@ export const queryKeys = {
     all: ["conversations"] as const,
     byRepository: (repositoryId: string) =>
       [...queryKeys.conversation.all, "repository", repositoryId] as const,
-    list: (params: RepositoryParamsDto, query: ListConversationQueryDto) =>
+    list: (
+      params: RepositoryParamsDto,
+      query: Omit<ListConversationQueryDto, "cursor">
+    ) =>
       [
         ...queryKeys.conversation.byRepository(params.repositoryId),
         "list",
