@@ -43,12 +43,20 @@ export const conversationOptions = {
 
   messages: (
     params: ConversationMessageParamsDto,
-    query: ListMessageQueryDto
+    query: Omit<ListMessageQueryDto, "cursor">
   ) =>
-    queryOptions({
+    infiniteQueryOptions({
       queryKey: queryKeys.conversation.messages(params, query),
-      queryFn: () =>
-        ConversationService.listConversationMessages(query, params),
+      queryFn: ({ pageParam }) =>
+        ConversationService.listConversationMessages(
+          {
+            ...query,
+            cursor: pageParam,
+          },
+          params
+        ),
+      initialPageParam: undefined as string | undefined,
+      getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
       staleTime: queryStaleTimes.MEDIUM,
       gcTime: queryGcTimes.LONG,
     }),

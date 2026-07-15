@@ -81,7 +81,7 @@ export const queryKeys = {
       ] as const,
     messages: (
       params: ConversationMessageParamsDto,
-      query: ListMessageQueryDto
+      query: Omit<ListMessageQueryDto, "cursor">
     ) => [...queryKeys.conversation.byId(params), "messages", query] as const,
     mutations: {
       all: ["conversations", "mutations"] as const,
