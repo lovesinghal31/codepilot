@@ -16,18 +16,12 @@ import {
 } from "@remixicon/react"
 import { useConversations } from "@/hooks/use-conversations"
 import { getErrorMessage } from "@/lib/error-handler"
-import { formatDate } from "../../_lib/utils"
+import { formatDate } from "../_lib/utils"
 import { Button } from "@repo/ui/components/button"
 import { Skeleton } from "@repo/ui/components/skeleton"
 import { Badge } from "@repo/ui/components/badge"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@repo/ui/components/card"
 import type { Conversation } from "@repo/shared/types/domain/conversation/conversation.types"
+import styles from "./conversations.module.css"
 
 // ---------------------------------------------------------------------------
 // Status presentation helpers
@@ -138,31 +132,38 @@ const fadeVariants: Variants = {
 
 function ConversationsSkeleton() {
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-center gap-2">
-          <Skeleton className="size-4" />
-          <Skeleton className="h-5 w-32" />
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-1">
-        {Array.from({ length: 6 }).map((_, index) => (
-          <div
-            key={index}
-            className="flex items-center gap-4 rounded-md px-4 py-3"
-          >
-            <div className="flex-1 space-y-2">
-              <div className="flex items-center gap-2">
-                <Skeleton className="h-4 w-48 max-w-full" />
-                <Skeleton className="h-5 w-14" />
-              </div>
-              <Skeleton className="h-3.5 w-72 max-w-full" />
-            </div>
-            <Skeleton className="hidden h-3.5 w-16 sm:block" />
+    <div className={styles.conversationsLayout}>
+      {/* Header skeleton */}
+      <div className="border-b border-border bg-background/80 backdrop-blur-sm">
+        <div className="mx-auto max-w-3xl px-4 py-4 sm:px-6">
+          <div className="flex items-center gap-2">
+            <Skeleton className="size-4" />
+            <Skeleton className="h-5 w-32" />
           </div>
-        ))}
-      </CardContent>
-    </Card>
+          <Skeleton className="mt-1.5 h-3.5 w-24" />
+        </div>
+      </div>
+      {/* Row skeletons */}
+      <div className="flex-1 overflow-y-auto">
+        <div className="mx-auto max-w-3xl px-4 sm:px-6">
+          {Array.from({ length: 8 }).map((_, index) => (
+            <div
+              key={index}
+              className="flex items-center gap-4 border-b border-border py-3"
+            >
+              <div className="flex-1 space-y-2">
+                <div className="flex items-center gap-2">
+                  <Skeleton className="h-4 w-48 max-w-full" />
+                  <Skeleton className="h-5 w-14" />
+                </div>
+                <Skeleton className="h-3.5 w-72 max-w-full" />
+              </div>
+              <Skeleton className="hidden h-3.5 w-16 sm:block" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
   )
 }
 
@@ -174,59 +175,52 @@ function ConversationsError({
   onRetry: () => void
 }) {
   return (
-    <motion.div
-      variants={fadeVariants}
-      initial="hidden"
-      animate="visible"
-    >
-      <Card>
-        <CardContent className="flex flex-col items-center justify-center py-16 text-center">
-          <div className="flex size-12 items-center justify-center border bg-destructive/10">
-            <RiErrorWarningLine className="size-6 text-destructive" />
-          </div>
-          <h3 className="mt-4 text-sm font-semibold">
-            Unable to load conversations
-          </h3>
-          <p className="mt-1 max-w-sm text-xs text-muted-foreground">
-            {getErrorMessage(error)}
-          </p>
-          <Button
-            variant="outline"
-            size="sm"
-            className="mt-4"
-            onClick={onRetry}
-          >
-            <RiRefreshLine className="size-3.5" />
-            Try again
-          </Button>
-        </CardContent>
-      </Card>
-    </motion.div>
+    <div className={styles.conversationsLayout}>
+      <motion.div
+        variants={fadeVariants}
+        initial="hidden"
+        animate="visible"
+        className={styles.errorContainer}
+      >
+        <div className="flex size-12 items-center justify-center rounded-xl border bg-destructive/10">
+          <RiErrorWarningLine className="size-6 text-destructive" />
+        </div>
+        <h3 className="text-sm font-semibold text-foreground">
+          Unable to load conversations
+        </h3>
+        <p className="max-w-sm text-xs text-muted-foreground">
+          {getErrorMessage(error)}
+        </p>
+        <Button variant="outline" size="sm" onClick={onRetry}>
+          <RiRefreshLine className="size-3.5" />
+          Try again
+        </Button>
+      </motion.div>
+    </div>
   )
 }
 
 function ConversationsEmpty() {
   return (
-    <motion.div
-      variants={fadeVariants}
-      initial="hidden"
-      animate="visible"
-    >
-      <Card>
-        <CardContent className="flex flex-col items-center justify-center py-16 text-center">
-          <div className="flex size-12 items-center justify-center border bg-muted/50">
-            <RiChat1Line className="size-6 text-muted-foreground" />
-          </div>
-          <h3 className="mt-4 text-sm font-semibold">
-            No conversations yet
-          </h3>
-          <p className="mt-1 max-w-sm text-xs text-muted-foreground">
-            Conversations will appear here once they are started for this
-            repository.
-          </p>
-        </CardContent>
-      </Card>
-    </motion.div>
+    <div className={styles.conversationsLayout}>
+      <motion.div
+        variants={fadeVariants}
+        initial="hidden"
+        animate="visible"
+        className="flex flex-1 flex-col items-center justify-center px-4 text-center"
+      >
+        <div className="flex size-14 items-center justify-center rounded-full border bg-muted/50">
+          <RiChat1Line className="size-6 text-muted-foreground" />
+        </div>
+        <h3 className="mt-4 text-sm font-semibold text-foreground">
+          No conversations yet
+        </h3>
+        <p className="mt-1 max-w-sm text-xs text-muted-foreground">
+          Conversations will appear here once they are started for this
+          repository.
+        </p>
+      </motion.div>
+    </div>
   )
 }
 
@@ -247,7 +241,7 @@ function ConversationRow({
       className="group"
       aria-label={`${conversation.title ?? "Untitled conversation"} — ${statusConfig.label}`}
     >
-      <div className="flex items-center gap-4 rounded-md px-4 py-3 transition-all duration-200 hover:bg-accent/50 focus-visible:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-focus-visible:bg-accent/50 group-focus-visible:ring-2 group-focus-visible:ring-ring">
+      <div className="flex items-center gap-4 border-b border-border px-4 py-3 transition-all duration-200 hover:bg-accent/50 focus-visible:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-focus-visible:bg-accent/50 group-focus-visible:ring-2 group-focus-visible:ring-ring sm:px-6">
         <div className="min-w-0 flex-1">
           {/* Title row */}
           <div className="flex items-center gap-2">
@@ -306,7 +300,7 @@ function LoadMoreButton({
   if (!hasNextPage) return null
 
   return (
-    <div className="flex justify-center border-t px-4 py-3">
+    <div className="flex justify-center border-t border-border px-4 py-3">
       <Button
         variant="ghost"
         size="sm"
@@ -374,24 +368,29 @@ export default function ConversationsPage() {
   }
 
   return (
-    <motion.div
-      variants={fadeVariants}
-      initial="hidden"
-      animate="visible"
-    >
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
+    <div className={styles.conversationsLayout}>
+      {/* Header */}
+      <motion.div
+        variants={fadeVariants}
+        initial="hidden"
+        animate="visible"
+        className="border-b border-border bg-background/80 backdrop-blur-sm"
+      >
+        <div className="mx-auto max-w-3xl px-4 py-4 sm:px-6">
+          <h1 className="flex items-center gap-2 text-base font-semibold text-foreground sm:text-lg">
             <RiChat1Line className="size-4 text-muted-foreground" />
             Conversations
-          </CardTitle>
-          <CardDescription>
+          </h1>
+          <p className="mt-0.5 text-xs text-muted-foreground">
             {conversations.length} conversation{conversations.length !== 1 ? "s" : ""}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="p-0">
+          </p>
+        </div>
+      </motion.div>
+
+      {/* Conversation list */}
+      <div className="flex-1 overflow-y-auto" style={{ scrollbarWidth: "none" }}>
+        <div className="mx-auto max-w-3xl">
           <motion.div
-            className="divide-y divide-border"
             variants={listVariants}
             initial="hidden"
             animate="visible"
@@ -417,8 +416,8 @@ export default function ConversationsPage() {
             isFetchingNextPage={isFetchingNextPage}
             onLoadMore={() => void fetchNextPage()}
           />
-        </CardContent>
-      </Card>
-    </motion.div>
+        </div>
+      </div>
+    </div>
   )
 }

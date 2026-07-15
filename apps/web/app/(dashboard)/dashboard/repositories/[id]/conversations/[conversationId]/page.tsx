@@ -24,13 +24,13 @@ import {
 } from "@/hooks/use-conversations"
 import { useCurrentRepository } from "@/hooks/use-current-repository"
 import { getErrorMessage } from "@/lib/error-handler"
-import { formatDate } from "../../../_lib/utils"
-import { Markdown } from "../../../chat/components/markdown"
+import { formatDate } from "../../_lib/utils"
+import { Markdown } from "../../chat/components/markdown"
 import {
   buildSourceUrl,
   getFileName,
   formatLineRange,
-} from "../../../chat/lib/markdown"
+} from "../../chat/lib/markdown"
 import { Button } from "@repo/ui/components/button"
 import { Skeleton } from "@repo/ui/components/skeleton"
 import { Badge } from "@repo/ui/components/badge"
@@ -42,6 +42,7 @@ import type {
   Source,
 } from "@repo/shared/types/domain/conversation/conversation.types"
 import { useState, memo } from "react"
+import styles from "../conversations.module.css"
 
 // ---------------------------------------------------------------------------
 // Status presentation helpers
@@ -160,7 +161,7 @@ function ConversationHeader({ conversation }: { conversation: Conversation }) {
       variants={fadeVariants}
       initial="hidden"
       animate="visible"
-      className="border-b border-border bg-background/80 backdrop-blur-sm"
+      className="shrink-0 border-b border-border bg-background/80 backdrop-blur-sm"
     >
       <div className="mx-auto max-w-3xl px-4 py-4 sm:px-6">
         <div className="flex items-start justify-between gap-3">
@@ -209,7 +210,7 @@ function ConversationHeader({ conversation }: { conversation: Conversation }) {
 
 function ConversationHeaderSkeleton() {
   return (
-    <div className="border-b border-border bg-background/80 backdrop-blur-sm">
+    <div className="shrink-0 border-b border-border bg-background/80 backdrop-blur-sm">
       <div className="mx-auto max-w-3xl px-4 py-4 sm:px-6">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1 space-y-2">
@@ -238,26 +239,28 @@ function ConversationPageError({
   onRetry: () => void
 }) {
   return (
-    <motion.div
-      variants={fadeVariants}
-      initial="hidden"
-      animate="visible"
-      className="flex flex-1 flex-col items-center justify-center px-4 py-16 text-center"
-    >
-      <div className="flex size-12 items-center justify-center rounded-xl border bg-destructive/10">
-        <RiErrorWarningLine className="size-6 text-destructive" />
-      </div>
-      <h2 className="mt-4 text-sm font-semibold text-foreground">
-        Unable to load conversation
-      </h2>
-      <p className="mt-1 max-w-sm text-xs text-muted-foreground">
-        {getErrorMessage(error)}
-      </p>
-      <Button variant="outline" size="sm" className="mt-4" onClick={onRetry}>
-        <RiRefreshLine className="size-3.5" />
-        Try again
-      </Button>
-    </motion.div>
+    <div className={styles.conversationsLayout}>
+      <motion.div
+        variants={fadeVariants}
+        initial="hidden"
+        animate="visible"
+        className={styles.errorContainer}
+      >
+        <div className="flex size-12 items-center justify-center rounded-xl border bg-destructive/10">
+          <RiErrorWarningLine className="size-6 text-destructive" />
+        </div>
+        <h2 className="text-sm font-semibold text-foreground">
+          Unable to load conversation
+        </h2>
+        <p className="max-w-sm text-xs text-muted-foreground">
+          {getErrorMessage(error)}
+        </p>
+        <Button variant="outline" size="sm" onClick={onRetry}>
+          <RiRefreshLine className="size-3.5" />
+          Try again
+        </Button>
+      </motion.div>
+    </div>
   )
 }
 
@@ -277,7 +280,7 @@ function ConversationMessagesError({
       variants={fadeVariants}
       initial="hidden"
       animate="visible"
-      className="flex flex-col items-center justify-center px-4 py-12 text-center"
+      className="flex flex-1 flex-col items-center justify-center px-4 py-12 text-center"
     >
       <div className="flex size-10 items-center justify-center rounded-lg border bg-destructive/10">
         <RiErrorWarningLine className="size-5 text-destructive" />
@@ -657,7 +660,7 @@ function ConversationMessages({
   }
 
   return (
-    <div className="flex-1 overflow-y-auto">
+    <div className="flex-1 overflow-y-auto" style={{ scrollbarWidth: "none" }}>
       <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6">
         {/* Load older messages control at top */}
         <LoadMoreMessagesButton
@@ -730,7 +733,7 @@ export default function ConversationPage() {
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className={styles.conversationsLayout}>
       {/* Conversation header: skeleton or actual */}
       {isConversationPending ? (
         <ConversationHeaderSkeleton />
