@@ -20,6 +20,7 @@ import { formatDate } from "../_lib/utils"
 import { Button } from "@repo/ui/components/button"
 import { Skeleton } from "@repo/ui/components/skeleton"
 import { Badge } from "@repo/ui/components/badge"
+import { CreateConversationDialog } from "@/components/forms/create-conversation-dialog"
 import type { Conversation } from "@repo/shared/types/domain/conversation/conversation.types"
 import styles from "./conversations.module.css"
 
@@ -200,7 +201,7 @@ function ConversationsError({
   )
 }
 
-function ConversationsEmpty() {
+function ConversationsEmpty({ repositoryId }: { repositoryId: string }) {
   return (
     <div className={styles.conversationsLayout}>
       <motion.div
@@ -219,6 +220,9 @@ function ConversationsEmpty() {
           Conversations will appear here once they are started for this
           repository.
         </p>
+        <div className="mt-4">
+          <CreateConversationDialog repositoryId={repositoryId} />
+        </div>
       </motion.div>
     </div>
   )
@@ -364,7 +368,7 @@ export default function ConversationsPage() {
   }
 
   if (conversations.length === 0) {
-    return <ConversationsEmpty />
+    return <ConversationsEmpty repositoryId={id} />
   }
 
   return (
@@ -377,13 +381,18 @@ export default function ConversationsPage() {
         className="border-b border-border bg-background/80 backdrop-blur-sm"
       >
         <div className="mx-auto max-w-3xl px-4 py-4 sm:px-6">
-          <h1 className="flex items-center gap-2 text-base font-semibold text-foreground sm:text-lg">
-            <RiChat1Line className="size-4 text-muted-foreground" />
-            Conversations
-          </h1>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            {conversations.length} conversation{conversations.length !== 1 ? "s" : ""}
-          </p>
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <h1 className="flex items-center gap-2 text-base font-semibold text-foreground sm:text-lg">
+                <RiChat1Line className="size-4 text-muted-foreground" />
+                Conversations
+              </h1>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                {conversations.length} conversation{conversations.length !== 1 ? "s" : ""}
+              </p>
+            </div>
+            <CreateConversationDialog repositoryId={id} />
+          </div>
         </div>
       </motion.div>
 

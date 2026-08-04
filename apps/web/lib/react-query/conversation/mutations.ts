@@ -1,4 +1,8 @@
-import { mutationOptions, type QueryClient } from "@tanstack/react-query"
+import {
+  mutationOptions,
+  type InfiniteData,
+  type QueryClient,
+} from "@tanstack/react-query"
 import { ConversationService } from "@/hooks/services/conversation"
 import { queryKeys } from "../query-keys"
 import type { ConversationList } from "@repo/shared/types/domain/conversation/conversation.types"
@@ -40,19 +44,25 @@ export const conversationMutations = {
           }),
           conversation
         )
-        queryClient.setQueriesData<ConversationList>(
+        queryClient.setQueriesData<InfiniteData<ConversationList>>(
           {
             queryKey: repositoryQueryKey,
           },
           (oldData) => {
-            if (!oldData) return oldData
-            const exists = oldData.items.some(
+            if (!oldData?.pages) return oldData
+            const firstPage = oldData.pages[0]
+            if (!firstPage) return oldData
+            const exists = firstPage.items.some(
               (item) => item.id === conversation.id
             )
             if (exists) return oldData
             return {
               ...oldData,
-              items: [conversation, ...oldData.items],
+              pages: oldData.pages.map((page, index) =>
+                index === 0
+                  ? { ...page, items: [conversation, ...page.items] }
+                  : page
+              ),
             }
           }
         )
@@ -81,17 +91,20 @@ export const conversationMutations = {
           queryKeys.conversation.byId(params),
           conversation
         )
-        queryClient.setQueriesData<ConversationList>(
+        queryClient.setQueriesData<InfiniteData<ConversationList>>(
           {
             queryKey: repositoryQueryKey,
           },
           (oldData) => {
-            if (!oldData) return oldData
+            if (!oldData?.pages) return oldData
             return {
               ...oldData,
-              items: oldData.items.map((item) =>
-                item.id === conversation.id ? conversation : item
-              ),
+              pages: oldData.pages.map((page) => ({
+                ...page,
+                items: page.items.map((item) =>
+                  item.id === conversation.id ? conversation : item
+                ),
+              })),
             }
           }
         )
@@ -120,17 +133,20 @@ export const conversationMutations = {
         const repositoryQueryKey = queryKeys.conversation.byRepository(
           params.repositoryId
         )
-        queryClient.setQueriesData<ConversationList>(
+        queryClient.setQueriesData<InfiniteData<ConversationList>>(
           {
             queryKey: repositoryQueryKey,
           },
           (oldData) => {
-            if (!oldData) return oldData
+            if (!oldData?.pages) return oldData
             return {
               ...oldData,
-              items: oldData.items.filter(
-                (item) => item.id !== params.conversationId
-              ),
+              pages: oldData.pages.map((page) => ({
+                ...page,
+                items: page.items.filter(
+                  (item) => item.id !== params.conversationId
+                ),
+              })),
             }
           }
         )
