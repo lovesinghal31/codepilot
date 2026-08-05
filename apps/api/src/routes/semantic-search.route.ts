@@ -9,7 +9,9 @@ const router: ExpressRouter = Router()
 router.post(
   "/repositories/:repositoryId/search",
   authMiddleware.authenticate,
-  validate(semanticSearchSchema),
+  validate({
+    body: semanticSearchSchema,
+  }),
   semanticSearchController.search.bind(semanticSearchController)
 )
 

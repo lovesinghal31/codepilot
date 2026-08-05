@@ -84,7 +84,7 @@ export function RepositoryHeader() {
           variant="outline"
           size="sm"
           onClick={() =>
-            router.push(`/dashboard/repositories/${repository.id}/chat`)
+            router.push(`/dashboard/repositories/${repository.id}/conversations`)
           }
           disabled={repository.status !== "READY"}
         >
