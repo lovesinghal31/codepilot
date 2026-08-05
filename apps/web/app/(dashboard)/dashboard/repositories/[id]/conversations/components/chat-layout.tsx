@@ -13,6 +13,12 @@ interface ChatLayoutProps {
   repository: DbRepositoryWithIngestion
 }
 
+/**
+ * Renders the repository chat interface.
+ *
+ * @param repository - The repository whose conversation is displayed
+ * @returns The chat layout for the repository
+ */
 export function ChatLayout({ repository }: ChatLayoutProps) {
   const [inputValue, setInputValue] = useState("")
   const {

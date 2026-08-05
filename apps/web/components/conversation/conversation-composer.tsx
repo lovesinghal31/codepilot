@@ -28,7 +28,13 @@ const MAX_HEIGHT = 200
 
 // ---------------------------------------------------------------------------
 // Component
-// ---------------------------------------------------------------------------
+/**
+ * Provides an auto-growing composer for sending conversation messages.
+ *
+ * @param onSend - Callback invoked with the trimmed message text
+ * @param onStop - Callback invoked to stop an active response
+ * @param isStreaming - Whether a response is currently being generated
+ */
 
 export function ConversationComposer({
   onSend,

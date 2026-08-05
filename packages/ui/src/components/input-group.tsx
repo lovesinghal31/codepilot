@@ -8,6 +8,11 @@ import { Button } from "@repo/ui/components/button"
 import { Input } from "@repo/ui/components/input"
 import { Textarea } from "@repo/ui/components/textarea"
 
+/**
+ * Groups related form controls in a styled, accessible container.
+
+ * @param className - Additional CSS classes for the container.
+ */
 function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -43,6 +48,12 @@ const inputGroupAddonVariants = cva(
   }
 )
 
+/**
+ * Renders an aligned addon for an input group and focuses the group's first input when the addon is clicked outside a button.
+ *
+ * @param align - The position of the addon within the input group.
+ * @param className - Additional classes applied to the addon.
+ */
 function InputGroupAddon({
   className,
   align = "inline-start",
@@ -82,6 +93,14 @@ const inputGroupButtonVariants = cva(
   }
 )
 
+/**
+ * Renders a button styled for use within an input group.
+ *
+ * @param className - Additional CSS classes to apply to the button
+ * @param type - The button's HTML type
+ * @param variant - The visual button variant
+ * @param size - The input-group button size
+ */
 function InputGroupButton({
   className,
   type = "button",
@@ -103,6 +122,12 @@ function InputGroupButton({
   )
 }
 
+/**
+ * Renders muted, compact text within an input group.
+ *
+ * @param className - Additional CSS classes to apply to the text
+ * @param props - Standard span element properties
+ */
 function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
@@ -115,6 +140,11 @@ function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
   )
 }
 
+/**
+ * Renders an input styled for use within an input group.
+ *
+ * @param className - Additional CSS classes to apply to the input
+ */
 function InputGroupInput({
   className,
   ...props
@@ -131,6 +161,11 @@ function InputGroupInput({
   )
 }
 
+/**
+ * Renders a textarea styled for use within an input group.
+ *
+ * @param className - Additional CSS classes to apply to the textarea
+ */
 function InputGroupTextarea({
   className,
   ...props

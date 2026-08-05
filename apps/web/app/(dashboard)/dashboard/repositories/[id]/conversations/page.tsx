@@ -51,6 +51,12 @@ const CONVERSATION_STATUS_CONFIG: Record<
   },
 }
 
+/**
+ * Provides display metadata for a conversation status.
+ *
+ * @param status - The conversation status to configure
+ * @returns The configured label, badge variant, and icon for the status
+ */
 function getStatusConfig(status: string) {
   return (
     CONVERSATION_STATUS_CONFIG[status] ?? {
@@ -63,7 +69,12 @@ function getStatusConfig(status: string) {
 
 // ---------------------------------------------------------------------------
 // Relative time helper
-// ---------------------------------------------------------------------------
+/**
+ * Formats a date as a relative activity time or a calendar date.
+ *
+ * @param date - The date to format.
+ * @returns A relative time label, a formatted calendar date for dates at least seven days old, or `—` when the date is missing or invalid.
+ */
 
 function formatRelativeTime(date: string | Date | null | undefined): string {
   if (!date) return "—"
@@ -142,7 +153,11 @@ const fadeVariants: Variants = {
 
 // ---------------------------------------------------------------------------
 // Presentational components
-// ---------------------------------------------------------------------------
+/**
+ * Renders loading placeholders for the conversations header and list.
+ *
+ * @returns The conversations loading skeleton
+ */
 
 function ConversationsSkeleton() {
   return (
@@ -181,6 +196,12 @@ function ConversationsSkeleton() {
   )
 }
 
+/**
+ * Displays an error state when conversations cannot be loaded and provides a retry action.
+ *
+ * @param error - The error to display
+ * @param onRetry - The action invoked when the user requests another load attempt
+ */
 function ConversationsError({
   error,
   onRetry,
@@ -214,6 +235,11 @@ function ConversationsError({
   )
 }
 
+/**
+ * Displays an empty state for a repository with an option to create a conversation.
+ *
+ * @param repositoryId - The repository identifier used to create the conversation
+ */
 function ConversationsEmpty({ repositoryId }: { repositoryId: string }) {
   return (
     <div className={styles.conversationsLayout}>
@@ -241,6 +267,12 @@ function ConversationsEmpty({ repositoryId }: { repositoryId: string }) {
   )
 }
 
+/**
+ * Renders a conversation row with its status, summary, activity time, navigation link, and delete action.
+ *
+ * @param conversation - The conversation to display.
+ * @param repositoryId - The repository containing the conversation.
+ */
 function ConversationRow({
   conversation,
   repositoryId,
@@ -368,7 +400,9 @@ function LoadMoreButton({
 
 // ---------------------------------------------------------------------------
 // Page component
-// ---------------------------------------------------------------------------
+/**
+ * Renders the repository conversations dashboard with loading, error, empty, and populated states.
+ */
 
 export default function ConversationsPage() {
   const { id } = useParams<{ id: string }>()

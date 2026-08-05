@@ -2,6 +2,12 @@ import * as React from "react"
 
 import { cn } from "@repo/ui/lib/utils"
 
+/**
+ * Renders a styled native textarea element.
+ *
+ * @param className - Additional CSS classes to apply to the textarea
+ * @returns A styled textarea element
+ */
 function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
   return (
     <textarea

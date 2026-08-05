@@ -17,6 +17,12 @@ interface EmptyStateProps {
   onSendPrompt: (prompt: string) => void
 }
 
+/**
+ * Displays the initial conversation state for a repository with suggested prompts.
+ *
+ * @param repositoryName - The name of the repository to display
+ * @param onSendPrompt - Callback invoked when a suggested prompt is selected
+ */
 export function EmptyState({
   repositoryName,
   onSendPrompt,

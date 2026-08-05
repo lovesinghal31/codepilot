@@ -29,7 +29,15 @@ interface RenameConversationDialogProps {
 
 // ---------------------------------------------------------------------------
 // Component
-// ---------------------------------------------------------------------------
+/**
+ * Provides a controlled dialog for renaming a conversation.
+ *
+ * @param repositoryId - The repository containing the conversation
+ * @param conversationId - The conversation to rename
+ * @param currentTitle - The conversation's current title
+ * @param open - Whether the dialog is open
+ * @param onOpenChange - Called when the dialog's open state changes
+ */
 
 export function RenameConversationDialog({
   repositoryId,
