@@ -20,7 +20,11 @@ interface StreamingMessageProps {
 
 // ---------------------------------------------------------------------------
 // Typing indicator (matches chat TypingIndicator)
-// ---------------------------------------------------------------------------
+/**
+ * Renders an animated indicator while waiting for a response.
+ *
+ * @returns An accessible group of animated dots
+ */
 
 function TypingDots() {
   return (

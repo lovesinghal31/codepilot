@@ -78,6 +78,12 @@ const CONVERSATION_STATUS_CONFIG: Record<
   },
 }
 
+/**
+ * Resolves the display configuration for a conversation status.
+ *
+ * @param status - The conversation status to configure
+ * @returns The configured label, visual variant, and icon for the status
+ */
 function getStatusConfig(status: string) {
   return (
     CONVERSATION_STATUS_CONFIG[status] ?? {
@@ -90,7 +96,12 @@ function getStatusConfig(status: string) {
 
 // ---------------------------------------------------------------------------
 // Relative time helper
-// ---------------------------------------------------------------------------
+/**
+ * Formats a date as relative elapsed time, or as a calendar date when it is at least one week old.
+ *
+ * @param date - The date to format.
+ * @returns A relative time label, calendar date, or em dash when the date is missing or invalid.
+ */
 
 function formatRelativeTime(date: string | Date | null | undefined): string {
   if (!date) return "—"
@@ -159,7 +170,11 @@ const listVariants: Variants = {
 
 // ---------------------------------------------------------------------------
 // ConversationHeader
-// ---------------------------------------------------------------------------
+/**
+ * Displays conversation metadata and controls for renaming or deleting the conversation.
+ *
+ * @param conversation - The conversation whose details and actions are displayed
+ */
 
 function ConversationHeader({ conversation }: { conversation: Conversation }) {
   const router = useRouter()
@@ -261,7 +276,9 @@ function ConversationHeader({ conversation }: { conversation: Conversation }) {
 
 // ---------------------------------------------------------------------------
 // ConversationHeaderSkeleton
-// ---------------------------------------------------------------------------
+/**
+ * Renders a loading placeholder for the conversation header.
+ */
 
 function ConversationHeaderSkeleton() {
   return (
@@ -284,7 +301,12 @@ function ConversationHeaderSkeleton() {
 
 // ---------------------------------------------------------------------------
 // ConversationPageError
-// ---------------------------------------------------------------------------
+/**
+ * Displays an error state when conversation data cannot be loaded.
+ *
+ * @param error - The error used to display a user-facing message
+ * @param onRetry - Callback invoked when the user requests another load attempt
+ */
 
 function ConversationPageError({
   error,
@@ -321,7 +343,12 @@ function ConversationPageError({
 
 // ---------------------------------------------------------------------------
 // ConversationMessagesError
-// ---------------------------------------------------------------------------
+/**
+ * Displays an error state when conversation messages cannot be loaded and provides a retry action.
+ *
+ * @param error - The message-loading error to display
+ * @param onRetry - The callback invoked when the user requests another attempt
+ */
 
 function ConversationMessagesError({
   error,
@@ -356,7 +383,9 @@ function ConversationMessagesError({
 
 // ---------------------------------------------------------------------------
 // ConversationMessagesSkeleton
-// ---------------------------------------------------------------------------
+/**
+ * Renders loading placeholders for conversation messages.
+ */
 
 function ConversationMessagesSkeleton() {
   return (
@@ -392,7 +421,9 @@ function ConversationMessagesSkeleton() {
 
 // ---------------------------------------------------------------------------
 // ConversationEmptyState
-// ---------------------------------------------------------------------------
+/**
+ * Prompts the user to start a conversation when no messages are available.
+ */
 
 function ConversationEmptyState() {
   return (
@@ -600,7 +631,16 @@ const ConversationMessageItem = memo(function ConversationMessageItem({
 
 // ---------------------------------------------------------------------------
 // LoadMoreMessagesButton
-// ---------------------------------------------------------------------------
+/**
+ * Provides controls for loading older conversation messages and retrying failed pagination requests.
+ *
+ * @param hasNextPage - Whether older messages are available.
+ * @param isFetchingNextPage - Whether older messages are currently loading.
+ * @param isFetchNextPageError - Whether loading older messages failed.
+ * @param onLoadMore - Called to load the next page of older messages.
+ * @param onRetryNextPage - Called to retry a failed pagination request.
+ * @returns The pagination controls, or `null` when no controls are needed.
+ */
 
 function LoadMoreMessagesButton({
   hasNextPage,
@@ -683,6 +723,21 @@ interface ConversationMessagesProps {
   autoScroll: () => void
 }
 
+/**
+ * Displays paginated conversation messages with loading, error, empty, optimistic, and streaming states.
+ *
+ * @param conversationParams - Parameters identifying the conversation whose messages should be loaded
+ * @param repositoryUrl - Base URL used to link message source references
+ * @param isStreaming - Whether an assistant response is currently streaming
+ * @param isWaitingForFirstToken - Whether the assistant is waiting for the first streamed token
+ * @param streamContent - Current streamed assistant message content
+ * @param streamSources - Source references associated with the streamed response
+ * @param optimisticUserMessage - User message displayed before it is persisted
+ * @param containerRef - Reference to the scrollable message container
+ * @param showScrollButton - Whether to display the control for returning to the latest messages
+ * @param scrollToBottom - Scrolls the message container to the latest messages
+ * @param autoScroll - Scrolls automatically as new conversation content appears
+ */
 function ConversationMessages({
   conversationParams,
   repositoryUrl,
@@ -845,7 +900,11 @@ function ConversationMessages({
 
 // ---------------------------------------------------------------------------
 // Page Component
-// ---------------------------------------------------------------------------
+/**
+ * Displays a repository conversation with its metadata, messages, streaming responses, and composer.
+ *
+ * @returns The rendered conversation page.
+ */
 
 export default function ConversationPage() {
   const { id, conversationId } = useParams<{

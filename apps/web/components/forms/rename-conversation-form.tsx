@@ -33,7 +33,15 @@ interface RenameConversationFormProps {
 
 // ---------------------------------------------------------------------------
 // Component
-// ---------------------------------------------------------------------------
+/**
+ * Provides a form for renaming a conversation.
+ *
+ * @param repositoryId - The repository containing the conversation
+ * @param conversationId - The conversation to rename
+ * @param currentTitle - The conversation's current title
+ * @param onSuccess - Callback invoked after the title is unchanged or successfully updated
+ * @param onPendingChange - Callback invoked when the rename request's pending state changes
+ */
 
 export function RenameConversationForm({
   repositoryId,

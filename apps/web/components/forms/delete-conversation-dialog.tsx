@@ -35,7 +35,15 @@ interface DeleteConversationDialogProps {
 
 // ---------------------------------------------------------------------------
 // Component
-// ---------------------------------------------------------------------------
+/**
+ * Renders a confirmation dialog for deleting a conversation.
+ *
+ * @param repositoryId - The repository containing the conversation
+ * @param conversationId - The conversation to delete
+ * @param open - Whether the dialog is open
+ * @param onOpenChange - Called when the dialog open state changes
+ * @param onSuccess - Called after the conversation is deleted successfully
+ */
 
 export function DeleteConversationDialog({
   repositoryId,

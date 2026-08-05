@@ -8,6 +8,13 @@ type QueryValue =
 
 type QueryParams = Record<string, QueryValue>
 
+/**
+ * Appends serialized query parameters to a path.
+ *
+ * @param path - The path to which the query string is appended
+ * @param query - The query parameters to serialize; null and undefined values are skipped, and array values are repeated
+ * @returns The path with an encoded query string, or the original path when no parameters remain
+ */
 export function withQuery(path: string, query?: QueryParams): string {
   if (!query) return path
   const params = new URLSearchParams()

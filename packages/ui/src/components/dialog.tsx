@@ -7,18 +7,32 @@ import { cn } from "@repo/ui/lib/utils"
 import { Button } from "@repo/ui/components/button"
 import { RiCloseLine } from "@remixicon/react"
 
+/**
+ * Provides the root container for a dialog.
+ */
 function Dialog({ ...props }: DialogPrimitive.Root.Props) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />
 }
 
+/**
+ * Renders the control that opens the dialog.
+ */
 function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {
   return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />
 }
 
+/**
+ * Renders dialog content in a portal outside the component's DOM hierarchy.
+ *
+ * @param props - Properties forwarded to the dialog portal primitive
+ */
 function DialogPortal({ ...props }: DialogPrimitive.Portal.Props) {
   return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />
 }
 
+/**
+ * Closes the dialog when activated.
+ */
 function DialogClose({ ...props }: DialogPrimitive.Close.Props) {
   return <DialogPrimitive.Close data-slot="dialog-close" {...props} />
 }
@@ -39,6 +53,11 @@ function DialogOverlay({
   )
 }
 
+/**
+ * Renders the dialog content in a centered modal popup with an optional close button.
+ *
+ * @param showCloseButton - Whether to display the icon close button.
+ */
 function DialogContent({
   className,
   children,
@@ -80,6 +99,11 @@ function DialogContent({
   )
 }
 
+/**
+ * Renders a styled container for dialog header content.
+ *
+ * @param className - Additional CSS classes to apply to the header.
+ */
 function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -90,6 +114,11 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+/**
+ * Renders dialog footer content with an optional outline close button.
+ *
+ * @param showCloseButton - Whether to include an outline button that closes the dialog
+ */
 function DialogFooter({
   className,
   showCloseButton = false,
@@ -117,6 +146,11 @@ function DialogFooter({
   )
 }
 
+/**
+ * Renders a styled dialog title.
+ *
+ * @param className - Additional CSS classes to apply to the title
+ */
 function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
   return (
     <DialogPrimitive.Title
@@ -127,6 +161,12 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
   )
 }
 
+/**
+ * Renders descriptive text for a dialog.
+ *
+ * @param className - Additional CSS classes applied to the description
+ * @param props - Properties forwarded to the dialog description primitive
+ */
 function DialogDescription({
   className,
   ...props

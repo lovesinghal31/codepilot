@@ -10,6 +10,12 @@ interface ScrollToBottomProps {
   onClick: () => void
 }
 
+/**
+ * Renders an animated button for scrolling to the bottom of the conversation.
+ *
+ * @param visible - Whether the scroll-to-bottom button should be displayed
+ * @param onClick - Callback invoked when the button is clicked
+ */
 export function ScrollToBottom({ visible, onClick }: ScrollToBottomProps) {
   return (
     <AnimatePresence>

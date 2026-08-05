@@ -1,5 +1,11 @@
 /**
- * Construct a GitHub file URL from the repository URL and source info.
+ * Builds a GitHub source URL for a file in the repository's `main` branch.
+ *
+ * @param repoUrl - The repository URL
+ * @param path - The path to the source file
+ * @param startLine - The first line to reference
+ * @param endLine - The last line to reference
+ * @returns The GitHub source URL, optionally including a line or line-range fragment
  */
 export function buildSourceUrl(
   repoUrl: string,
@@ -28,7 +34,11 @@ export function getFileName(path: string): string {
 }
 
 /**
- * Format line range as a display string.
+ * Formats line numbers for display as a single line or range.
+ *
+ * @param startLine - The first line number
+ * @param endLine - The last line number
+ * @returns A line label in the form `L<n>` or `L<start>–<end>`
  */
 export function formatLineRange(
   startLine: number,

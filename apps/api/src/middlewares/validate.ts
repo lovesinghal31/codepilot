@@ -7,6 +7,12 @@ interface ValidationSchemas<TBody, TQuery, TParams> {
   params?: z.ZodType<TParams>
 }
 
+/**
+ * Creates middleware that validates configured request components and stores the results in `req.validated`.
+ *
+ * @param schemas - Optional schemas for the request body, query, and route parameters
+ * @returns Middleware that forwards validation errors to the next handler
+ */
 export function validate<TBody = unknown, TQuery = unknown, TParams = unknown>(
   schemas: ValidationSchemas<TBody, TQuery, TParams>
 ): RequestHandler {

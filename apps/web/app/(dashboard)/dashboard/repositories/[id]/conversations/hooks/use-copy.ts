@@ -3,6 +3,11 @@
 import { useCallback, useRef, useState } from "react"
 import { toast } from "sonner"
 
+/**
+ * Provides clipboard-copy functionality and tracks the copied state.
+ *
+ * @returns An object containing the `copy` function and `isCopied` state, which resets after two seconds following a successful copy
+ */
 export function useCopy() {
   const [isCopied, setIsCopied] = useState(false)
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)

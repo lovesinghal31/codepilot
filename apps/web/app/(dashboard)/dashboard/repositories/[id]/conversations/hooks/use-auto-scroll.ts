@@ -4,6 +4,11 @@ import { useCallback, useEffect, useRef, useState } from "react"
 
 const SCROLL_THRESHOLD = 100
 
+/**
+ * Manages automatic scrolling and bottom-position state for a scrollable container.
+ *
+ * @returns The container ref, bottom-position state, scroll-button visibility, and scrolling control functions.
+ */
 export function useAutoScroll() {
   const containerRef = useRef<HTMLDivElement>(null)
   const [isAtBottom, setIsAtBottom] = useState(true)

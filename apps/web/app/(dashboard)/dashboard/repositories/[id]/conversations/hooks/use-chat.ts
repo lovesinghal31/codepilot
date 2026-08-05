@@ -13,6 +13,12 @@ export interface ChatMessageData {
   response?: RepositoryChatResponse
 }
 
+/**
+ * Manages repository chat messages, streaming state, and stream cancellation.
+ *
+ * @param repositoryId - The repository identifier used for chat requests
+ * @returns The chat messages, loading and streaming state, message-sending function, and stream-abort function
+ */
 export function useChat(repositoryId: string) {
   const [messages, setMessages] = useState<ChatMessageData[]>([])
   const [isLoading, setIsLoading] = useState(false)

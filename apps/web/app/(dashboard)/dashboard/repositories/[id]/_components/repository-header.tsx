@@ -24,6 +24,9 @@ import { toast } from "sonner"
 import { useRefreshRepositoryData } from "@/lib/react-query/repository/mutations"
 import { useCurrentRepository } from "@/hooks/use-current-repository"
 
+/**
+ * Displays the current repository's identity, status, navigation actions, and repository-data controls.
+ */
 export function RepositoryHeader() {
   const router = useRouter()
 

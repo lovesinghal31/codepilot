@@ -42,6 +42,12 @@ interface ParsedSSEEvent {
   data: string
 }
 
+/**
+ * Parses complete server-sent event chunks from a buffer while preserving incomplete trailing data.
+ *
+ * @param buffer - The buffered server-sent event data
+ * @returns Parsed events and any incomplete trailing chunk
+ */
 function parseSSEChunks(buffer: string): {
   events: ParsedSSEEvent[]
   remaining: string
@@ -71,7 +77,12 @@ function parseSSEChunks(buffer: string): {
 
 // ---------------------------------------------------------------------------
 // Hook
-// ---------------------------------------------------------------------------
+/**
+ * Manages sending messages and consuming streamed responses for a conversation.
+ *
+ * @param params - Identifies the repository and conversation to use.
+ * @returns Actions and state for sending, stopping, resetting, and monitoring the conversation stream.
+ */
 
 export function useConversationStream(
   params: ConversationStreamParams

@@ -7,6 +7,11 @@ import { cn } from "@repo/ui/lib/utils"
 import { Label } from "@repo/ui/components/label"
 import { Separator } from "@repo/ui/components/separator"
 
+/**
+ * Renders a fieldset container with consistent vertical spacing for grouped fields.
+ *
+ * @param className - Additional CSS classes to apply to the fieldset
+ */
 function FieldSet({ className, ...props }: React.ComponentProps<"fieldset">) {
   return (
     <fieldset
@@ -20,6 +25,11 @@ function FieldSet({ className, ...props }: React.ComponentProps<"fieldset">) {
   )
 }
 
+/**
+ * Renders a field legend with configurable legend or label styling.
+ *
+ * @param variant - The text-size variant to apply.
+ */
 function FieldLegend({
   className,
   variant = "legend",
@@ -38,6 +48,11 @@ function FieldLegend({
   )
 }
 
+/**
+ * Renders a container for grouping related fields with responsive layout and spacing.
+ *
+ * @param className - Additional CSS classes to apply to the container.
+ */
 function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -69,6 +84,12 @@ const fieldVariants = cva(
   }
 )
 
+/**
+ * Renders a grouped form field with the specified layout orientation.
+ *
+ * @param orientation - The field layout: vertical, horizontal, or responsive.
+ * @param className - Additional classes to apply to the field.
+ */
 function Field({
   className,
   orientation = "vertical",
@@ -85,6 +106,12 @@ function Field({
   )
 }
 
+/**
+ * Provides a flexible vertical container for field content.
+ *
+ * @param className - Additional CSS classes to apply to the container
+ * @returns A styled field-content container
+ */
 function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -98,6 +125,11 @@ function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+/**
+ * Renders a styled label for a field, including disabled, checked, and nested-field states.
+ *
+ * @param className - Additional CSS classes to apply to the label
+ */
 function FieldLabel({
   className,
   ...props
@@ -115,6 +147,11 @@ function FieldLabel({
   )
 }
 
+/**
+ * Renders a compact title container for a field.
+ *
+ * @param className - Additional CSS classes to apply to the container
+ */
 function FieldTitle({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -128,6 +165,11 @@ function FieldTitle({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+/**
+ * Renders descriptive text for a form field.
+ *
+ * @returns A paragraph containing the field description.
+ */
 function FieldDescription({ className, ...props }: React.ComponentProps<"p">) {
   return (
     <p
@@ -143,6 +185,12 @@ function FieldDescription({ className, ...props }: React.ComponentProps<"p">) {
   )
 }
 
+/**
+ * Renders a separator between fields, optionally displaying centered content.
+ *
+ * @param children - Optional content displayed in the center of the separator
+ * @param className - Additional CSS classes for the separator container
+ */
 function FieldSeparator({
   children,
   className,
@@ -173,6 +221,12 @@ function FieldSeparator({
   )
 }
 
+/**
+ * Displays field validation errors or custom error content.
+ *
+ * @param errors - Validation errors to display when no custom content is provided.
+ * @returns The rendered error content, or `null` when no content is available.
+ */
 function FieldError({
   className,
   children,

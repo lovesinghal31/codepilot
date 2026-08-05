@@ -10,6 +10,12 @@ interface StreamCallbacks {
   onError: (error: string) => void
 }
 
+/**
+ * Provides controls for streaming AI responses for a repository.
+ *
+ * @param repositoryId - The repository whose AI responses should be streamed
+ * @returns An object containing functions to start a message stream and abort the active stream
+ */
 export function useStream(repositoryId: string) {
   const abortControllerRef = useRef<AbortController | null>(null)
 

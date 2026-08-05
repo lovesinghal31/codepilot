@@ -20,6 +20,15 @@ interface ChatInputProps {
 
 const MAX_HEIGHT = 200
 
+/**
+ * Provides a controlled chat message input with submission and generation controls.
+ *
+ * @param onSend - Callback invoked with the trimmed message when submission is allowed
+ * @param onStop - Callback invoked to stop message generation
+ * @param isLoading - Whether message generation is in progress
+ * @param value - Current input text
+ * @param onChange - Callback invoked when the input text changes
+ */
 export function ChatInput({
   onSend,
   onStop,

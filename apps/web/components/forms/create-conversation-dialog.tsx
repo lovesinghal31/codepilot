@@ -27,11 +27,10 @@ interface CreateConversationDialogProps {
 // ---------------------------------------------------------------------------
 
 /**
- * Dialog for creating a new conversation.
- * @param props - Props for the component.
- * @param props.repositoryId - UUID of the repository this conversation belongs to.
- * @description Creates a dialog that allows users to create a new conversation for a specific repository. The dialog includes a form for entering conversation details and handles the submission process.
- * @returns
+ * Displays a dialog for creating a conversation associated with a repository.
+ *
+ * @param props - Component properties.
+ * @param props.repositoryId - Identifier of the repository associated with the conversation.
  */
 
 export function CreateConversationDialog({

@@ -15,6 +15,16 @@ interface MessageListProps {
   scrollState: ReturnType<typeof useAutoScroll>
 }
 
+/**
+ * Renders chat messages with streaming states and scroll controls.
+ *
+ * @param messages - The messages to display
+ * @param isWaitingForFirstToken - Whether an assistant message is waiting for its first token
+ * @param streamingMessageId - The identifier of the message currently being streamed
+ * @param repositoryUrl - The repository URL associated with the conversation
+ * @param scrollState - Scroll container references, visibility state, and scrolling actions
+ * @returns The rendered message list and scroll-to-bottom control
+ */
 export function MessageList({
   messages,
   isWaitingForFirstToken,
