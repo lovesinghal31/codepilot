@@ -1,8 +1,9 @@
 "use client"
 
-import { useMemo } from "react"
+import { useMemo, useState } from "react"
 import Link from "next/link"
 import { useParams } from "next/navigation"
+import { toast } from "sonner"
 import { motion, AnimatePresence } from "framer-motion"
 import type { Variants } from "framer-motion"
 import {
@@ -13,6 +14,7 @@ import {
   RiRefreshLine,
   RiArchiveLine,
   RiLoader4Line,
+  RiDeleteBinLine,
 } from "@remixicon/react"
 import { useConversations } from "@/hooks/use-conversations"
 import { getErrorMessage } from "@/lib/error-handler"
@@ -21,6 +23,7 @@ import { Button } from "@repo/ui/components/button"
 import { Skeleton } from "@repo/ui/components/skeleton"
 import { Badge } from "@repo/ui/components/badge"
 import { CreateConversationDialog } from "@/components/forms/create-conversation-dialog"
+import { DeleteConversationDialog } from "@/components/forms/delete-conversation-dialog"
 import type { Conversation } from "@repo/shared/types/domain/conversation/conversation.types"
 import styles from "./conversations.module.css"
 
@@ -108,6 +111,16 @@ const itemVariants: Variants = {
     transition: {
       duration: 0.25,
       ease: "easeOut",
+    },
+  },
+  exit: {
+    opacity: 0,
+    x: -16,
+    height: 0,
+    transition: {
+      opacity: { duration: 0.15, ease: "easeIn" },
+      x: { duration: 0.2, ease: "easeIn" },
+      height: { duration: 0.25, ease: "easeInOut", delay: 0.05 },
     },
   },
 }
@@ -235,12 +248,14 @@ function ConversationRow({
   conversation: Conversation
   repositoryId: string
 }) {
+  const [deleteOpen, setDeleteOpen] = useState(false)
   const statusConfig = getStatusConfig(conversation.status)
   const StatusIcon = statusConfig.icon
   const activityDate = conversation.lastMessageAt ?? conversation.updatedAt
 
   return (
-    <Link
+    <>
+      <Link
       href={`/dashboard/repositories/${repositoryId}/conversations/${conversation.id}`}
       className="group"
       aria-label={`${conversation.title ?? "Untitled conversation"} — ${statusConfig.label}`}
@@ -285,10 +300,36 @@ function ConversationRow({
           <span>{formatRelativeTime(activityDate)}</span>
         </div>
 
-        {/* Arrow indicator */}
-        <RiArrowRightLine className="size-3.5 shrink-0 text-muted-foreground/40 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-muted-foreground" />
+        {/* Actions & Indicator */}
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            onClick={(e) => {
+              e.preventDefault()
+              e.stopPropagation()
+              setDeleteOpen(true)
+            }}
+            aria-label="Delete conversation"
+            title="Delete conversation"
+            className="text-muted-foreground opacity-0 transition-opacity duration-200 hover:text-destructive focus-visible:opacity-100 group-hover:opacity-100"
+          >
+            <RiDeleteBinLine className="size-3.5" />
+          </Button>
+          <RiArrowRightLine className="size-3.5 text-muted-foreground/40 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-muted-foreground" />
+        </div>
       </div>
     </Link>
+      <DeleteConversationDialog
+        repositoryId={repositoryId}
+        conversationId={conversation.id}
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        onSuccess={() => {
+          toast.success("Conversation deleted successfully.")
+        }}
+      />
+    </>
   )
 }
 
@@ -409,7 +450,9 @@ export default function ConversationsPage() {
                 <motion.div
                   key={conversation.id}
                   variants={itemVariants}
+                  exit="exit"
                   layout
+                  className="overflow-hidden"
                 >
                   <ConversationRow
                     conversation={conversation}
