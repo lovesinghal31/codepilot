@@ -710,15 +710,17 @@ function ConversationMessages({
   // Check for next-page error via the TanStack Query error when pages already exist
   const isFetchNextPageError = isError && data != null && data.pages.length > 0
 
-  // Flatten pages and deduplicate by message id
+  // Flatten pages, deduplicate by message id, and reverse to show oldest at top, newest at bottom
   const messages = useMemo(() => {
     const allItems = data?.pages.flatMap((page) => page.items) ?? []
     const seen = new Set<string>()
-    return allItems.filter((m) => {
-      if (seen.has(m.id)) return false
-      seen.add(m.id)
-      return true
-    })
+    return allItems
+      .filter((m) => {
+        if (seen.has(m.id)) return false
+        seen.add(m.id)
+        return true
+      })
+      .reverse()
   }, [data?.pages])
 
   // Auto-scroll when streaming content changes

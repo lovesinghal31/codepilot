@@ -86,7 +86,7 @@ class ConversationMessageRepository {
         conversationId: data.conversationId,
       },
       orderBy: {
-        createdAt: "asc",
+        createdAt: "desc",
       },
       take: data.limit + 1,
       select: {
