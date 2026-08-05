@@ -35,7 +35,13 @@ interface CreateConversationFormProps {
 // ---------------------------------------------------------------------------
 // Component
 // ---------------------------------------------------------------------------
-
+/**
+ * 
+ * @param repositoryId of the repository this conversation belongs to.
+ * @param onSucess called after the mutation succeeds so the parent can close the dialog.
+ * @param onPendingChange notifies the parent when the mutation pending state changes.
+ * @returns the CreateConversationForm component.
+ */
 export function CreateConversationForm({
   repositoryId,
   onSuccess,

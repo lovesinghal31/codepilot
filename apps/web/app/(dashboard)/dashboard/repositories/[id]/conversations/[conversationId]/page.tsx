@@ -1,7 +1,8 @@
 "use client"
 
-import { useMemo } from "react"
-import { useParams } from "next/navigation"
+import { useMemo, useState, memo } from "react"
+import { useParams, useRouter } from "next/navigation"
+import { toast } from "sonner"
 import { motion, AnimatePresence } from "framer-motion"
 import type { Variants } from "framer-motion"
 import {
@@ -17,6 +18,8 @@ import {
   RiExternalLinkLine,
   RiArrowUpLine,
   RiChatSmile2Line,
+  RiPencilLine,
+  RiDeleteBinLine,
 } from "@remixicon/react"
 import {
   useConversationById,
@@ -34,6 +37,8 @@ import {
 import { Button } from "@repo/ui/components/button"
 import { Skeleton } from "@repo/ui/components/skeleton"
 import { Badge } from "@repo/ui/components/badge"
+import { RenameConversationDialog } from "@/components/forms/rename-conversation-dialog"
+import { DeleteConversationDialog } from "@/components/forms/delete-conversation-dialog"
 import type { ConversationParamsDto } from "@repo/shared/schemas/dto/conversation.dto"
 import type { ConversationMessageParamsDto } from "@repo/shared/schemas/dto/conversation-message.dto"
 import type {
@@ -41,7 +46,6 @@ import type {
   ConversationMessage,
   Source,
 } from "@repo/shared/types/domain/conversation/conversation.types"
-import { useState, memo } from "react"
 import styles from "../conversations.module.css"
 
 // ---------------------------------------------------------------------------
@@ -152,55 +156,100 @@ const listVariants: Variants = {
 // ---------------------------------------------------------------------------
 
 function ConversationHeader({ conversation }: { conversation: Conversation }) {
+  const router = useRouter()
+  const [renameOpen, setRenameOpen] = useState(false)
+  const [deleteOpen, setDeleteOpen] = useState(false)
   const statusConfig = getStatusConfig(conversation.status)
   const StatusIcon = statusConfig.icon
   const activityDate = conversation.lastMessageAt ?? conversation.updatedAt
 
   return (
-    <motion.div
-      variants={fadeVariants}
-      initial="hidden"
-      animate="visible"
-      className="shrink-0 border-b border-border bg-background/80 backdrop-blur-sm"
-    >
-      <div className="mx-auto max-w-3xl px-4 py-4 sm:px-6">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-              <h1
-                className="truncate text-base font-semibold text-foreground sm:text-lg"
-                title={conversation.title ?? "Untitled conversation"}
-              >
-                {conversation.title ?? "Untitled conversation"}
-              </h1>
-              <Badge
-                className="shrink-0"
-                variant={statusConfig.variant}
-                title={statusConfig.label}
-              >
-                <StatusIcon className="size-3" />
-                {statusConfig.label}
-              </Badge>
+    <>
+      <motion.div
+        variants={fadeVariants}
+        initial="hidden"
+        animate="visible"
+        className="shrink-0 border-b border-border bg-background/80 backdrop-blur-sm"
+      >
+        <div className="mx-auto max-w-3xl px-4 py-4 sm:px-6">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2">
+                <h1
+                  className="truncate text-base font-semibold text-foreground sm:text-lg"
+                  title={conversation.title ?? "Untitled conversation"}
+                >
+                  {conversation.title ?? "Untitled conversation"}
+                </h1>
+                <Badge
+                  className="shrink-0"
+                  variant={statusConfig.variant}
+                  title={statusConfig.label}
+                >
+                  <StatusIcon className="size-3" />
+                  {statusConfig.label}
+                </Badge>
+              </div>
+              {conversation.summary && (
+                <p
+                  className="mt-1 line-clamp-2 text-xs text-muted-foreground sm:text-sm"
+                  title={conversation.summary}
+                >
+                  {conversation.summary}
+                </p>
+              )}
             </div>
-            {conversation.summary && (
-              <p
-                className="mt-1 line-clamp-2 text-xs text-muted-foreground sm:text-sm"
-                title={conversation.summary}
+            <div className="flex shrink-0 items-center gap-1.5">
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={() => setRenameOpen(true)}
+                aria-label="Rename conversation"
+                title="Rename conversation"
               >
-                {conversation.summary}
-              </p>
-            )}
-          </div>
-          <div
-            className="hidden shrink-0 items-center gap-1 text-xs text-muted-foreground sm:flex"
-            title={formatDate(activityDate)}
-          >
-            <RiTimeLine className="size-3.5" />
-            <span>{formatRelativeTime(activityDate)}</span>
+                <RiPencilLine className="size-3.5" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={() => setDeleteOpen(true)}
+                aria-label="Delete conversation"
+                title="Delete conversation"
+                className="text-muted-foreground hover:text-destructive"
+              >
+                <RiDeleteBinLine className="size-3.5" />
+              </Button>
+              <div
+                className="hidden items-center gap-1 text-xs text-muted-foreground sm:flex"
+                title={formatDate(activityDate)}
+              >
+                <RiTimeLine className="size-3.5" />
+                <span>{formatRelativeTime(activityDate)}</span>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
-    </motion.div>
+      </motion.div>
+      <RenameConversationDialog
+        repositoryId={conversation.repositoryId}
+        conversationId={conversation.id}
+        currentTitle={conversation.title ?? ""}
+        open={renameOpen}
+        onOpenChange={setRenameOpen}
+      />
+      <DeleteConversationDialog
+        repositoryId={conversation.repositoryId}
+        conversationId={conversation.id}
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        onSuccess={() => {
+          toast.success("Conversation deleted successfully.")
+          router.push(
+            `/dashboard/repositories/${conversation.repositoryId}/conversations`
+          )
+        }}
+      />
+    </>
   )
 }
 
