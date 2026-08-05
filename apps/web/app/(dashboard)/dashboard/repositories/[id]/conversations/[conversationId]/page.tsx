@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState, memo } from "react"
+import { useEffect, useMemo, useState, memo } from "react"
 import { useParams, useRouter } from "next/navigation"
 import { toast } from "sonner"
 import { motion, AnimatePresence } from "framer-motion"
@@ -15,6 +15,7 @@ import {
   RiSparklingLine,
   RiFileTextLine,
   RiArrowDownSLine,
+  RiArrowDownLine,
   RiExternalLinkLine,
   RiArrowUpLine,
   RiChatSmile2Line,
@@ -39,6 +40,11 @@ import { Skeleton } from "@repo/ui/components/skeleton"
 import { Badge } from "@repo/ui/components/badge"
 import { RenameConversationDialog } from "@/components/forms/rename-conversation-dialog"
 import { DeleteConversationDialog } from "@/components/forms/delete-conversation-dialog"
+import { useConversationStream } from "@/hooks/use-conversation-stream"
+import type { OptimisticUserMessage } from "@/hooks/use-conversation-stream"
+import { useAutoScroll } from "@/hooks/use-auto-scroll"
+import { StreamingMessage } from "@/components/conversation/streaming-message"
+import { ConversationComposer } from "@/components/conversation/conversation-composer"
 import type { ConversationParamsDto } from "@repo/shared/schemas/dto/conversation.dto"
 import type { ConversationMessageParamsDto } from "@repo/shared/schemas/dto/conversation-message.dto"
 import type {
@@ -400,10 +406,10 @@ function ConversationEmptyState() {
         <RiChatSmile2Line className="size-6 text-muted-foreground" />
       </div>
       <h3 className="mt-4 text-sm font-semibold text-foreground">
-        No messages yet
+        Start the conversation
       </h3>
       <p className="mt-1 max-w-sm text-xs text-muted-foreground">
-        This conversation doesn&apos;t have any messages yet.
+        Ask a question about this repository using the input below.
       </p>
     </motion.div>
   )
@@ -661,13 +667,35 @@ function LoadMoreMessagesButton({
 // ConversationMessages
 // ---------------------------------------------------------------------------
 
+interface ConversationMessagesProps {
+  conversationParams: ConversationMessageParamsDto
+  repositoryUrl: string
+  // Streaming state
+  isStreaming: boolean
+  isWaitingForFirstToken: boolean
+  streamContent: string
+  streamSources: Source[]
+  optimisticUserMessage: OptimisticUserMessage | null
+  // Auto-scroll
+  containerRef: React.RefObject<HTMLDivElement | null>
+  showScrollButton: boolean
+  scrollToBottom: (smooth?: boolean) => void
+  autoScroll: () => void
+}
+
 function ConversationMessages({
   conversationParams,
   repositoryUrl,
-}: {
-  conversationParams: ConversationMessageParamsDto
-  repositoryUrl: string
-}) {
+  isStreaming,
+  isWaitingForFirstToken,
+  streamContent,
+  streamSources,
+  optimisticUserMessage,
+  containerRef,
+  showScrollButton,
+  scrollToBottom,
+  autoScroll,
+}: ConversationMessagesProps) {
   const {
     data,
     error,
@@ -693,6 +721,20 @@ function ConversationMessages({
     })
   }, [data?.pages])
 
+  // Auto-scroll when streaming content changes
+  useEffect(() => {
+    if (isStreaming || isWaitingForFirstToken) {
+      autoScroll()
+    }
+  }, [streamContent, isStreaming, isWaitingForFirstToken, autoScroll])
+
+  // Auto-scroll when optimistic user message appears
+  useEffect(() => {
+    if (optimisticUserMessage) {
+      autoScroll()
+    }
+  }, [optimisticUserMessage, autoScroll])
+
   if (isPending) {
     return <ConversationMessagesSkeleton />
   }
@@ -704,12 +746,18 @@ function ConversationMessages({
     )
   }
 
-  if (messages.length === 0) {
+  const hasNoMessages = messages.length === 0 && !optimisticUserMessage
+
+  if (hasNoMessages && !isStreaming) {
     return <ConversationEmptyState />
   }
 
   return (
-    <div className="flex-1 overflow-y-auto" style={{ scrollbarWidth: "none" }}>
+    <div
+      ref={containerRef}
+      className="relative flex-1 overflow-y-auto"
+      style={{ scrollbarWidth: "none" }}
+    >
       <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6">
         {/* Load older messages control at top */}
         <LoadMoreMessagesButton
@@ -733,8 +781,63 @@ function ConversationMessages({
               repositoryUrl={repositoryUrl}
             />
           ))}
+
+          {/* Optimistic user message */}
+          {optimisticUserMessage && (
+            <motion.div
+              key={optimisticUserMessage.id}
+              variants={messageVariants}
+              initial="hidden"
+              animate="visible"
+              className="flex justify-end"
+            >
+              <div className="max-w-[80%] rounded-[1.25rem_1.25rem_0.25rem_1.25rem] bg-muted px-4 py-3 sm:max-w-[70%]">
+                <p className="m-0 text-sm leading-relaxed break-words whitespace-pre-wrap text-foreground">
+                  {optimisticUserMessage.content}
+                </p>
+                <p className="mt-1.5 text-[0.6875rem] text-muted-foreground/70">
+                  Just now
+                </p>
+              </div>
+            </motion.div>
+          )}
+
+          {/* Streaming assistant message */}
+          {(isStreaming || isWaitingForFirstToken) && (
+            <StreamingMessage
+              content={streamContent}
+              sources={streamSources}
+              isWaitingForFirstToken={isWaitingForFirstToken}
+              repositoryUrl={repositoryUrl}
+              renderSources={(sources) => (
+                <MessageSourceList
+                  sources={sources}
+                  repositoryUrl={repositoryUrl}
+                />
+              )}
+            />
+          )}
         </motion.div>
       </div>
+
+      {/* Scroll to bottom button */}
+      <AnimatePresence>
+        {showScrollButton && (
+          <motion.button
+            type="button"
+            className="absolute bottom-4 left-1/2 z-10 flex size-8 -translate-x-1/2 items-center justify-center rounded-full border border-border bg-background text-muted-foreground shadow-md transition-colors duration-150 hover:border-muted-foreground hover:text-foreground"
+            onClick={() => scrollToBottom()}
+            initial={{ opacity: 0, scale: 0.8, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.8, y: 8 }}
+            transition={{ duration: 0.15 }}
+            title="Scroll to bottom"
+            aria-label="Scroll to bottom"
+          >
+            <RiArrowDownLine className="size-4" />
+          </motion.button>
+        )}
+      </AnimatePresence>
     </div>
   )
 }
@@ -768,6 +871,20 @@ export default function ConversationPage() {
     refetch: refetchConversation,
   } = useConversationById(conversationParams)
 
+  // Streaming hook
+  const stream = useConversationStream({
+    repositoryId: id,
+    conversationId,
+  })
+
+  // Auto-scroll hook
+  const {
+    containerRef,
+    showScrollButton,
+    scrollToBottom,
+    autoScroll,
+  } = useAutoScroll()
+
   // Derive repository URL for source links — fallback to empty string
   const repositoryUrl = repository?.url ?? ""
 
@@ -790,10 +907,26 @@ export default function ConversationPage() {
         <ConversationHeader conversation={conversation} />
       )}
 
-      {/* Messages section: handled independently */}
+      {/* Messages section with streaming */}
       <ConversationMessages
         conversationParams={messageParams}
         repositoryUrl={repositoryUrl}
+        isStreaming={stream.isStreaming}
+        isWaitingForFirstToken={stream.isWaitingForFirstToken}
+        streamContent={stream.streamContent}
+        streamSources={stream.sources}
+        optimisticUserMessage={stream.optimisticUserMessage}
+        containerRef={containerRef}
+        showScrollButton={showScrollButton}
+        scrollToBottom={scrollToBottom}
+        autoScroll={autoScroll}
+      />
+
+      {/* Composer */}
+      <ConversationComposer
+        onSend={stream.sendMessage}
+        onStop={stream.stop}
+        isStreaming={stream.isStreaming}
       />
     </div>
   )
