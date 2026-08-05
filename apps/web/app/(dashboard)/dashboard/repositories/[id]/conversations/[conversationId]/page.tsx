@@ -29,12 +29,12 @@ import {
 import { useCurrentRepository } from "@/hooks/use-current-repository"
 import { getErrorMessage } from "@/lib/error-handler"
 import { formatDate } from "../../_lib/utils"
-import { Markdown } from "../../chat/components/markdown"
+import { Markdown } from "../components/markdown"
 import {
   buildSourceUrl,
   getFileName,
   formatLineRange,
-} from "../../chat/lib/markdown"
+} from "../lib/markdown"
 import { Button } from "@repo/ui/components/button"
 import { Skeleton } from "@repo/ui/components/skeleton"
 import { Badge } from "@repo/ui/components/badge"
@@ -810,7 +810,6 @@ function ConversationMessages({
               content={streamContent}
               sources={streamSources}
               isWaitingForFirstToken={isWaitingForFirstToken}
-              repositoryUrl={repositoryUrl}
               renderSources={(sources) => (
                 <MessageSourceList
                   sources={sources}

@@ -31,7 +31,7 @@ import {
 import { toast } from "sonner"
 import type { SemanticSearchResult } from "@repo/shared/types/domain/ai/semantic-search"
 import { HighlightedCode } from "../../_components/highlighted-code"
-import { ChatMarkdown } from "../../chat/_components/chat-markdown"
+import { ChatMarkdown } from "../../conversations/_components/chat-markdown"
 import "../search-highlight.css"
 import { useCurrentRepository } from "@/hooks/use-current-repository"
 import { useSemanticSearch } from "@/lib/react-query/ai/mutations"

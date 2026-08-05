@@ -3,7 +3,7 @@
 import { memo } from "react"
 import { motion } from "framer-motion"
 import { RiSparklingLine } from "@remixicon/react"
-import { Markdown } from "@/app/(dashboard)/dashboard/repositories/[id]/chat/components/markdown"
+import { Markdown } from "@/app/(dashboard)/dashboard/repositories/[id]/conversations/components/markdown"
 import type { Source } from "@repo/shared/types/domain/conversation/conversation.types"
 
 // ---------------------------------------------------------------------------
@@ -14,7 +14,6 @@ interface StreamingMessageProps {
   content: string
   sources: Source[]
   isWaitingForFirstToken: boolean
-  repositoryUrl: string
   /** Renders the source list below the streamed content. */
   renderSources?: (sources: Source[]) => React.ReactNode
 }
@@ -57,7 +56,6 @@ export const StreamingMessage = memo(function StreamingMessage({
   content,
   sources,
   isWaitingForFirstToken,
-  repositoryUrl,
   renderSources,
 }: StreamingMessageProps) {
   const hasContent = content.length > 0
