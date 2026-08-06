@@ -9,6 +9,8 @@ Connect your repositories, ingest codebases into vector embeddings, and chat wit
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker)](https://docs.docker.com/compose/)
 [![pnpm](https://img.shields.io/badge/pnpm-10-F69220?logo=pnpm)](https://pnpm.io/)
 
+
+
 ---
 
 ## Key Features
