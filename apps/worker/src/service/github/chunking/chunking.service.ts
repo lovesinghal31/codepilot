@@ -3,11 +3,13 @@ import type { ParsedChunk } from "@repo/shared/types/domain/repository/chunk.typ
 import { tsChunkerService } from "./ts-chunker.service.js"
 import { markdownChunkerService } from "./markdown-chunker.service.js"
 import { fallbackChunkerService } from "./fallback-chunker.service.js"
+import { configChunkerService } from "./config-chunker.service.js"
 
 class ChunkingService {
   private readonly tsChunkerService = tsChunkerService
   private readonly markdownChunkerService = markdownChunkerService
   private readonly fallbackChunkerService = fallbackChunkerService
+  private readonly configChunkerService = configChunkerService
 
   chunk(files: ParsedFile[]): ParsedChunk[] {
     const chunks: ParsedChunk[] = []
@@ -25,6 +27,9 @@ class ChunkingService {
             file.path,
             file.content
           )
+          break
+        case "JSON":
+          fileChunks = this.configChunkerService.chunk(file.path, file.content)
           break
         default:
           fileChunks = this.fallbackChunkerService.chunk(
