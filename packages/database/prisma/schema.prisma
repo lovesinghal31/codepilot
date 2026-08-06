@@ -62,8 +62,9 @@ enum ChunkType {
 
     EXPORT
 
+    CONFIG
+
     MARKDOWN_SECTION
-    JSON_OBJECT
 
     FALLBACK
 }
