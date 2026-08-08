@@ -242,7 +242,7 @@ export class JsonChunkerService {
 
   private calculateDepth(path: string): number {
     if (path === "root") return 0
-    return path.split(/[.\[]/).length
+    return path.split(/[.[\]]/).length
   }
 
   private estimateTokens(value: unknown): number {

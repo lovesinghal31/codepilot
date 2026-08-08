@@ -23,7 +23,7 @@
     "@octokit/webhooks": "^14.2.0",
     "@repo/db": "workspace:*",
     "@repo/shared": "workspace:*",
-    "bullmq": "^5.78.0",
+    "bullmq": "^6.0.9",
     "compression": "^1.8.1",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
