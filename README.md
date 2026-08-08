@@ -1,408 +1,367 @@
 # CodePilot
 
-AI-powered GitHub code review and repository intelligence platform.
-Connect your repositories, ingest codebases into vector embeddings, and chat with your code using RAG — all backed by a production-ready monorepo.
+> **An AI-powered GitHub repository analysis and codebase chat platform.**
+
+CodePilot allows developers to connect a GitHub repository, ingest and understand its codebase, and interact with it through an AI-powered conversational interface.
 
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue?logo=typescript)](https://www.typescriptlang.org/)
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)](https://nextjs.org/)
 [![Prisma](https://img.shields.io/badge/Prisma-7-2D3748?logo=prisma)](https://www.prisma.io/)
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker)](https://docs.docker.com/compose/)
 [![pnpm](https://img.shields.io/badge/pnpm-10-F69220?logo=pnpm)](https://pnpm.io/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
 
-
-
-
----
-
-## Key Features
-
-- **GitHub App Integration** — OAuth login, webhook-driven PR reviews, installation management
-- **Repository Ingestion** — Clone repos, parse files, chunk code by AST (functions, classes, components), generate vector embeddings
-- **Semantic Code Search** — Query codebases using natural language via pgvector similarity search
-- **RAG Chat** — Retrieve relevant code chunks and generate context-aware AI responses with Ollama
-- **AI Code Review** — Automated pull request reviews triggered by GitHub webhooks
-- **Repository Intelligence** — Auto-generated overviews, architecture summaries, and health scores
-- **Async Job Processing** — BullMQ workers for ingestion, embedding, and review pipelines
-- **Incremental Sync** — Re-ingest only changed files on new commits
+[PROJECT LOGO PLACEHOLDER]
+[DEMO SCREENSHOT PLACEHOLDER]
 
 ---
 
-## Architecture Overview
+## Overview
 
-```
-┌──────────────┐     ┌──────────────┐     ┌──────────────┐
-│   Next.js    │────▶│  Express API │────▶│   Worker     │
-│   Frontend   │     │   (REST)     │     │  (BullMQ)    │
-└──────────────┘     └──────┬───────┘     └──────┬───────┘
-                           │                     │
-                    ┌──────┴───────┐      ┌──────┴───────┐
-                    │  PostgreSQL  │      │    Ollama     │
-                    │  + pgvector  │      │   (LLM)      │
-                    └──────────────┘      └──────────────┘
-                    ┌──────────────┐
-                    │    Redis     │
-                    │  (BullMQ)    │
-                    └──────────────┘
-```
+CodePilot bridges the gap between static repositories and interactive AI. By cloning and semantically parsing your code, it transforms raw files into a searchable, conversational knowledge base.
 
-**Request flow:**
+Developers can use CodePilot to instantly understand new codebases, query architectural decisions, and perform deep semantic searches—all powered by local LLMs via Ollama, ensuring your code remains private and secure.
 
-1. User connects a GitHub repo via the dashboard
-2. API enqueues an ingestion job to BullMQ (Redis)
-3. Worker clones the repo, parses files, chunks code using AST analysis (ts-morph)
-4. Each chunk is embedded via Ollama (`nomic-embed-text`) and stored in PostgreSQL with pgvector
-5. User queries are embedded, matched against stored vectors, and fed to Ollama for RAG responses
-6. GitHub webhooks trigger automated PR reviews using the same retrieval pipeline
+---
+
+## Features
+
+- **GitHub Integration**: Connect repositories via a dedicated GitHub App with OAuth and webhook support.
+- **Repository Ingestion**: Automated cloning and deep parsing of source files using `ts-morph` and `tree-sitter`.
+- **Intelligent Code Chunking**: AST-aware chunking for functions, classes, components, and types.
+- **Vector Embeddings**: Native support for generating and storing 768-dimensional code embeddings.
+- **PostgreSQL + pgvector**: Efficient vector storage and cosine similarity search using HNSW indexing.
+- **Retrieval-Augmented Generation (RAG)**: Context-aware AI responses grounded in your actual source code.
+- **Repository-Aware AI Conversations**: Chat with your codebase, preserving conversation history and context.
+- **Background Processing**: Robust, concurrent job processing using BullMQ and a dedicated worker service.
+- **Redis-Backed Infrastructure**: Reliable job queues and caching mechanism.
+- **Local AI Support**: Fully integrated with Ollama for running models like `qwen2.5-coder` and `nomic-embed-text` locally.
+- **Automated AI Code Review**: Automated pull request reviews triggered directly by GitHub webhooks.
+- **Dockerized Environment**: Ready-to-use Docker Compose configurations for both development and production.
 
 ---
 
 ## Tech Stack
 
-| Layer           | Technology                                       |
-| --------------- | ------------------------------------------------ |
-| Frontend        | Next.js 16, React 19, Tailwind CSS, shadcn/ui    |
-| API Server      | Express 5, TypeScript, Zod validation            |
-| Database        | PostgreSQL 18 + pgvector, Prisma 7 ORM           |
-| Queue           | BullMQ + Redis                                   |
-| AI / Embeddings | Ollama (qwen2.5-coder, nomic-embed-text)         |
-| GitHub          | Octokit, GitHub App (webhooks, OAuth, REST API)   |
-| Worker          | BullMQ consumers, ts-morph (AST parsing)         |
-| Email           | Resend                                           |
-| Monorepo        | Turborepo, pnpm workspaces                       |
-| Logging         | Pino                                             |
-| Containerization| Docker, Docker Compose                           |
+| Layer | Technology | Description |
+| --- | --- | --- |
+| **Frontend** | Next.js 16 / React 19 / TypeScript | App Router frontend with Tailwind CSS and Zustand state management. |
+| **Backend** | Node.js / Express 5 / TypeScript | RESTful API server handling authentication, webhooks, and job enqueuing. |
+| **Database** | PostgreSQL 18 | Primary relational database for application state. |
+| **Vector Search** | pgvector | PostgreSQL extension for storing and querying high-dimensional vectors. |
+| **ORM** | Prisma 7 | Type-safe database access and schema migrations. |
+| **Queue** | BullMQ | Redis-based queue for orchestrating heavy background tasks. |
+| **Cache / Queue Backend** | Redis | In-memory data structure store backing the BullMQ infrastructure. |
+| **AI** | Ollama | Local LLM runner for embedding generation and conversational AI. |
+| **Repository Provider** | GitHub | First-class integration via GitHub Apps (OAuth, Webhooks, API). |
+| **Parsing** | ts-morph & tree-sitter | Advanced AST-based code parsing for intelligent chunking. |
+| **Infrastructure** | Docker | Containerized services for reliable deployment. |
+| **Monorepo** | Turborepo & pnpm | High-performance build system and workspace management. |
 
 ---
 
-## Monorepo Structure
+## How It Works
 
+CodePilot's architecture is designed around a robust ingestion and retrieval pipeline:
+
+```text
+GitHub Repository
+       ↓
+Repository Import (via GitHub App)
+       ↓
+Clone / Ingestion (BullMQ Worker)
+       ↓
+Parse Source Files (ts-morph / tree-sitter)
+       ↓
+Chunk Code (Functions, Classes, Components)
+       ↓
+Generate Embeddings (Ollama: nomic-embed-text)
+       ↓
+Store in PostgreSQL + pgvector
+       ↓
+User asks a question via Chat
+       ↓
+Retrieve relevant code chunks (Cosine Similarity)
+       ↓
+RAG Context
+       ↓
+AI Model (Ollama: qwen2.5-coder)
+       ↓
+Context-Aware AI Response
 ```
+
+---
+
+## Repository Structure
+
+The project is structured as a modern pnpm/Turborepo monorepo:
+
+```text
 codepilot/
 ├── apps/
-│   ├── api/                # Express REST API
-│   │   ├── src/
-│   │   │   ├── modules/    # auth, ai, github, repository, user
-│   │   │   ├── queue/      # BullMQ producers
-│   │   │   ├── routes/     # Route definitions
-│   │   │   ├── middlewares/ # auth, rate-limit, error-handler, logger
-│   │   │   └── jobs/       # Scheduled cron jobs
-│   │   └── Dockerfile
-│   ├── web/                # Next.js 16 frontend
-│   │   ├── app/            # App Router (dashboard, marketing pages)
-│   │   ├── components/     # React components
-│   │   ├── hooks/          # Custom hooks
-│   │   ├── store/          # Zustand state management
-│   │   ├── providers/      # Context providers
-│   │   └── Dockerfile
-│   └── worker/             # Background job processor
-│       ├── src/
-│       │   ├── infrastructure/  # BullMQ consumers & processors
-│       │   ├── service/         # ai, github, repository, email
-│       │   └── internal-queue/  # Internal job orchestration
-│       └── Dockerfile
+│   ├── api/             # Express REST API (auth, webhooks, queue producers)
+│   ├── web/             # Next.js frontend application
+│   └── worker/          # BullMQ background worker (ingestion, embeddings, PR reviews)
 ├── packages/
-│   ├── database/           # Prisma schema, migrations, client (@repo/db)
-│   ├── shared/             # Shared types, schemas, constants (@repo/shared)
-│   ├── ui/                 # Reusable React components (@repo/ui)
-│   ├── eslint-config/      # Shared ESLint config
-│   └── typescript-config/  # Shared TypeScript config
-├── docker-compose.yml      # Dev services (Postgres, Redis)
-├── docker-compose.prod.yml # Full production stack
-├── turbo.json
-└── pnpm-workspace.yaml
+│   ├── database/        # Prisma schema, migrations, and generated client (@repo/db)
+│   ├── shared/          # Shared types, Zod schemas, and utilities (@repo/shared)
+│   ├── ui/              # Reusable React components (@repo/ui)
+│   ├── eslint-config/   # Shared ESLint configurations
+│   └── typescript-config/ # Shared tsconfig bases
+├── docker-compose.yml   # Development infrastructure (Postgres, Redis)
+├── docker-compose.prod.yml # Full production stack composition
+├── package.json         # Root workspace configuration
+├── pnpm-workspace.yaml  # pnpm workspace definition
+└── turbo.json           # Turborepo build pipeline configuration
 ```
 
 ---
 
 ## Prerequisites
 
-- **Node.js** ≥ 20
-- **pnpm** ≥ 10
-- **Docker** & **Docker Compose**
-- **Ollama** running locally with required models
-- **GitHub App** configured (for OAuth & webhooks)
+Before setting up CodePilot, ensure you have the following installed:
+
+- **Node.js**: v20 or higher
+- **pnpm**: v10.x
+- **Docker & Docker Compose**: For running PostgreSQL, pgvector, and Redis
+- **Ollama**: Running locally for AI models
+- **Git**: For repository cloning
+- **GitHub App Credentials**: Required for authentication and repository access
 
 ---
 
-## Environment Variables
+## Installation & Local Development
 
-The project uses per-service env files. Copy and configure each:
-
-### Root `.env` — Docker Compose services
-
-| Variable            | Description                | Example                |
-| ------------------- | -------------------------- | ---------------------- |
-| `POSTGRES_USER`     | PostgreSQL username        | `codepilot`            |
-| `POSTGRES_PASSWORD` | PostgreSQL password        | `codepilot`            |
-| `POSTGRES_DB`       | PostgreSQL database name   | `codepilot`            |
-| `REDIS_HOST`        | Redis hostname             | `localhost`            |
-| `REDIS_PORT`        | Redis port                 | `6379`                 |
-
-### `.env.api` — API Server
-
-| Variable               | Description                     | Example                                       |
-| ---------------------- | ------------------------------- | --------------------------------------------- |
-| `NODE_ENV`             | Environment                     | `development`                                 |
-| `PORT`                 | API server port                 | `8080`                                        |
-| `DATABASE_URL`         | PostgreSQL connection string    | `postgresql://user:pass@localhost:5432/codepilot` |
-| `REDIS_HOST`           | Redis host                      | `localhost`                                   |
-| `ACCESS_TOKEN_SECRET`  | JWT access token secret         | (generate a secure random string)             |
-| `REFRESH_TOKEN_SECRET` | JWT refresh token secret        | (generate a secure random string)             |
-| `ENCRYPTION_SECRET`    | 256-bit hex key for encryption  | (generate with `openssl rand -hex 32`)        |
-| `SESSION_SECRET`       | Session signing secret          | (generate a secure random string)             |
-| `GITHUB_CLIENT_ID`     | GitHub OAuth App client ID      | `Iv23li...`                                   |
-| `GITHUB_CLIENT_SECRET` | GitHub OAuth App client secret  | `fbc6b9...`                                   |
-| `GITHUB_APP_ID`        | GitHub App ID                   | `4106749`                                     |
-| `GITHUB_WEBHOOK_SECRET`| Webhook signature secret        | (generate with `openssl rand -hex 32`)        |
-| `GITHUB_PRIVATE_KEY`   | GitHub App RSA private key      | `-----BEGIN RSA PRIVATE KEY-----\n...`        |
-| `OLLAMA_URL`           | Ollama API endpoint             | `http://localhost:11434`                      |
-| `OLLAMA_CHAT_MODEL`    | Model for chat/code review      | `qwen2.5-coder:3b`                           |
-| `OLLAMA_EMBED_MODEL`   | Model for embeddings            | `nomic-embed-text`                            |
-| `FRONTEND_URL`         | Frontend origin for CORS        | `http://localhost:3000`                       |
-
-### `.env.worker` — Worker
-
-Same database, Redis, Ollama, and encryption variables as the API.
-
-### `.env.web` — Frontend
-
-| Variable                        | Description        | Example                        |
-| ------------------------------- | ------------------ | ------------------------------ |
-| `NEXT_PUBLIC_API_URL`           | Backend API URL    | `http://localhost:8080/api`    |
-| `NEXT_PUBLIC_SESSION_COOKIE_NAME`| Session cookie key | `codepilot_session`            |
-
----
-
-## Local Development Setup
-
-### 1. Clone and install
+### 1. Clone the repository
 
 ```bash
-git clone https://github.com/your-org/codepilot.git
+git clone https://github.com/lovesinghal31/codepilot.git
 cd codepilot
+```
+
+### 2. Install dependencies
+
+```bash
 pnpm install
 ```
 
-### 2. Start infrastructure
+### 3. Environment Variables
 
-```bash
-docker compose up -d
+You need to configure environment variables for each application in the monorepo.
+
+**Root `.env` (Docker Infrastructure)**
+```env
+POSTGRES_USER="codepilot"
+POSTGRES_PASSWORD="codepilot"
+POSTGRES_DB="codepilot"
+POSTGRES_PORT="5432"
+
+REDIS_HOST="localhost"
+REDIS_PORT="6379"
+REDIS_STACK_PORT="8001"
 ```
 
-This starts **PostgreSQL** (pgvector/pgvector:pg18) and **Redis Stack**.
+**`apps/api/.env` (API Server)**
+```env
+PORT="8080"
+DATABASE_URL="postgresql://codepilot:codepilot@localhost:5432/codepilot?schema=public"
+REDIS_HOST="localhost"
 
-### 3. Start Ollama and pull models
+# Authentication Secrets (generate random hex strings)
+ACCESS_TOKEN_SECRET="..."
+REFRESH_TOKEN_SECRET="..."
+SESSION_SECRET="..."
+ENCRYPTION_SECRET="..."
 
-```bash
-ollama pull nomic-embed-text
-ollama pull qwen2.5-coder:3b
-ollama pull qwen2.5:7b
+# GitHub App Integration
+GITHUB_APP_ID="..."
+GITHUB_CLIENT_ID="..."
+GITHUB_CLIENT_SECRET="..."
+GITHUB_WEBHOOK_SECRET="..."
+GITHUB_PRIVATE_KEY="-----BEGIN RSA PRIVATE KEY-----\n..."
+
+# AI / Ollama
+OLLAMA_URL="http://localhost:11434"
+OLLAMA_CHAT_MODEL="qwen2.5-coder:3b"
+OLLAMA_EMBED_MODEL="nomic-embed-text"
+
+FRONTEND_URL="http://localhost:3000"
 ```
 
-### 4. Configure environment
-
-```bash
-# Copy and edit each env file
-cp .env.api .env.api.local   # adjust DATABASE_URL host to localhost
-cp .env.worker .env.worker.local
-cp .env.web .env.web.local
+**`apps/worker/.env` (Worker Service)**
+```env
+DATABASE_URL="postgresql://codepilot:codepilot@localhost:5432/codepilot?schema=public"
+REDIS_HOST="localhost"
+ENCRYPTION_SECRET="..."
+OLLAMA_URL="http://localhost:11434"
+# Additional GitHub and API variables as needed by the worker
 ```
 
-### 5. Run database migrations
-
-```bash
-pnpm --filter @repo/db run db:generate
-pnpm --filter @repo/db run db:migrate
+**`apps/web/.env.local` (Frontend)**
+```env
+NEXT_PUBLIC_API_URL="http://localhost:8080"
+NEXT_PUBLIC_SESSION_COOKIE_NAME="codepilot_session"
 ```
-
-### 6. Start all services
-
-```bash
-pnpm dev
-```
-
-This starts the API (`:8080`), web app (`:3000`), and worker concurrently via Turborepo.
 
 ---
 
-## Docker Setup
+## Database Setup
 
-### Development (infrastructure only)
+CodePilot uses Prisma and requires PostgreSQL with the `pgvector` extension.
 
-```bash
-docker compose up -d          # Postgres + Redis
-pnpm dev                      # Run apps locally
-```
-
-### Production (full stack)
+First, start the local database via Docker:
 
 ```bash
-docker compose -f docker-compose.prod.yml up -d --build
+docker compose up -d postgres
 ```
 
-This builds and runs all services:
-
-| Service    | Container              | Port   |
-| ---------- | ---------------------- | ------ |
-| PostgreSQL | `codepilot_postgres`   | `5432` |
-| Redis      | `codepilot_redis`      | `6379` |
-| API        | `codepilot_api`        | `8080` |
-| Worker     | `codepilot_worker`     | —      |
-| Web        | `codepilot_web`        | `3000` |
-
----
-
-## Database & Migrations
-
-The Prisma schema lives in `packages/database/prisma/schema.prisma`.
+Then, initialize the database schema and generate the client:
 
 ```bash
 # Generate Prisma client
 pnpm --filter @repo/db run db:generate
 
-# Create and apply a migration
+# Run migrations to set up schema and pgvector
 pnpm --filter @repo/db run db:migrate
-
-# Deploy migrations (production, no prompts)
-pnpm --filter @repo/db run db:deploy
-
-# Open Prisma Studio
-pnpm --filter @repo/db run db:studio
 ```
 
-**Key models:** `User`, `Account`, `Session`, `Repository`, `RepositoryIngestion`, `RepositoryFile`, `CodeChunk`, `CodeEmbedding`, `RepositoryOverview`, `RepositoryHealth`, `GithubInstallation`, `PullRequest`, `PullRequestReview`
-
 ---
 
-## Queue Workers
+## Ollama / AI Setup
 
-BullMQ manages async job processing between the API and worker.
+CodePilot relies on [Ollama](https://ollama.com/) for local, private AI processing.
 
-### Producer (API)
-
-The API enqueues jobs when a user connects a repository or a webhook fires:
-
-- `GithubRepositoryProducer.ingest()` — Full repository ingestion
-- `GithubRepositoryProducer.incrementalIngest()` — Delta sync on new commits
-- Bulk ingestion via `ingestBulk()` for multi-repo onboarding
-
-### Consumer (Worker)
-
-The worker processes jobs with concurrency control:
-
-- **`INGEST`** — Clone → parse → chunk → embed → store
-- **`INCREMENTAL_INGEST`** — Diff-based re-ingestion for changed files
-
-Jobs include retry logic, priority queuing, and stall detection.
-
----
-
-## AI & Embeddings Pipeline
-
-### Ingestion Flow
-
-```
-Clone Repo → Scan Files → Parse AST → Chunk Code → Generate Embeddings → Store in pgvector
-```
-
-1. **Clone** — `simple-git` clones the repo via GitHub installation token
-2. **Parse** — Files are scanned and filtered by language (TS, JS, Markdown, JSON)
-3. **Chunk** — `ts-morph` performs AST-aware chunking (functions, classes, components, hooks, types, exports). Fallback chunker handles non-TS files. Markdown gets section-based chunking.
-4. **Embed** — Each chunk is embedded using Ollama's `nomic-embed-text` model (768-dimensional vectors)
-5. **Store** — Vectors are stored in PostgreSQL via pgvector with HNSW indexing
-
-### RAG Chat
-
-1. User query is embedded using the same embedding model
-2. pgvector performs cosine similarity search to retrieve relevant code chunks
-3. Retrieved chunks + query are fed to Ollama (`qwen2.5-coder:3b`) for response generation
-
-### Repository Intelligence
-
-- **Overview** — Auto-generated summary, architecture description, tech stack, main modules, patterns, and entry points (via `qwen2.5:7b`)
-- **Health Score** — Strengths, issues, and recommendations scored by AI analysis
-
----
-
-## GitHub Integration
-
-CodePilot operates as a **GitHub App** with the following capabilities:
-
-- **OAuth Login** — Users authenticate via GitHub OAuth flow
-- **App Installation** — Users install the GitHub App to grant repo access
-- **Webhook Events** — Listens for `push` (incremental sync), `pull_request` (AI review), and `installation` events
-- **PR Review** — On PR open/update, the worker generates an AI-powered code review and posts it as a GitHub review comment
-
-### Setup
-
-1. Create a GitHub App at [github.com/settings/apps](https://github.com/settings/apps)
-2. Set the webhook URL to `https://your-domain.com/webhooks/github`
-3. Required permissions: repository contents (read), pull requests (read/write), metadata (read)
-4. Subscribe to events: `push`, `pull_request`, `installation`
-5. Generate a private key and add it to your environment config
-
----
-
-## Available Commands
+1. Install and start Ollama on your machine.
+2. Pull the required models used by the ingestion and chat pipelines:
 
 ```bash
-# Development
-pnpm dev                          # Start all apps (API + Web + Worker)
-pnpm build                        # Build all packages and apps
-pnpm lint                         # Lint all packages
-pnpm format                       # Format with Prettier
-pnpm typecheck                    # TypeScript type checking
+# Model used for code embeddings
+ollama pull nomic-embed-text
 
-# Database (from root)
-pnpm --filter @repo/db run db:generate   # Generate Prisma client
-pnpm --filter @repo/db run db:migrate    # Run migrations
-pnpm --filter @repo/db run db:deploy     # Deploy migrations (prod)
-pnpm --filter @repo/db run db:studio     # Open Prisma Studio
-
-# Run a specific app
-pnpm --filter api run dev         # API only
-pnpm --filter web run dev         # Frontend only
-pnpm --filter worker run dev      # Worker only
-
-# Docker
-docker compose up -d              # Start dev infrastructure
-docker compose -f docker-compose.prod.yml up -d --build  # Full prod stack
+# Model used for RAG chat and code review
+ollama pull qwen2.5-coder:3b
 ```
 
----
-
-## Deployment Notes
-
-- All apps have production **Dockerfiles** and are orchestrated via `docker-compose.prod.yml`
-- The API and worker containers point Redis/Postgres hosts to Docker service names (`postgres`, `redis-stack`)
-- Ollama must be accessible from containers — use `host.docker.internal:11434` on Docker Desktop
-- Database migrations should be run via `pnpm --filter @repo/db run db:deploy` before starting services
-- Environment files: `.env.api`, `.env.worker`, `.env.web` are loaded by each container via `env_file`
+By default, CodePilot expects Ollama to be running at `http://localhost:11434`.
 
 ---
 
-## Future Roadmap
+## Running the Project
 
-- [ ] Multi-language AST parsing (Python, Go, Rust)
-- [ ] Streaming chat responses (SSE)
-- [ ] Repository diff visualization
-- [ ] Scheduled re-ingestion cron
-- [ ] Fine-grained GitHub permissions per repository
-- [ ] Support for GitLab and Bitbucket providers
-- [ ] Embedding model hot-swapping
-- [ ] Admin dashboard with queue monitoring
-- [ ] Rate-limited public API with API keys
+### Development Mode
+
+1. **Start the infrastructure** (PostgreSQL + pgvector, Redis Stack):
+   ```bash
+   docker compose up -d
+   ```
+
+2. **Start the monorepo services** (API, Web Frontend, and Worker):
+   ```bash
+   pnpm dev
+   ```
+   This command uses Turborepo to concurrently start the Next.js frontend (port `3000`), the Express API (port `8080`), and the BullMQ background worker.
+
+### Dockerized Environment
+
+To run the entire stack using Docker (useful for testing production builds):
+
+```bash
+docker compose -f docker-compose.prod.yml up -d --build
+```
+
+This spins up the Postgres database, Redis, API, Worker, and Web containers seamlessly.
+
+---
+
+## GitHub Integration Setup
+
+CodePilot operates as a GitHub App to securely interact with your repositories.
+
+1. Go to your GitHub Developer Settings and create a new **GitHub App**.
+2. **Callback URLs**: Set to your frontend/API OAuth callback routes.
+3. **Webhook URL**: Point to your API server (e.g., `https://your-domain/api/webhooks/github`).
+4. **Permissions Required**:
+   - Repository Contents (Read)
+   - Pull Requests (Read & Write)
+   - Metadata (Read)
+5. **Events Subscribed**: `push`, `pull_request`, `installation`.
+6. Generate a **Private Key** and download it.
+7. Fill in the generated App ID, Client ID, Client Secret, Webhook Secret, and Private Key in your `.env` files.
+
+---
+
+## Production Deployment
+
+Deploying CodePilot to production involves orchestrating the containerized services. The included `docker-compose.prod.yml` serves as the blueprint.
+
+### Deployment Workflow:
+
+1. **Build Docker Images**: The production compose file builds the `api`, `web`, and `worker` images directly from their respective Dockerfiles.
+2. **Environment Configuration**: Ensure production `.env` files are securely injected. Update `DATABASE_URL` and `REDIS_HOST` to point to production-managed services if not using the local containers.
+3. **Database Migrations**: Before starting the application containers, apply Prisma migrations:
+   ```bash
+   pnpm --filter @repo/db run db:deploy
+   ```
+4. **Start Services**:
+   ```bash
+   docker compose -f docker-compose.prod.yml up -d
+   ```
+5. **Networking**: Ensure your reverse proxy (e.g., Nginx, Traefik) routes traffic to the API container (`:8080`) and Web container (`:3000`) securely over HTTPS.
+
+---
+
+## Usage
+
+A typical CodePilot workflow looks like this:
+
+1. **Authenticate**: Log in to the CodePilot dashboard using your GitHub account.
+2. **Connect a Repository**: Install the CodePilot GitHub App on your desired repositories.
+3. **Ingestion Pipeline**: The worker automatically kicks off the ingestion process—cloning, parsing, chunking, and embedding the codebase into PostgreSQL.
+4. **Chat with your Code**: Open the repository chat interface and ask semantic questions.
+
+**Example questions:**
+- *"How does authentication work in this repository?"*
+- *"Where is the database connection initialized?"*
+- *"Explain the architecture of the worker service."*
+- *"Where are embeddings generated and stored?"*
+
+The AI will retrieve the most relevant code chunks and generate an answer with accurate source file references.
+
+<!-- --- -->
+<!-- 
+## Screenshots / Demo
+
+> 📸 **Screenshot placeholder:** Add the CodePilot dashboard screenshot here.
+
+> 📸 **Screenshot placeholder:** Add the ingestion/repository view screenshot here.
+
+> 📸 **Screenshot placeholder:** Add the repository chat screenshot here. -->
+
+---
+
+## Development
+
+To contribute to CodePilot, leverage the standard pnpm monorepo scripts:
+
+- **Start dev servers**: `pnpm dev`
+- **Build all packages**: `pnpm build`
+- **Run linter**: `pnpm lint`
+- **Format code**: `pnpm format`
+- **Type check**: `pnpm typecheck`
+
+For database schema changes, make sure to generate and migrate using the `@repo/db` package commands (e.g., `pnpm --filter @repo/db run db:migrate`).
 
 ---
 
 ## Contributing
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feat/your-feature`)
-3. Commit with conventional commits (`git commit -m 'feat: add feature'`)
-4. Push to your fork and open a Pull Request
+We welcome contributions! Please follow these steps:
 
-Please ensure `pnpm lint` and `pnpm typecheck` pass before submitting.
+1. Fork the repository.
+2. Create a feature branch (`git checkout -b feature/amazing-feature`).
+3. Make your changes and ensure `pnpm lint` and `pnpm typecheck` pass.
+4. Commit your changes logically.
+5. Open a Pull Request against the main branch.
 
 ---
 

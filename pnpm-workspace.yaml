@@ -6,3 +6,28 @@ allowBuilds:
   sharp: true
   unrs-resolver: true
   msw: false
+  "@prisma/engines": true
+  bcrypt: true
+  esbuild: true
+  msgpackr-extract: true
+  prisma: true
+  tree-sitter: true
+  tree-sitter-json: true
+
+minimumReleaseAgeExclude:
+  - '@turbo/darwin-64@2.10.9'
+  - '@turbo/darwin-arm64@2.10.9'
+  - '@turbo/linux-64@2.10.9'
+  - '@turbo/linux-arm64@2.10.9'
+  - '@turbo/windows-64@2.10.9'
+  - '@turbo/windows-arm64@2.10.9'
+  - turbo@2.10.9
+
+overrides:
+  ioredis: 5.11.0
+  zod: 4.4.3
+  next: 16.2.9
+  react: 19.2.7
+  react-dom: 19.2.7
+  "@types/react": 19.2.17
+  "@types/react-dom": 19.2.3
