@@ -18,7 +18,6 @@ import type { IOllamaClient } from "../../clients/ollama/index.js"
 import { logger } from "../../../logger/index.js"
 import {
   normalizeOllamaError,
-  OllamaModelError,
   OllamaProviderError,
   OllamaTimeoutError,
 } from "./ollama.errors.js"
