@@ -1,5 +1,6 @@
 import { logger } from "@repo/shared/logger/index"
-import { OllamaProvider } from "./ollama.provider.js"
+import { ollamaProvider as defaultOllamaProvider } from "./ollama.provider.js"
+import { OllamaProvider } from "@repo/shared/ai/providers/ollama/ollama.provider"
 import { RetrievalService } from "./retrieval.service.js"
 import { overviewPromptService } from "./overview-prompt.service.js"
 import { GenerateRepositoryOverviewDto } from "@repo/shared/schemas/overview"
@@ -23,7 +24,7 @@ export class OverviewService {
   private readonly repositoryOverviewRepository = repositoryOverviewRepository
 
   constructor(
-    private readonly ollamaProvider = new OllamaProvider(),
+    private readonly ollamaProvider: OllamaProvider = defaultOllamaProvider,
     private readonly retrievalService = new RetrievalService()
   ) {}
 
@@ -80,7 +81,7 @@ export class OverviewService {
       maxTokens: 400,
       timeoutMs: 180_000, // 3 minutes
     })
-    const overview = this.parseOverviewResponse(response)
+    const overview = this.parseOverviewResponse(response.text)
 
     await this.repositoryOverviewRepository.upsertRepositoryOverview({
       repositoryId: data.repositoryId,

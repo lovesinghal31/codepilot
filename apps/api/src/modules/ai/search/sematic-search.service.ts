@@ -1,11 +1,11 @@
 import { prisma } from "@repo/db"
 import { logger } from "@repo/shared/logger/index"
-import { OllamaProvider } from "../providers/ollama.provider.js"
+import { ollamaProvider } from "../providers/ollama.provider.js"
 import { searchQueryBuilder } from "@repo/db/sql/search.sql"
 import type { SemanticSearchResult } from "@repo/shared/types/domain/ai/semantic-search"
 
 export class SemanticSearchService {
-  private readonly ollamaProvider = new OllamaProvider()
+  private readonly ollamaProvider = ollamaProvider
   private readonly searchQueryBuilder = searchQueryBuilder
   private readonly VECTOR_WEIGHT = 0.65
   private readonly KEYWORD_WEIGHT = 0.35
@@ -36,7 +36,7 @@ export class SemanticSearchService {
       prisma.$queryRaw<SemanticSearchResult[]>(
         this.searchQueryBuilder.vector(
           repositoryId,
-          embedding,
+          embedding.embedding,
           this.SEARCH_LIMIT
         )
       ),

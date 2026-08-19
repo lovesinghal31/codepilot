@@ -1,6 +1,6 @@
 import { prisma } from "@repo/db"
 import { logger } from "@repo/shared/logger/index"
-import { OllamaProvider } from "@/modules/ai/providers/ollama.provider.js"
+import { ollamaProvider } from "@/modules/ai/providers/ollama.provider.js"
 import type {
   RetrieveContextInput,
   RetrievalResult,
@@ -12,7 +12,7 @@ import { TELEMETRY_OPERATIONS } from "@repo/shared/telemetry/telemetry.constants
 import { Stopwatch } from "@repo/shared/telemetry/stopwatch"
 
 export class RetrievalService {
-  private readonly ollamaProvider = new OllamaProvider()
+  private readonly ollamaProvider = ollamaProvider
   private readonly searchQueryBuilder = searchQueryBuilder
   /**
    * tuned for qwen2.5-coder:3b
@@ -37,7 +37,7 @@ export class RetrievalService {
 
     const semanticResults = await this.sematicSearch(
       input.repositoryId,
-      queryEmbedding
+      queryEmbedding.embedding
     )
 
     const keywordResults = await this.keywordSearch(

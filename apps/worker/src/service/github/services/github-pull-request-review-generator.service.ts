@@ -1,10 +1,10 @@
-import { OllamaProvider } from "@/service/ai/ollama.provider.js"
+import { ollamaProvider } from "@/service/ai/ollama.provider.js"
 import { buildPullRequestReviewPrompt } from "../pull-request-review.prompt.js"
 import { logger } from "@repo/shared/logger/index"
 import { env } from "@repo/shared/config/env"
 
 export class PullRequestReviewGenerator {
-  private readonly ollama = new OllamaProvider()
+  private readonly ollama = ollamaProvider
 
   private readonly MAX_FILES = 30
   private readonly MAX_PATCH_LENGTH = 4000
@@ -58,7 +58,7 @@ export class PullRequestReviewGenerator {
         timeoutMs: 150_000,
       })
 
-      return this.wrapReview(review)
+      return this.wrapReview(review.text)
     } catch (error) {
       logger.error(
         {
