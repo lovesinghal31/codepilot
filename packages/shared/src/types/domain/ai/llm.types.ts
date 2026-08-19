@@ -49,6 +49,20 @@ export interface GenerateOptions {
   readonly timeoutMs?: number
 
   /**
+   * Optional abort signal to cancel the request.
+   * 
+   * Provider implementations may apply their own
+   * maximum/minimum limits.
+   * 
+   * Note: If the request is aborted, the provider may
+   * still return a partial response.
+   * 
+   * Note: If the request is aborted, the provider may
+   * still return a partial response.
+   */
+  readonly signal?: AbortSignal
+
+  /**
    * Optional structured-output schema.
    *
    * The provider may use this to request structured

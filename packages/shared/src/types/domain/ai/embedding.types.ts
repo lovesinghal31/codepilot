@@ -10,6 +10,14 @@ export interface EmbeddingOptions {
    * Optional request timeout.
    */
   readonly timeoutMs?: number
+
+  /**
+   * Optional abort signal to cancel the request.
+   *
+   * Note: If the request is aborted, the provider may
+   * still return a partial response.
+   */
+  readonly signal?: AbortSignal
 }
 
 export interface EmbeddingResult {
