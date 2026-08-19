@@ -25,6 +25,7 @@
     "dotenv": "^17.4.2",
     "fast-glob": "^3.3.3",
     "octokit": "^5.0.5",
+    "ollama": "0.6.3",
     "resend": "^6.12.4",
     "simple-git": "^3.36.0",
     "tree-sitter": "^0.25.1",
