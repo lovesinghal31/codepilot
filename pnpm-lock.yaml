@@ -10,6 +10,7 @@ overrides:
   next: 16.2.9
   react: 19.2.7
   react-dom: 19.2.7
+  ollama: 0.6.3
   '@types/react': 19.2.17
   '@types/react-dom': 19.2.3
 
@@ -89,6 +90,9 @@ importers:
       octokit:
         specifier: ^5.0.5
         version: 5.0.5
+      ollama:
+        specifier: 0.6.3
+        version: 0.6.3
       pino:
         specifier: ^10.3.1
         version: 10.3.1
@@ -323,6 +327,9 @@ importers:
       octokit:
         specifier: ^5.0.5
         version: 5.0.5
+      ollama:
+        specifier: 0.6.3
+        version: 0.6.3
       resend:
         specifier: ^6.12.4
         version: 6.16.0
@@ -466,6 +473,9 @@ importers:
       ioredis:
         specifier: 5.11.0
         version: 5.11.0(supports-color@7.2.0)
+      ollama:
+        specifier: 0.6.3
+        version: 0.6.3
       pino:
         specifier: ^10.3.1
         version: 10.3.1
@@ -4966,6 +4976,9 @@ packages:
   ohash@2.0.11:
     resolution: {integrity: sha512-RdR9FQrFwNBNXAr4GixM8YaRZRJ5PUWbKYbE5eOsrwAjJW0q2REGcf79oYPsLyskQCZG1PLN+S/K1V00joZAoQ==}
 
+  ollama@0.6.3:
+    resolution: {integrity: sha512-KEWEhIqE5wtfzEIZbDCLH51VFZ6Z3ZSa6sIOg/E/tBV8S51flyqBOXi+bRxlOYKDf8i327zG9eSTb8IJxvm3Zg==}
+
   on-exit-leak-free@2.1.2:
     resolution: {integrity: sha512-0eJJY6hXLGf1udHwfNftBqH+g73EU4B504nZeKpz1sYRKafAghwxEJunB2O7rDZkL4PGfsMVnTXZ2EjibbqcsA==}
     engines: {node: '>=14.0.0'}
@@ -6110,6 +6123,9 @@ packages:
 
   web-namespaces@2.0.1:
     resolution: {integrity: sha512-bKr1DkiNa2krS7qxNtdrtHAmzuYGFQLiQ13TsorsdT6ULTkPLKuu5+GsFpDlg6JFjUTwX2DyhMPG2be8uPrqsQ==}
+
+  whatwg-fetch@3.6.20:
+    resolution: {integrity: sha512-EqhiFU6daOA8kpjOWTL0olhVOF3i7OrFzSYiGsEMB8GcXS+RrzauAERX65xMeNWVqxA6HXH2m69Z9LaKKdisfg==}
 
   which-boxed-primitive@1.1.1:
     resolution: {integrity: sha512-TbX3mj8n0odCBFVlY8AxkqcHASw3L60jIuF8jFP78az3C2YhmGvqbHBpAjTRH2/xqYunrJ9g1jSyjCjpoWzIAA==}
@@ -11112,6 +11128,10 @@ snapshots:
 
   ohash@2.0.11: {}
 
+  ollama@0.6.3:
+    dependencies:
+      whatwg-fetch: 3.6.20
+
   on-exit-leak-free@2.1.2: {}
 
   on-finished@2.4.1:
@@ -12476,6 +12496,8 @@ snapshots:
       vfile-message: 4.0.3
 
   web-namespaces@2.0.1: {}
+
+  whatwg-fetch@3.6.20: {}
 
   which-boxed-primitive@1.1.1:
     dependencies:

@@ -1,6 +1,8 @@
 import { prisma } from "@repo/db"
 import { logger } from "@repo/shared/logger/index"
-import { OllamaProvider } from "@/service/ai/ollama.provider.js"
+import { ollamaProvider as defaultOllamaProvider } from "@/service/ai/ollama.provider.js"
+import type { OllamaProvider } from "@repo/shared/ai/providers/ollama/ollama.provider"
+
 import {
   GenerateEmbeddingsDto,
   GenerateChunksEmbeddingsDto,
@@ -18,7 +20,9 @@ export class EmbeddingService {
   private readonly codeChunkRepository = codeChunkRepository
   private readonly embeddingQueryBuilder = embeddingQueryBuilder
 
-  constructor(private readonly ollamaProvider = new OllamaProvider()) {}
+  constructor(
+    private readonly ollamaProvider: OllamaProvider = defaultOllamaProvider
+  ) {}
 
   public async processRepository(data: GenerateEmbeddingsDto): Promise<void> {
     const chunks = await this.codeChunkRepository.findByRepositoryId(
@@ -199,7 +203,7 @@ export class EmbeddingService {
     try {
       const truncated = this.truncateForEmbedding(text)
 
-      return await this.ollamaProvider.generateEmbedding(truncated)
+      return (await this.ollamaProvider.generateEmbedding(truncated)).embedding
     } catch (error) {
       const isContextError =
         error instanceof Error &&

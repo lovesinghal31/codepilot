@@ -22,7 +22,7 @@ export class ChatService {
       maxTokens: 1000,
       ...options,
     })
-    return response.trim()
+    return response.text
   }
 
   async *generateStream(prompt: string): AsyncGenerator<string> {
@@ -35,9 +35,8 @@ export class ChatService {
       { prompt: cleanPrompt.slice(0, 50) },
       "Generating streaming response for prompt"
     )
-    yield* this.provider.generateStream(cleanPrompt, {
-      temperature: 0.1,
-      maxTokens: 1000,
-    })
+    for await (const chunk of this.provider.generateStream(cleanPrompt)) {
+      yield chunk.text
+    }
   }
 }

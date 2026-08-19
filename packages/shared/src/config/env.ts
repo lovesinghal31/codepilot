@@ -218,6 +218,13 @@ class Env {
     return this.getUrl("OLLAMA_URL")
   }
 
+  get OLLAMA_RETRY_DELAY(): number {
+    return this.getNumber("OLLAMA_RETRY_DELAY", {
+      defaultValue: 1000,
+      min: 100,
+    })
+  }
+
   get OLLAMA_TIMEOUT(): number {
     return this.getNumber("OLLAMA_TIMEOUT", {
       defaultValue: 30000,
@@ -240,6 +247,25 @@ class Env {
   get OLLAMA_OVERVIEW_MODEL(): string {
     return this.getEnv("OLLAMA_OVERVIEW_MODEL", {
       defaultValue: "qwen2.5:7b",
+    })
+  }
+
+  get OLLAMA_MAX_RETRIES(): number {
+    return this.getNumber("OLLAMA_MAX_RETRIES", {
+      defaultValue: 3,
+      min: 0,
+    })
+  }
+
+  get OLLAMA_KEEP_ALIVE(): string {
+    return this.getEnv("OLLAMA_KEEP_ALIVE")
+  }
+
+  get OLLAMA_EMBED_BATCH_SIZE(): number {
+    return this.getNumber("OLLAMA_EMBED_BATCH_SIZE", {
+      defaultValue: 32,
+      min: 1,
+      max: 128,
     })
   }
 

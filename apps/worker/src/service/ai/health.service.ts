@@ -1,5 +1,6 @@
 import { logger } from "@repo/shared/logger/index"
-import { OllamaProvider } from "./ollama.provider.js"
+import { ollamaProvider as defaultOllamaProvider } from "./ollama.provider.js"
+import { OllamaProvider } from "@repo/shared/ai/providers/ollama/ollama.provider"
 import { RetrievalService } from "./retrieval.service.js"
 import { healthPromptService } from "./health-prompt.service.js"
 import {
@@ -20,7 +21,7 @@ export class HealthService {
   private readonly repositoryHealthRepository = repositoryHealthRepository
 
   constructor(
-    private readonly ollamaProvider = new OllamaProvider(),
+    private readonly ollamaProvider: OllamaProvider = defaultOllamaProvider,
     private readonly retrievalService = new RetrievalService()
   ) {}
 
@@ -52,7 +53,7 @@ export class HealthService {
       maxTokens: 600,
       timeoutMs: 180_000,
     })
-    const healthResult = this.parseHealthResponse(response)
+    const healthResult = this.parseHealthResponse(response.text)
     await this.repositoryHealthRepository.upsertRepositoryHealth({
       repositoryId: data.repositoryId,
       score: healthResult.score,
