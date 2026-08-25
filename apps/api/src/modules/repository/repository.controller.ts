@@ -6,6 +6,7 @@ import {
 } from "@repo/shared/schemas/dto/repository.validation"
 import { ApiError } from "@repo/shared/types/ApiError"
 import { ApiResponse } from "@repo/shared/types/ApiResponse"
+import { StatusCodes } from "http-status-codes"
 import { safeJson } from "@repo/shared/utils/serialize"
 import type {
   DbRepositoryWithIngestion,
@@ -25,7 +26,7 @@ export class RepositoryController {
     try {
       const userId = request.user?.id
       if (!userId) {
-        throw new ApiError(401, "Unauthorized")
+        throw new ApiError(StatusCodes.UNAUTHORIZED, "Unauthorized")
       }
       const { repositoryId } = repositoryParamsSchema.parse(request.params)
       const result = await this.repositoryService.getRepositoryStatus(
@@ -33,7 +34,7 @@ export class RepositoryController {
         repositoryId
       )
       response
-        .status(200)
+        .status(StatusCodes.OK)
         .json(
           new ApiResponse<LatestIngestionStatusResponse>(
             true,
@@ -54,11 +55,11 @@ export class RepositoryController {
     try {
       const userId = request.user?.id
       if (!userId) {
-        throw new ApiError(401, "Unauthorized")
+        throw new ApiError(StatusCodes.UNAUTHORIZED, "Unauthorized")
       }
       const repositories = await this.repositoryService.getRepositories(userId)
       response
-        .status(200)
+        .status(StatusCodes.OK)
         .json(
           new ApiResponse<DbRepositoryWithIngestion[]>(
             true,
@@ -79,7 +80,7 @@ export class RepositoryController {
     try {
       const userId = request.user?.id
       if (!userId) {
-        throw new ApiError(401, "Unauthorized")
+        throw new ApiError(StatusCodes.UNAUTHORIZED, "Unauthorized")
       }
       const { repositoryId } = repositoryParamsSchema.parse(request.params)
       const repository = await this.repositoryService.getRepositoryById(
@@ -87,7 +88,7 @@ export class RepositoryController {
         repositoryId
       )
       response
-        .status(200)
+        .status(StatusCodes.OK)
         .json(
           new ApiResponse<DbRepositoryWithIngestion>(
             true,
@@ -108,13 +109,13 @@ export class RepositoryController {
     try {
       const userId = request.user?.id
       if (!userId) {
-        throw new ApiError(401, "Unauthorized")
+        throw new ApiError(StatusCodes.UNAUTHORIZED, "Unauthorized")
       }
       const { repositoryId } = repositoryParamsSchema.parse(request.params)
       const overview =
         await this.repositoryService.getRepositoryOverview(repositoryId)
       response
-        .status(200)
+        .status(StatusCodes.OK)
         .json(
           new ApiResponse<RepositoryOverviewResponse>(
             true,
@@ -135,13 +136,13 @@ export class RepositoryController {
     try {
       const userId = request.user?.id
       if (!userId) {
-        throw new ApiError(401, "Unauthorized")
+        throw new ApiError(StatusCodes.UNAUTHORIZED, "Unauthorized")
       }
       const { repositoryId } = repositoryParamsSchema.parse(request.params)
       const health =
         await this.repositoryService.getRepositoryHealth(repositoryId)
       response
-        .status(200)
+        .status(StatusCodes.OK)
         .json(
           new ApiResponse<RepositoryHealthResponse>(
             true,

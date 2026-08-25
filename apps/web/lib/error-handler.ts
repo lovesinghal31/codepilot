@@ -1,4 +1,5 @@
 import axios, { AxiosError } from "axios"
+import { StatusCodes } from "http-status-codes"
 
 interface ApiErrorResponse {
   success?: false
@@ -36,24 +37,24 @@ const handleAxiosError = (error: AxiosError<ApiErrorResponse>): string => {
     return data.message
   }
   switch (status) {
-    case 400:
+    case StatusCodes.BAD_REQUEST:
       return "Invalid request."
-    case 401:
+    case StatusCodes.UNAUTHORIZED:
       return "Please log in again."
-    case 403:
+    case StatusCodes.FORBIDDEN:
       return "You do not have permission."
-    case 404:
+    case StatusCodes.NOT_FOUND:
       return "Requested resource not found."
-    case 409:
+    case StatusCodes.CONFLICT:
       return "Conflict occurred."
-    case 422:
+    case StatusCodes.UNPROCESSABLE_ENTITY:
       return "Validation failed."
-    case 429:
+    case StatusCodes.TOO_MANY_REQUESTS:
       return "Too many requests. Please try again later."
-    case 500:
-    case 502:
-    case 503:
-    case 504:
+    case StatusCodes.INTERNAL_SERVER_ERROR:
+    case StatusCodes.BAD_GATEWAY:
+    case StatusCodes.SERVICE_UNAVAILABLE:
+    case StatusCodes.GATEWAY_TIMEOUT:
       return "Server error. Please try again later."
     default:
       return DEFAULT_ERROR_MESSAGE

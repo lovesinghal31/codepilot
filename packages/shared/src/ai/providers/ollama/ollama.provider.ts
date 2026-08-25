@@ -22,6 +22,7 @@ import {
   OllamaTimeoutError,
 } from "./ollama.errors.js"
 import { OllamaRetryPolicy } from "./ollama.retry.js"
+import { StatusCodes } from "http-status-codes"
 
 export class OllamaProvider implements ILLMProvider, IEmbeddingProvider {
   public readonly name = "ollama" as const
@@ -678,7 +679,7 @@ export class OllamaProvider implements ILLMProvider, IEmbeddingProvider {
     if (!prompt.trim()) {
       throw new OllamaProviderError("Prompt cannot be empty", {
         code: "INVALID_PROMPT",
-        statusCode: 400,
+        statusCode: StatusCodes.BAD_REQUEST,
         retryable: false,
       })
     }
@@ -688,7 +689,7 @@ export class OllamaProvider implements ILLMProvider, IEmbeddingProvider {
     if (messages.length === 0) {
       throw new OllamaProviderError("Chat messages cannot be empty", {
         code: "INVALID_MESSAGES",
-        statusCode: 400,
+        statusCode: StatusCodes.BAD_REQUEST,
         retryable: false,
       })
     }
@@ -697,7 +698,7 @@ export class OllamaProvider implements ILLMProvider, IEmbeddingProvider {
       if (!message.content.trim()) {
         throw new OllamaProviderError("Chat message content cannot be empty", {
           code: "INVALID_MESSAGE",
-          statusCode: 400,
+          statusCode: StatusCodes.BAD_REQUEST,
           retryable: false,
         })
       }
@@ -708,7 +709,7 @@ export class OllamaProvider implements ILLMProvider, IEmbeddingProvider {
     if (!text.trim()) {
       throw new OllamaProviderError("Embedding input cannot be empty", {
         code: "INVALID_EMBEDDING_INPUT",
-        statusCode: 400,
+        statusCode: StatusCodes.BAD_REQUEST,
         retryable: false,
       })
     }
@@ -720,7 +721,7 @@ export class OllamaProvider implements ILLMProvider, IEmbeddingProvider {
         `Embedding dimension mismatch. Expected ${AI_CONSTANTS.EMBEDDING_DIMENSION}, received ${embedding.length}`,
         {
           code: "EMBEDDING_DIMENSION_MISMATCH",
-          statusCode: 500,
+          statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
           retryable: false,
         }
       )

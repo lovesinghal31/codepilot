@@ -1,5 +1,6 @@
 import { REPOSITORY_ERRORS } from "./repository.constants.js"
 import { ApiError } from "@repo/shared/types/ApiError"
+import { StatusCodes } from "http-status-codes"
 import { Cache } from "@repo/shared/lib/cache"
 import { cacheKeys } from "@repo/shared/utils/cache-keys"
 import {
@@ -36,7 +37,7 @@ class RepositoryService {
         userId
       )
     if (!repository) {
-      throw new ApiError(404, REPOSITORY_ERRORS.REPOSITORY_NOT_FOUND)
+      throw new ApiError(StatusCodes.NOT_FOUND, REPOSITORY_ERRORS.REPOSITORY_NOT_FOUND)
     }
     const latestIngestion = repository.ingestion[0]
     const response: LatestIngestionStatusResponse = {
@@ -84,7 +85,7 @@ class RepositoryService {
         userId
       )
     if (!repository) {
-      throw new ApiError(404, REPOSITORY_ERRORS.REPOSITORY_NOT_FOUND)
+      throw new ApiError(StatusCodes.NOT_FOUND, REPOSITORY_ERRORS.REPOSITORY_NOT_FOUND)
     }
 
     await this.cache.set<DbRepositoryWithIngestion>(
@@ -107,7 +108,7 @@ class RepositoryService {
     const overview =
       await this.repositoryOverviewRepository.findByRepositoryId(repositoryId)
     if (!overview) {
-      throw new ApiError(404, REPOSITORY_ERRORS.REPOSITORY_OVERVIEW_NOT_FOUND)
+      throw new ApiError(StatusCodes.NOT_FOUND, REPOSITORY_ERRORS.REPOSITORY_OVERVIEW_NOT_FOUND)
     }
 
     await this.cache.set<RepositoryOverviewResponse>(
@@ -130,7 +131,7 @@ class RepositoryService {
     const health =
       await this.repositoryHealthRepository.findByRepositoryId(repositoryId)
     if (!health) {
-      throw new ApiError(404, REPOSITORY_ERRORS.REPOSITORY_HEALTH_NOT_FOUND)
+      throw new ApiError(StatusCodes.NOT_FOUND, REPOSITORY_ERRORS.REPOSITORY_HEALTH_NOT_FOUND)
     }
 
     await this.cache.set<RepositoryHealthResponse>(

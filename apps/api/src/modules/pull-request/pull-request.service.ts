@@ -9,6 +9,7 @@ import type {
   PullRequestReviewByIdResponse,
 } from "@repo/shared/types/domain/pull-request/pull-request-response.types"
 import { ApiError } from "@repo/shared/types/ApiError"
+import { StatusCodes } from "http-status-codes"
 
 class PullRequestService {
   private readonly pullRequestRepository = pullRequestRepository
@@ -23,14 +24,14 @@ class PullRequestService {
 
     if (!repository) {
       logger.error({ repositoryId }, "Repository not found")
-      throw new ApiError(404, "Repository not found")
+      throw new ApiError(StatusCodes.NOT_FOUND, "Repository not found")
     }
     if (repository.userId !== userId) {
       logger.error(
         { repositoryId, userId },
         "User does not have access to this repository"
       )
-      throw new ApiError(403, "User does not have access to this repository")
+      throw new ApiError(StatusCodes.FORBIDDEN, "User does not have access to this repository")
     }
 
     const pullRequests =
@@ -48,14 +49,14 @@ class PullRequestService {
 
     if (!pullRequest) {
       logger.error({ pullRequestId }, "Pull request not found")
-      throw new ApiError(404, "Pull request not found")
+      throw new ApiError(StatusCodes.NOT_FOUND, "Pull request not found")
     }
     if (pullRequest.repository.userId !== userId) {
       logger.error(
         { pullRequestId, userId },
         "User does not have access to this pull request"
       )
-      throw new ApiError(403, "User does not have access to this pull request")
+      throw new ApiError(StatusCodes.FORBIDDEN, "User does not have access to this pull request")
     }
 
     return pullRequest
@@ -77,7 +78,7 @@ class PullRequestService {
 
     if (!pullRequestReview) {
       logger.error({ pullRequestReviewId }, "Pull request review not found")
-      throw new ApiError(404, "Pull request review not found")
+      throw new ApiError(StatusCodes.NOT_FOUND, "Pull request review not found")
     }
 
     return pullRequestReview

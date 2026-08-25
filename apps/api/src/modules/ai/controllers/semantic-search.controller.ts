@@ -9,6 +9,7 @@ import { semanticSearchService } from "../search/sematic-search.service.js"
 import { ApiError } from "@repo/shared/types/ApiError"
 import { ApiResponse } from "@repo/shared/types/ApiResponse"
 import { SemanticSearchResponse } from "@repo/shared/types/domain/ai/semantic-search"
+import { StatusCodes } from "http-status-codes"
 
 export class SemanticSearchController {
   private readonly semanticSearchService = semanticSearchService
@@ -25,7 +26,7 @@ export class SemanticSearchController {
     try {
       const userId = req.user?.id
       if (!userId) {
-        throw new ApiError(401, "Unauthorized")
+        throw new ApiError(StatusCodes.UNAUTHORIZED, "Unauthorized")
       }
       const { repositoryId } = semanticSearchParamsSchema.parse(req.params)
       const { query } = req.body
@@ -33,7 +34,7 @@ export class SemanticSearchController {
         repositoryId,
         query
       )
-      res.status(200).json(
+      res.status(StatusCodes.OK).json(
         new ApiResponse<SemanticSearchResponse>(
           true,
           "Semantic search results retrieved successfully",

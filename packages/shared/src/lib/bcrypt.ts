@@ -2,6 +2,7 @@ import bcrypt from "bcrypt"
 import { env } from "../config/env.js"
 import { logger } from "../logger/index.js"
 import { ApiError } from "../types/ApiError.js"
+import { StatusCodes } from "http-status-codes"
 
 export class PasswordService {
   private static instance: PasswordService
@@ -18,7 +19,7 @@ export class PasswordService {
   public async hash(value: string): Promise<string> {
     try {
       if (!value?.trim()) {
-        throw new ApiError(400, "Value to hash cannot be empty")
+        throw new ApiError(StatusCodes.BAD_REQUEST, "Value to hash cannot be empty")
       }
       return await bcrypt.hash(value, env.SALT_ROUNDS)
     } catch (error) {

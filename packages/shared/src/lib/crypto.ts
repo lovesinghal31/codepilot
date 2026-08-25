@@ -2,6 +2,7 @@ import * as crypto from "node:crypto"
 import { logger } from "../logger/index.js"
 import { env } from "../config/env.js"
 import { ApiError } from "../types/ApiError.js"
+import { StatusCodes } from "http-status-codes"
 
 export class CryptoService {
   private static instance: CryptoService
@@ -107,7 +108,7 @@ export class CryptoService {
     try {
       const parts = encryptedValue.split(":")
       if (parts.length !== 3) {
-        throw new ApiError(400, "Invalid encrypted value format")
+        throw new ApiError(StatusCodes.BAD_REQUEST, "Invalid encrypted value format")
       }
       const [ivHex, authTagHex, encryptedHex] = parts as [
         string,

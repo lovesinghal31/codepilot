@@ -5,6 +5,7 @@ import { logger } from "@repo/shared/logger/index"
 import { ApiError } from "@repo/shared/types/ApiError"
 import { Prisma } from "@repo/db"
 import { ZodError } from "zod"
+import { StatusCodes } from "http-status-codes"
 
 class ErrorMiddleware {
   private static instance: ErrorMiddleware
@@ -54,7 +55,7 @@ class ErrorMiddleware {
 
     // zod validation errors
     if (err instanceof ZodError) {
-      return res.status(400).json({
+      return res.status(StatusCodes.BAD_REQUEST).json({
         success: false,
         message: "Validation failed",
         errors: err.issues.map((issue) => ({
@@ -79,14 +80,14 @@ class ErrorMiddleware {
           break
         // Add more cases as needed
       }
-      return res.status(400).json({
+      return res.status(StatusCodes.BAD_REQUEST).json({
         success: false,
         message,
       })
     }
 
     if (err instanceof Prisma.PrismaClientValidationError) {
-      return res.status(400).json({
+      return res.status(StatusCodes.BAD_REQUEST).json({
         success: false,
         message: "Database validation error",
       })
@@ -94,28 +95,28 @@ class ErrorMiddleware {
 
     // JWT errors
     if (err instanceof jwt.JsonWebTokenError) {
-      return res.status(401).json({
+      return res.status(StatusCodes.UNAUTHORIZED).json({
         success: false,
         message: "Invalid token",
       })
     }
 
     if (err instanceof jwt.TokenExpiredError) {
-      return res.status(401).json({
+      return res.status(StatusCodes.UNAUTHORIZED).json({
         success: false,
         message: "Token expired",
       })
     }
 
     if (err instanceof jwt.NotBeforeError) {
-      return res.status(401).json({
+      return res.status(StatusCodes.UNAUTHORIZED).json({
         success: false,
         message: "Token not active",
       })
     }
 
     // Unknown errors
-    return res.status(500).json({
+    return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
       success: false,
       message: "Internal Server Error",
       ...(env.NODE_ENV === "development" && {

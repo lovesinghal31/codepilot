@@ -1,4 +1,5 @@
 import { ApiError } from "../../../types/ApiError.js"
+import { StatusCodes } from "http-status-codes"
 
 export class OllamaProviderError extends ApiError {
   public readonly code: string
@@ -13,7 +14,7 @@ export class OllamaProviderError extends ApiError {
       cause?: unknown
     }
   ) {
-    super(options?.statusCode ?? 500, message)
+    super(options?.statusCode ?? StatusCodes.INTERNAL_SERVER_ERROR, message)
     this.name = "OllamaProviderError"
     this.code = options?.code ?? "OLLAMA_PROVIDER_ERROR"
     this.retryable = options?.retryable ?? false
@@ -28,7 +29,7 @@ export class OllamaTimeoutError extends OllamaProviderError {
   public constructor(timeoutMs: number, cause?: unknown) {
     super(`Ollama request timed out after ${timeoutMs}ms`, {
       code: "OLLAMA_TIMEOUT_ERROR",
-      statusCode: 504,
+      statusCode: StatusCodes.GATEWAY_TIMEOUT,
       retryable: true,
       cause,
     })
@@ -44,7 +45,7 @@ export class OllamaUnavailableError extends OllamaProviderError {
   ) {
     super(message, {
       code: "OLLAMA_UNAVAILABLE_ERROR",
-      statusCode: 503,
+      statusCode: StatusCodes.SERVICE_UNAVAILABLE,
       retryable: true,
       cause,
     })
@@ -57,7 +58,7 @@ export class OllamaModelError extends OllamaProviderError {
   public constructor(model: string, cause?: unknown) {
     super(`Ollama model "${model}" is not available`, {
       code: "OLLAMA_MODEL_UNAVAILABLE_ERROR",
-      statusCode: 404,
+      statusCode: StatusCodes.NOT_FOUND,
       retryable: false,
       cause,
     })
@@ -109,7 +110,7 @@ export function normalizeOllamaError(
 
   return new OllamaProviderError(message, {
     code: "OLLAMA_REQUEST_FAILED",
-    statusCode: 500,
+    statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
     retryable: false,
     cause: error,
   })

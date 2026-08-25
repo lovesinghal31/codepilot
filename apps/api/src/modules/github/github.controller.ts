@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from "express"
 import { ApiError } from "@repo/shared/types/ApiError"
 import { ApiResponse } from "@repo/shared/types/ApiResponse"
+import { StatusCodes } from "http-status-codes"
 import { safeJson } from "@repo/shared/utils/serialize"
 import type { GithubAppVerificationDto } from "@repo/shared/schemas/dto/github-app-verification.dto"
 import { logger } from "@repo/shared/logger/index"
@@ -33,7 +34,7 @@ export class GithubController {
         logger.error(
           "Unauthorized access to GitHub installation verification endpoint"
         )
-        throw new ApiError(401, "Unauthorized")
+        throw new ApiError(StatusCodes.UNAUTHORIZED, "Unauthorized")
       }
 
       const result =
@@ -45,7 +46,7 @@ export class GithubController {
         )
         
       res
-        .status(200)
+        .status(StatusCodes.OK)
         .json(
           new ApiResponse<VerifyInstallationResponse>(
             true,

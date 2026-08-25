@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from "express"
-
 import { redis } from "@repo/shared/config/redis"
 import { ApiError } from "@repo/shared/types/ApiError"
+import { StatusCodes } from "http-status-codes"
 
 interface RateLimitOptions {
   windowSizeInSeconds: number
@@ -60,7 +60,7 @@ class RateLimiterMiddleware {
         res.setHeader("X-RateLimit-Reset", ttl)
         if (currentCount > maxRequests) {
           res.setHeader("Retry-After", ttl)
-          throw new ApiError(429, "Too many requests. Please try again later.")
+          throw new ApiError(StatusCodes.TOO_MANY_REQUESTS, "Too many requests. Please try again later.")
         }
         next()
       } catch (error) {

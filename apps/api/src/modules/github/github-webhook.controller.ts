@@ -1,4 +1,5 @@
 import type { Request, Response } from "express"
+import { StatusCodes } from "http-status-codes"
 
 import { GithubWebhookVerifier } from "./github-webhook-verifier.js"
 import { GithubWebhookService } from "./services/github-webhook.service.js"
@@ -10,7 +11,7 @@ export class GithubWebhookController {
     const signature = req.header("x-hub-signature-256")
 
     if (!signature) {
-      res.sendStatus(401)
+      res.sendStatus(StatusCodes.UNAUTHORIZED)
       return
     }
 
@@ -19,14 +20,14 @@ export class GithubWebhookController {
     const verified = GithubWebhookVerifier.verify(rawBody, signature)
 
     if (!verified) {
-      res.sendStatus(401)
+      res.sendStatus(StatusCodes.UNAUTHORIZED)
       return
     }
 
     const event = req.header("x-github-event")
 
     if (!event) {
-      res.sendStatus(400)
+      res.sendStatus(StatusCodes.BAD_REQUEST)
       return
     }
 
@@ -34,7 +35,7 @@ export class GithubWebhookController {
 
     await this.githubWebhookService.process(event, payload)
 
-    res.sendStatus(200)
+    res.sendStatus(StatusCodes.OK)
   }
 }
 

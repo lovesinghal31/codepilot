@@ -8,6 +8,7 @@ import type {
 } from "@repo/shared/types/domain/pull-request/pull-request-response.types"
 import { ApiError } from "@repo/shared/types/ApiError"
 import { ApiResponse } from "@repo/shared/types/ApiResponse"
+import { StatusCodes } from "http-status-codes"
 import { safeJson } from "@repo/shared/utils/serialize"
 import {
   repositoryParamsSchema,
@@ -29,7 +30,7 @@ class PullRequestController {
     try {
       const userId = request.user?.id
       if (!userId) {
-        throw new ApiError(401, "Unauthorized")
+        throw new ApiError(StatusCodes.UNAUTHORIZED, "Unauthorized")
       }
       const { repositoryId } = repositoryParamsSchema.parse(request.params)
       const result =
@@ -38,7 +39,7 @@ class PullRequestController {
           repositoryId
         )
       response
-        .status(200)
+        .status(StatusCodes.OK)
         .json(
           new ApiResponse<PullRequestsByRepositoryIdResponse>(
             true,
@@ -59,7 +60,7 @@ class PullRequestController {
     try {
       const userId = request.user?.id
       if (!userId) {
-        throw new ApiError(401, "Unauthorized")
+        throw new ApiError(StatusCodes.UNAUTHORIZED, "Unauthorized")
       }
       const { pullRequestId } = pullRequestParamsSchema.parse(request.params)
       const result =
@@ -68,7 +69,7 @@ class PullRequestController {
           pullRequestId
         )
       response
-        .status(200)
+        .status(StatusCodes.OK)
         .json(
           new ApiResponse<PullRequestWithReviewsResponse>(
             true,
@@ -89,7 +90,7 @@ class PullRequestController {
     try {
       const userId = request.user?.id
       if (!userId) {
-        throw new ApiError(401, "Unauthorized")
+        throw new ApiError(StatusCodes.UNAUTHORIZED, "Unauthorized")
       }
       const { pullRequestId } = pullRequestParamsSchema.parse(request.params)
       const result =
@@ -97,7 +98,7 @@ class PullRequestController {
           pullRequestId
         )
       response
-        .status(200)
+        .status(StatusCodes.OK)
         .json(
           new ApiResponse<PullRequestReviewsByPullRequestIdResponse>(
             true,
@@ -118,7 +119,7 @@ class PullRequestController {
     try {
       const userId = request.user?.id
       if (!userId) {
-        throw new ApiError(401, "Unauthorized")
+        throw new ApiError(StatusCodes.UNAUTHORIZED, "Unauthorized")
       }
       const { pullRequestReviewId } = pullRequestReviewParamsSchema.parse(
         request.params
@@ -128,7 +129,7 @@ class PullRequestController {
           pullRequestReviewId
         )
       response
-        .status(200)
+        .status(StatusCodes.OK)
         .json(
           new ApiResponse<PullRequestReviewByIdResponse>(
             true,

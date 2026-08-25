@@ -2,6 +2,7 @@ import type { GenerateOptions } from "@repo/shared/types/domain/ai/llm.types"
 import type { ILLMProvider } from "@repo/shared/ai/interfaces/llm.interface"
 import { ApiError } from "@repo/shared/types/ApiError"
 import { logger } from "@repo/shared/logger/index"
+import { StatusCodes } from "http-status-codes"
 
 export class ChatService {
   constructor(private readonly provider: ILLMProvider) {}
@@ -10,7 +11,7 @@ export class ChatService {
     const cleanPrompt = prompt.trim()
     if (!cleanPrompt) {
       logger.error("Cannot generate response for empty prompt")
-      throw new ApiError(400, "Prompt cannot be empty")
+      throw new ApiError(StatusCodes.BAD_REQUEST, "Prompt cannot be empty")
     }
     logger.info(
       { prompt: cleanPrompt.slice(0, 50) },
@@ -29,7 +30,7 @@ export class ChatService {
     const cleanPrompt = prompt.trim()
     if (!cleanPrompt) {
       logger.error("Cannot generate response for empty prompt")
-      throw new ApiError(400, "Prompt cannot be empty")
+      throw new ApiError(StatusCodes.BAD_REQUEST, "Prompt cannot be empty")
     }
     logger.info(
       { prompt: cleanPrompt.slice(0, 50) },

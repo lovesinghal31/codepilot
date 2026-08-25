@@ -3,6 +3,7 @@ import { Cache } from "@repo/shared/lib/cache"
 import { SessionStatus } from "@repo/db"
 import type { DbUser } from "@repo/shared/types/database/user"
 import { ApiError } from "@repo/shared/types/ApiError"
+import { StatusCodes } from "http-status-codes"
 import { sessionRepository } from "@repo/db/repository/session.repository"
 import type {
   CreateSessionInput,
@@ -54,27 +55,27 @@ export class SessionService {
     const cached = await this.cache.get<SessionCache>(cacheKey)
     if (cached) {
       if (cached.status !== SessionStatus.ACTIVE) {
-        throw new ApiError(401, "Session Revoked")
+        throw new ApiError(StatusCodes.UNAUTHORIZED, "Session Revoked")
       }
       if (new Date(cached.expiresAt) < new Date()) {
-        throw new ApiError(401, "Session Expired")
+        throw new ApiError(StatusCodes.UNAUTHORIZED, "Session Expired")
       }
       const dbSession = await this.sessionRepository.findByTokenHash(tokenHash)
       if (!dbSession) {
-        throw new ApiError(401, "Invalid Session")
+        throw new ApiError(StatusCodes.UNAUTHORIZED, "Invalid Session")
       }
       return dbSession.user
     }
     const session = await this.sessionRepository.findByTokenHash(tokenHash)
     if (!session) {
-      throw new ApiError(401, "Invalid Session")
+      throw new ApiError(StatusCodes.UNAUTHORIZED, "Invalid Session")
     }
     if (session.status !== SessionStatus.ACTIVE) {
-      throw new ApiError(401, "Session Revoked")
+      throw new ApiError(StatusCodes.UNAUTHORIZED, "Session Revoked")
     }
     if (session.expiresAt < new Date()) {
       await this.sessionRepository.revoke(session.id, "Session expired")
-      throw new ApiError(401, "Session Expired")
+      throw new ApiError(StatusCodes.UNAUTHORIZED, "Session Expired")
     }
     await this.cache.set<SessionCache>(
       cacheKey,
