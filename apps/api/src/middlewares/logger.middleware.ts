@@ -1,8 +1,7 @@
 import crypto from "node:crypto"
-
 import { pinoHttp } from "pino-http"
-
 import { logger } from "@repo/shared/logger/index"
+import { StatusCodes } from "http-status-codes"
 
 export const httpLogger = pinoHttp({
   logger,
@@ -45,11 +44,11 @@ export const httpLogger = pinoHttp({
   },
 
   customLogLevel(_req, res, error) {
-    if (error || res.statusCode >= 500) {
+    if (error || res.statusCode >= StatusCodes.INTERNAL_SERVER_ERROR) {
       return "error"
     }
 
-    if (res.statusCode >= 400) {
+    if (res.statusCode >= StatusCodes.BAD_REQUEST) {
       return "warn"
     }
 

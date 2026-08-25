@@ -3,6 +3,7 @@ import { ApiError } from "@repo/shared/types/ApiError"
 import { AUTH_COOKIE_NAME } from "@/modules/auth/auth.constants.js"
 import { SessionService } from "@/modules/auth/session/session.service.js"
 import { CookieService } from "@/modules/auth/services/cookie.service.js"
+import { StatusCodes, getReasonPhrase } from "http-status-codes"
 
 export class AuthMiddleware {
   private readonly sessionService: SessionService
@@ -21,7 +22,10 @@ export class AuthMiddleware {
     try {
       const token = request.cookies?.[AUTH_COOKIE_NAME]
       if (!token) {
-        throw new ApiError(401, "Unauthorized")
+        throw new ApiError(
+          StatusCodes.UNAUTHORIZED,
+          getReasonPhrase(StatusCodes.UNAUTHORIZED)
+        )
       }
       const user = await this.sessionService.validateSession(token)
       request.user = user
