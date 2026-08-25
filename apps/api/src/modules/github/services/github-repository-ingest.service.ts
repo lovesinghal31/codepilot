@@ -2,6 +2,7 @@ import { logger } from "@repo/shared/logger/index"
 import { GithubClientFactory } from "../github-client.factory.js"
 import { githubInstallationRepository } from "@repo/db/repository/github-installation.repository"
 import { ApiError } from "@repo/shared/types/ApiError"
+import { StatusCodes } from "http-status-codes"
 import { queueModule } from "@/queue/queue.module.js"
 
 export class GithubRepositoryIngestService {
@@ -15,7 +16,7 @@ export class GithubRepositoryIngestService {
         )
 
       if (!installation) {
-        throw new ApiError(404, "Github app installation not found.")
+        throw new ApiError(StatusCodes.NOT_FOUND, "Github app installation not found.")
       }
 
       const github = await GithubClientFactory.create(installationId)

@@ -2,6 +2,7 @@ import { CryptoService } from "@repo/shared/lib/crypto"
 import { Cache } from "@repo/shared/lib/cache"
 import { OAUTH_STATE_TTL } from "@/modules/auth/auth.constants.js"
 import { ApiError } from "@repo/shared/types/ApiError"
+import { StatusCodes } from "http-status-codes"
 import { cacheKeys } from "@repo/shared/utils/cache-keys"
 
 export class OauthStateService {
@@ -28,7 +29,7 @@ export class OauthStateService {
     const key = this.getStateKey(state)
     const exists = await this.cache.exists(key)
     if (!exists) {
-      throw new ApiError(401, "Invalid or expired OAuth state")
+      throw new ApiError(StatusCodes.UNAUTHORIZED, "Invalid or expired OAuth state")
     }
     /**
      * One-time use

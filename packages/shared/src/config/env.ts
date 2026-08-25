@@ -1,5 +1,6 @@
 import "dotenv/config"
 import { ApiError } from "../types/ApiError.js"
+import { StatusCodes } from "http-status-codes"
 
 type Environment = "development" | "production"
 
@@ -30,13 +31,13 @@ class Env {
     const value = process.env[key] ?? options?.defaultValue
     if (value === undefined) {
       throw new ApiError(
-        500,
+        StatusCodes.INTERNAL_SERVER_ERROR,
         `Environment variable "${key}" is required but not defined.`
       )
     }
     if (options?.validate && !options.validate(value)) {
       throw new ApiError(
-        500,
+        StatusCodes.INTERNAL_SERVER_ERROR,
         options.errorMessage ?? `Invalid environment variable "${key}".`
       )
     }
@@ -52,17 +53,17 @@ class Env {
         : undefined
     const value = Number(this.getEnv(key, envOptions))
     if (Number.isNaN(value)) {
-      throw new ApiError(500, `"${key}" must be a valid number.`)
+      throw new ApiError(StatusCodes.INTERNAL_SERVER_ERROR, `"${key}" must be a valid number.`)
     }
     if (options?.min !== undefined && value < options.min) {
       throw new ApiError(
-        500,
+        StatusCodes.INTERNAL_SERVER_ERROR,
         `"${key}" must be greater than or equal to ${options.min}.`
       )
     }
     if (options?.max !== undefined && value > options.max) {
       throw new ApiError(
-        500,
+        StatusCodes.INTERNAL_SERVER_ERROR,
         `"${key}" must be less than or equal to ${options.max}.`
       )
     }

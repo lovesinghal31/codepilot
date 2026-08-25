@@ -31,7 +31,7 @@ export class AuthMiddleware {
       request.user = user
       next()
     } catch (error) {
-      if (error instanceof ApiError && error.statusCode === 401) {
+      if (error instanceof ApiError && error.statusCode === StatusCodes.UNAUTHORIZED) {
         this.cookieService.clearSessionCookie(response)
       }
       next(error)

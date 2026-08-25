@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction } from "express"
 import { ApiError } from "@repo/shared/types/ApiError"
+import { StatusCodes } from "http-status-codes"
 import { OAuthService } from "@/modules/auth/services/oauth.service.js"
 import { SessionService } from "@/modules/auth/session/session.service.js"
 import { CookieService } from "@/modules/auth/services/cookie.service.js"
@@ -49,10 +50,10 @@ export class AuthController {
       const code = request.query.code
       const state = request.query.state
       if (!code || typeof code !== "string") {
-        throw new ApiError(400, "Missing OAuth code")
+        throw new ApiError(StatusCodes.BAD_REQUEST, "Missing OAuth code")
       }
       if (!state || typeof state !== "string") {
-        throw new ApiError(400, "Missing OAuth state")
+        throw new ApiError(StatusCodes.BAD_REQUEST, "Missing OAuth state")
       }
       const user = await this.oauthService.handleGithubCallback(code, state)
       const { rawToken, sessionId, createdAt } =
@@ -95,7 +96,7 @@ export class AuthController {
       }
       this.cookieService.clearSessionCookie(response)
       response
-        .status(200)
+        .status(StatusCodes.OK)
         .json(new ApiResponse(true, "Logged out successfully"))
     } catch (error) {
       next(error)
@@ -112,9 +113,9 @@ export class AuthController {
   ): Promise<void> => {
     try {
       if (!request.user) {
-        throw new ApiError(401, "Unauthorized")
+        throw new ApiError(StatusCodes.UNAUTHORIZED, "Unauthorized")
       }
-      response.status(200).json(
+      response.status(StatusCodes.OK).json(
         new ApiResponse<IUser>(true, "User info retrieved successfully", {
           id: request.user.id,
           email: request.user.email,

@@ -1,6 +1,7 @@
 import { env } from "@repo/shared/config/env"
 import { logger } from "@repo/shared/logger/index"
 import { ApiError } from "@repo/shared/types/ApiError"
+import { StatusCodes } from "http-status-codes"
 import {
   githubTokenSchema,
   githubUserSchema,
@@ -53,7 +54,7 @@ export class GithubProvider {
           "GitHub token exchange failed: %d %s"
         )
         throw new ApiError(
-          401,
+          StatusCodes.UNAUTHORIZED,
           "Failed to Authenticate with GitHub. Please try again later."
         )
       }
@@ -65,7 +66,7 @@ export class GithubProvider {
           "GitHub token response validation failed: %s"
         )
         throw new ApiError(
-          500,
+          StatusCodes.INTERNAL_SERVER_ERROR,
           "Received invalid response from GitHub. Please try again later."
         )
       }
@@ -87,7 +88,7 @@ export class GithubProvider {
       })
       if (!userResponse.ok) {
         throw new ApiError(
-          401,
+          StatusCodes.UNAUTHORIZED,
           "Failed to fetch user information from GitHub. Please try again later."
         )
       }
@@ -99,7 +100,7 @@ export class GithubProvider {
           "GitHub user response validation failed"
         )
         throw new ApiError(
-          500,
+          StatusCodes.INTERNAL_SERVER_ERROR,
           "Received invalid user data from GitHub. Please try again later."
         )
       }

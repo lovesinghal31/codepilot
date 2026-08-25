@@ -3,6 +3,7 @@ import axios, {
   AxiosInstance,
   InternalAxiosRequestConfig,
 } from "axios"
+import { StatusCodes } from "http-status-codes"
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL
 
@@ -57,24 +58,24 @@ export function createApiClient({
       const message = error.response.data?.message ?? "Something went wrong"
 
       switch (status) {
-        case 400:
+        case StatusCodes.BAD_REQUEST:
           return Promise.reject(new Error(message))
 
-        case 401:
+        case StatusCodes.UNAUTHORIZED:
           return Promise.reject(new Error("Unauthorized"))
 
-        case 403:
+        case StatusCodes.FORBIDDEN:
           return Promise.reject(new Error("Forbidden"))
 
-        case 404:
+        case StatusCodes.NOT_FOUND:
           return Promise.reject(new Error("Resource not found"))
 
-        case 429:
+        case StatusCodes.TOO_MANY_REQUESTS:
           return Promise.reject(new Error("Too many requests"))
 
-        case 500:
-        case 502:
-        case 503:
+        case StatusCodes.INTERNAL_SERVER_ERROR:
+        case StatusCodes.BAD_GATEWAY:
+        case StatusCodes.SERVICE_UNAVAILABLE:
           return Promise.reject(new Error("Server error"))
 
         default:

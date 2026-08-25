@@ -3,11 +3,12 @@ import { prisma } from "@repo/db"
 import { redis } from "@repo/shared/config/redis"
 import { env } from "@repo/shared/config/env"
 import { logger } from "@repo/shared/logger/index"
+import { StatusCodes } from "http-status-codes"
 
 const router: ExpressRouter = Router()
 
 router.get("/health", async (_req, res) => {
-  return res.status(200).json({
+  return res.status(StatusCodes.OK).json({
     success: true,
     status: "OK",
     uptime: process.uptime(),
@@ -30,7 +31,7 @@ router.get("/ready", async (_req, res) => {
 
     const isReady = Object.values(checks).every((status) => status === true)
 
-    return res.status(isReady ? 200 : 503).json({
+    return res.status(isReady ? StatusCodes.OK : StatusCodes.SERVICE_UNAVAILABLE).json({
       success: isReady,
       status: isReady ? "ready" : "not_ready",
       services: checks,
@@ -38,7 +39,7 @@ router.get("/ready", async (_req, res) => {
     })
   } catch (error) {
     logger.error({ error }, "Readiness check failed")
-    return res.status(503).json({
+    return res.status(StatusCodes.SERVICE_UNAVAILABLE).json({
       success: false,
       status: "not_ready",
       timestamp: new Date().toISOString(),
@@ -47,7 +48,7 @@ router.get("/ready", async (_req, res) => {
 })
 
 router.get("/version", async (_req, res) => {
-  return res.status(200).json({
+  return res.status(StatusCodes.OK).json({
     name: "codepilot-api",
     version: env.APP_VERSION,
     node: process.version,

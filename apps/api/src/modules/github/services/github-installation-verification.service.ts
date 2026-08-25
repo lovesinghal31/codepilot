@@ -1,6 +1,7 @@
 import { GithubAppVerificationDto } from "@repo/shared/schemas/dto/github-app-verification.dto"
 import { accountRepository } from "@repo/db/repository/account.repository"
 import { ApiError } from "@repo/shared/types/ApiError"
+import { StatusCodes } from "http-status-codes"
 import { githubInstallationRepository } from "@repo/db/repository/github-installation.repository"
 import { VerifyInstallationResponse } from "@repo/shared/types/domain/github/github.types"
 import { logger } from "@repo/shared/logger/index"
@@ -17,7 +18,7 @@ export class GithubInstallationVerificationService {
       const githubAccount =
         await this.accountRepository.findGithubAccountByUserId(userId)
       if (!githubAccount) {
-        throw new ApiError(404, "Github account not found for the user.")
+        throw new ApiError(StatusCodes.NOT_FOUND, "Github account not found for the user.")
       }
 
       const installation =
@@ -25,7 +26,7 @@ export class GithubInstallationVerificationService {
           BigInt(dto.installationId)
         )
       if (!installation) {
-        throw new ApiError(404, "Github app installation not found.")
+        throw new ApiError(StatusCodes.NOT_FOUND, "Github app installation not found.")
       }
 
       const verified =
