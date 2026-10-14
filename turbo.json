@@ -1,6 +1,6 @@
 {
   "$schema": "https://v2-9-16.turborepo.dev/schema.json",
-  "ui": "tui",
+  "ui": "stream",
   "globalEnv": ["NODE_ENV", "PORT", "DATABASE_URL", "APP_VERSION"],
   "tasks": {
     "build": {
