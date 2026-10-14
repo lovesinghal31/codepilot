@@ -15,7 +15,7 @@
     "@repo/typescript-config": "workspace:*",
     "prettier": "^3.8.3",
     "prettier-plugin-tailwindcss": "^0.8.0",
-    "turbo": "^2.10.9",
+    "turbo": "2.11.8",
     "typescript": "^5"
   },
   "packageManager": "pnpm@12.11.2",
